@@ -3909,6 +3909,42 @@ body.dark-mode .formula-hub-toggle:hover,
     display: none !important;
 }
 
+<style>
+
+/* তোমার আগের সব CSS থাকবে */
+
+/* ===== COMBINED CALCULATOR DISPLAY ===== */
+
+.calculator-display {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--sc-border);
+    border-radius: 16px;
+    background: var(--sc-surface-strong);
+    box-sizing: border-box;
+}
+
+.calculator-display #expression {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px;
+    margin: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    text-align: right;
+    box-sizing: border-box;
+}
+
+.calculator-display #result {
+    min-height: 35px;
+    margin: 5px 0 0;
+    padding: 8px 10px;
+    border: none;
+    background: transparent;
+    text-align: right;
+    font-size: 24px;
+}
     
 </style>
 
@@ -4224,20 +4260,20 @@ border-radius:20px;
 <!-- CALCULATOR -->
 <div class="calculator-input-area">
 
-  <input
-    id="expression"
-    type="text"
-    placeholder="Type expression..."
-    autocomplete="off"
->
+    <div class="calculator-display">
 
-<div class="top-calc-row">
-    <button onclick="calcKey('√')">√</button>
-    <button onclick="calcKey('²')">x²</button>
-    <button onclick="calcKey('^')">xʸ</button>
-    <button onclick="calcKey('(')">(</button>
-    <button onclick="calcKey(')')">)</button>
-</div>
+        <input
+            id="expression"
+            type="text"
+            placeholder="Type expression..."
+            autocomplete="off"
+        >
+
+        <h2 id="result">Answer =</h2>
+
+    </div>
+
+    <!-- নিচের keypad ও বাটন আগের মতোই থাকবে -->
 
 <div class="calculator-keypad">
 
