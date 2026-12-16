@@ -3997,45 +3997,34 @@ body.dark #quizBox:hover {
 
 .mode-tabs {
     display: flex;
-    justify-content: center;
-    gap: 8px;
+    width: 100%;
+    gap: 10px;
     margin: 10px auto 15px;
 }
 
 .mode-tab {
-    padding: 7px 16px;
-    font-size: 14px;
-    border-radius: 8px;
-    background: #e1ece5;
-    color: #16804f;
-    border: 1px solid #168f82;
+    flex: 1;
+    width: 50%;
+    padding: 12px 10px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 10px;
+    border: 1px solid #16804f;
+    background: linear-gradient(135deg, #16804f, #22a66b);
+    color: white;
+    box-shadow: 0 0 8px rgba(34, 166, 107, 0.45);
+    cursor: pointer;
+    transition: 0.2s ease;
 }
 
 .mode-tab.active {
-    background: #168f82;
-    color: white;
+    background: linear-gradient(135deg, #116b43, #168f82);
+    box-shadow: 0 0 12px rgba(34, 166, 107, 0.7);
 }
 
-#gamesSection {
-    display: none;
+.mode-tab:active {
+    transform: scale(0.97);
 }
-
-.game-card {
-    background: #f5faf6;
-    padding: 15px;
-    margin: 12px 0;
-    border-radius: 12px;
-}
-
-.game-card button {
-    font-size: 15px;
-}
-
-body.dark .game-card {
-    background: #3b3b3b;
-    color: white;
-}
-
 
     
     
