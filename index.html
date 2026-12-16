@@ -6896,29 +6896,39 @@ function giveDailyBonus(){
     updateRankBadge();
 }
  
-function shareQuizResult(){
 
-    const result =
-        document.getElementById("quizResult");
+async function shareQuizResult(){
+
+    const resultCard =
+        document.getElementById("resultCard");
 
     const text =
-        "🧩 Souhardo Calculator Quiz\n" +
-        result.innerText;
+        "🏆 Souhardo Calculator Quiz Result\n\n" +
+        resultCard.innerText;
 
     if(navigator.share){
 
-        navigator.share({
-            title: "Souhardo Calculator Quiz Result",
-            text: text
-        });
+        try{
+            await navigator.share({
+                title: "Souhardo Calculator Quiz Result",
+                text: text
+            });
+        }catch(error){
+            console.log("Share cancelled or failed:", error);
+        }
 
     }else{
 
-        navigator.clipboard.writeText(text);
+        try{
+            await navigator.clipboard.writeText(text);
+            alert("📋 Quiz Result Copied!");
+        }catch(error){
+            alert("Unable to copy result. Please use HTTPS.");
+        }
 
-        alert("📋 Quiz result copied!");
     }
 }
+
     
 
 function showTip(){
