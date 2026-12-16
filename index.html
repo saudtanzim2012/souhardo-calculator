@@ -6931,50 +6931,43 @@ async function shareQuizResult(){
 
     
 
+
+// ===== SMART CALCULATOR TIPS =====
+
+const calculatorTips = [
+
+    "📊 Percentage\n\n15% of 500\nIncrease 500 by 20%\nDecrease 500 by 20%",
+
+    "🔢 Basic & Powers\n\nsqrt 144\nsquare 12\ncube 5\ncube root 27\n2^8",
+
+    "🔍 Number Tools\n\nis 97 prime\nfactors of 24",
+
+    "📈 Statistics\n\nmean 10,20,30,40\nmedian 10,20,30,40\nmode 1,2,2,3",
+
+    "🎲 Random\n\nrandom number\nrandom number between 1 and 100",
+
+    "🔗 Ratio\n\nsimplify ratio 24:36\nratio 2:3 total 50",
+
+    "🤖 Natural Language\n\nwhat is 20 percent of 500\ntell me the square of 15\nwhat's the average of 10,20,30"
+];
+
+let currentTipIndex = 0;
+
 function showTip(){
 
-    showToast(`
-        💡 <b>Smart Calculator Tips</b><br><br>
+    const tip = calculatorTips[currentTipIndex];
 
-        <b>📊 Percentage</b><br>
-        • 15% of 500<br>
-        • increase 500 by 20%<br>
-        • decrease 500 by 20%<br>
-        • percentage change from 80 to 100<br><br>
+    showToast(
+        "💡 Tip " + (currentTipIndex + 1) +
+        "/" + calculatorTips.length +
+        "\n\n" + tip.replace(/\n/g, "<br>")
+    );
 
-        <b>🔢 Basic & Powers</b><br>
-        • sqrt 144<br>
-        • square 12<br>
-        • cube 5<br>
-        • cube root 27<br>
-        • 2^8<br><br>
+    currentTipIndex++;
 
-        <b>🔍 Number Tools</b><br>
-        • is 97 prime<br>
-        • factors of 24<br><br>
-
-        <b>📈 Statistics</b><br>
-        • mean 10,20,30,40<br>
-        • median 10,20,30,40<br>
-        • mode 1,2,2,3<br><br>
-
-        <b>🎲 Random</b><br>
-        • random number<br>
-        • generate a random number<br>
-        • random number between 1 and 100<br>
-        • random 5 numbers from 1 to 50<br><br>
-
-        <b>🔗 Ratio</b><br>
-        • simplify ratio 24:36<br>
-        • ratio 2:3 total 50<br>
-        • what is the ratio of 24 to 36<br><br>
-
-        <b>🤖 Natural Language</b><br>
-        • what is 20 percent of 500<br>
-        • tell me the square of 15<br>
-        • what's the average of 10,20,30<br>
-        • give me a random number<br>
-    `);
+    if(currentTipIndex >= calculatorTips.length){
+        currentTipIndex = 0;
+    }
 
 }
 
