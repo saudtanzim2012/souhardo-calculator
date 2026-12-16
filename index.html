@@ -5535,7 +5535,7 @@ function backspaceCalc() {
    🔢 CALCULATOR PARSER
    ========================================================= */
 
-function calculateExpression(saveToHistory = true) {
+function calculateExpression(saveToHistory = true, live = false) {
 
     const input = getCalcInput();
     const result = document.getElementById("result");
@@ -5544,10 +5544,10 @@ function calculateExpression(saveToHistory = true) {
 
     let expression = input.value.trim();
 
-    if (!expression) {
-        result.textContent = "Answer =";
-        return;
-    }
+   if (!expression) {
+    result.textContent = "";
+    return;
+}
 
     try {
 
@@ -5620,8 +5620,7 @@ function calculateExpression(saveToHistory = true) {
 
         /* ===== SHOW RESULT ===== */
 
-        result.textContent =
-            "Answer = " + finalAnswer;
+        result.textContent = finalAnswer;
 
 
         /* ===== SAVE HISTORY ONLY WHEN NEEDED ===== */
@@ -5646,8 +5645,7 @@ function calculateExpression(saveToHistory = true) {
             error
         );
 
-        result.textContent =
-            "Answer = Invalid expression";
+        result.textContent = live ? "" : "Invalid expression";
     }
 }
     
