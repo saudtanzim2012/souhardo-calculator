@@ -4078,7 +4078,81 @@ body.dark #quizBox:hover {
     cursor: pointer;
 }
 
+/* X = RED, O = BLUE */
 
+#ticBoard button.x-mark {
+    color: #E53935;
+}
+
+#ticBoard button.o-mark {
+    color: #1976D2;
+}/* X = RED, O = BLUE */
+
+#ticBoard button.x-mark {
+    color: #E53935;
+}
+
+#ticBoard button.o-mark {
+    color: #1976D2;
+}/* X = RED, O = BLUE */
+
+#ticBoard button.x-mark {
+    color: #E53935;
+}
+
+#ticBoard button.o-mark {
+    color: #1976D2;
+}/* X = RED, O = BLUE */
+
+#ticBoard button.x-mark {
+    color: #E53935;
+}
+
+#ticBoard button.o-mark {
+    color: #1976D2;
+}/* X = RED, O = BLUE */
+
+#ticBoard button.x-mark {
+    color: #E53935;
+}
+
+#ticBoard button.o-mark {
+    color: #1976D2;
+}/* X = RED, O = BLUE */
+
+#ticBoard button.x-mark {
+    color: #E53935;
+}
+
+#ticBoard button.o-mark {
+    color: #1976D2;
+}/* X = RED, O = BLUE */
+
+#ticBoard button.x-mark {
+    color: #E53935;
+}
+
+#ticBoard button.o-mark {
+    color: #1976D2;
+}/* X = RED, O = BLUE */
+
+#ticBoard button.x-mark {
+    color: #E53935;
+}
+
+#ticBoard button.o-mark {
+    color: #1976D2;
+}
+
+/* X = RED, O = BLUE */
+
+#ticBoard button.x-mark {
+    color: #E53935;
+}
+
+#ticBoard button.o-mark {
+    color: #1976D2;
+}
     
     
 </style>
@@ -11080,6 +11154,11 @@ function ticMove(index) {
     const cells = document.querySelectorAll("#ticBoard button");
     cells[index].textContent = ticTurn;
 
+cells[index].classList.add(
+    ticTurn === "X" ? "x-mark" : "o-mark"
+);
+    
+
     const wins = [
         [0,1,2], [3,4,5], [6,7,8],
         [0,3,6], [1,4,7], [2,5,8],
@@ -11116,6 +11195,7 @@ function restartTicTacToe() {
 
     document.querySelectorAll("#ticBoard button").forEach(button => {
         button.textContent = "";
+        button.classList.remove("x-mark", "o-mark");
     });
 
     document.getElementById("ticStatus").textContent = "X's Turn";
