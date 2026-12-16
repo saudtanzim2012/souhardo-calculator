@@ -3991,6 +3991,7 @@ body.dark #quizBox:hover {
     display: block;
     margin: 8px auto;
 }    
+
     
 </style>
 
@@ -5452,6 +5453,7 @@ function getCalcInput() {
 
 /* ===== INSERT KEY ===== */
 
+
 function calcKey(value) {
 
     const input = getCalcInput();
@@ -5474,6 +5476,10 @@ function calcKey(value) {
         newPosition,
         newPosition
     );
+
+    // ===== AUTO CALCULATE =====
+    calculateExpression(false, true);
+
 }
 
 
@@ -5527,7 +5533,11 @@ function backspaceCalc() {
         );
     }
 
-    input.focus();
+        input.focus();
+
+    // ===== AUTO CALCULATE =====
+    calculateExpression(false, true);
+
 }
 
 
@@ -5536,7 +5546,7 @@ function backspaceCalc() {
    ========================================================= */
 
 function calculateExpression(saveToHistory = true, live = false) {
-
+    
     const input = getCalcInput();
     const result = document.getElementById("result");
 
@@ -10822,6 +10832,21 @@ window.onload = function(){
     showHistory();
 
 };
+
+/* ===== LIVE AUTO CALCULATOR ===== */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const input = document.getElementById("expression");
+
+    if (!input) return;
+
+    input.addEventListener("input", function () {
+        calculateExpression(false, true);
+    });
+
+});
+
     
 </script>
 
