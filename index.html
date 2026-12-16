@@ -11240,13 +11240,18 @@ window.switchMode = function(mode) {
         calculatorSection.style.display = "block";
         gamesSection.style.display = "none";
 
-        gamesTab.classList.remove("active");
+               gamesTab.classList.remove("active");
         calculatorTab.classList.add("active");
     }
 };
-    
-    
+
+// Make calculator function available to HTML
+window.calcKey = calcKey;
+
+
+
 </script>
 
+    
 </body>
 </html>
