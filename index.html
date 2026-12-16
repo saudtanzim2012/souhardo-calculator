@@ -4396,7 +4396,7 @@ border-radius:20px;
 
     <div class="game-card">
         <h3>🎯 Draw a Perfect Circle</h3>
-        <button onclick="openCircleGame()">Play Now</button>
+        <button onclick="window.openCircleGame()">Play Now</button>
     </div>
 
 </div>
@@ -11285,19 +11285,19 @@ window.switchMode = function(mode) {
 window.calcKey = calcKey;
 
 
-window.openCircleGame = function() {
-    const menu = document.getElementById("gameMenu");
-    const tic = document.getElementById("ticTacToeGame");
-    const circle = document.getElementById("circleGame");
 
-    menu.style.display = "none";
-    tic.style.display = "none";
-    circle.style.display = "block";
-};
 
 
 </script>
 
+<script>
+window.openCircleGame = function() {
+    document.getElementById("gameMenu").style.display = "none";
+    document.getElementById("ticTacToeGame").style.display = "none";
+    document.getElementById("circleGame").style.display = "block";
+};
+</script>
+    
     
 </body>
 </html>
