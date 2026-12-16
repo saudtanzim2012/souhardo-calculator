@@ -4016,6 +4016,27 @@ body.dark #quizBox:hover {
 #gamesSection {
     display: none;
 }    
+
+/* ===== GREEN GLOW FOR ACTIVE TAB ===== */
+
+.mode-tab {
+    background: #E1ECE5;
+    color: #16804F;
+    border: 1px solid #16804F;
+    box-shadow: none;
+    transition: 0.25s ease;
+}
+
+.mode-tab.active {
+    background: linear-gradient(135deg, #16804F, #22A66B);
+    color: white;
+    border-color: #16804F;
+    box-shadow:
+        0 0 5px rgba(22, 128, 79, 0.45),
+        0 0 12px rgba(34, 166, 107, 0.55),
+        0 0 20px rgba(34, 166, 107, 0.25);
+}
+
     
 </style>
 
