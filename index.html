@@ -11285,12 +11285,14 @@ window.switchMode = function(mode) {
 window.calcKey = calcKey;
 
 
-// ===== OPEN CIRCLE GAME =====
-
 window.openCircleGame = function() {
-    document.getElementById("gameMenu").style.display = "none";
-    document.getElementById("ticTacToeGame").style.display = "none";
-    document.getElementById("circleGame").style.display = "block";
+    const menu = document.getElementById("gameMenu");
+    const tic = document.getElementById("ticTacToeGame");
+    const circle = document.getElementById("circleGame");
+
+    menu.style.display = "none";
+    tic.style.display = "none";
+    circle.style.display = "block";
 };
 
 
