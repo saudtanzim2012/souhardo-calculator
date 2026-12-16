@@ -3995,25 +3995,18 @@ body.dark #quizBox:hover {
 
 /* ===== CALCULATOR / GAMES TABS ===== */
 
+.mode-tabs {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    gap: 10px;
+    margin: 10px auto 15px;
+}
+
 .mode-tab {
     flex: 1;
     width: 50%;
-    padding: 12px 10px;
-    font-size: 15px;
-    font-weight: 600;
-    border-radius: 10px;
-    border: 1px solid #16804f;
-    background: #e1ece5;
-    color: #16804f;
-    box-shadow: none;
-    cursor: pointer;
-    transition: 0.2s ease;
-}
-
-.mode-tab.active {
-    background: linear-gradient(135deg, #16804f, #22a66b);
-    color: white;
-    box-shadow: 0 0 12px rgba(34, 166, 107, 0.7);
+    min-width: 0;
 }
 
 #calculatorSection {
@@ -4217,21 +4210,11 @@ border-radius:20px;
 <!-- ===== MODE TABS ===== -->
 
 <div class="mode-tabs">
+    <button class="mode-tab active" id="calculatorTab"
+        onclick="switchMode('calculator')">🧮 Calculator</button>
 
-    <button
-        class="mode-tab active"
-        id="calculatorTab"
-        onclick="switchMode('calculator')">
-        🧮 Calculator
-    </button>
-
-    <button
-        class="mode-tab"
-        id="gamesTab"
-        onclick="switchMode('games')">
-        🎮 Games
-    </button>
-
+    <button class="mode-tab" id="gamesTab"
+        onclick="switchMode('games')">🎮 Games</button>
 </div>
 
 <!-- ===== GAMES SECTION ===== -->
