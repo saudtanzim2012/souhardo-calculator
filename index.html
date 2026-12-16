@@ -6930,46 +6930,39 @@ async function shareQuizResult(){
 }
 
     
-
-
-// ===== SMART CALCULATOR TIPS =====
-
 const calculatorTips = [
+    "🧮 Calculator\n\nEnter an expression and get your answer instantly.\nUse AC to clear everything and ⌫ to delete the last character.",
 
-    "📊 Percentage\n\n15% of 500\nIncrease 500 by 20%\nDecrease 500 by 20%",
+    "🤖 Smart Calculator\n\nTry typing natural commands like:\n25% of 800\nsqrt 144\n2^10\nmean 10,20,30",
 
-    "🔢 Basic & Powers\n\nsqrt 144\nsquare 12\ncube 5\ncube root 27\n2^8",
+    "🔄 Unit Converter\n\nScroll down to find Unit Converter.\nChoose a category and enter a value to convert units instantly.",
 
-    "🔍 Number Tools\n\nis 97 prime\nfactors of 24",
+    "📝 Calculation History\n\nYour previous calculations are saved in History.\nScroll down to review your past calculations.",
 
-    "📈 Statistics\n\nmean 10,20,30,40\nmedian 10,20,30,40\nmode 1,2,2,3",
+    "🎮 Quiz Mode\n\nIf you scroll down and press Quiz Mode, you can play math quizzes.\nChoose a difficulty and test your math skills!",
 
-    "🎲 Random\n\nrandom number\nrandom number between 1 and 100",
+    "💡 Show Tip\n\nClick Show Tip again to discover another useful calculator feature.",
 
-    "🔗 Ratio\n\nsimplify ratio 24:36\nratio 2:3 total 50",
-
-    "🤖 Natural Language\n\nwhat is 20 percent of 500\ntell me the square of 15\nwhat's the average of 10,20,30"
+    "📋 Copy Result\n\nAfter calculating, press Copy Result to copy your answer."
 ];
 
 let currentTipIndex = 0;
 
-function showTip(){
-
+function showTip() {
     const tip = calculatorTips[currentTipIndex];
 
     showToast(
         "💡 Tip " + (currentTipIndex + 1) +
-        "/" + calculatorTips.length +
-        "\n\n" + tip.replace(/\n/g, "<br>")
+        "/" + calculatorTips.length + "\n\n" + tip
     );
 
     currentTipIndex++;
 
-    if(currentTipIndex >= calculatorTips.length){
+    if (currentTipIndex >= calculatorTips.length) {
         currentTipIndex = 0;
     }
-
 }
+
 
 
 // ===== ⚙️ SETTINGS =====
