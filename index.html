@@ -11127,6 +11127,43 @@ window.backToGames = backToGames;
 window.ticMove = ticMove;
 window.restartTicTacToe = restartTicTacToe;
 
+
+// ===== CALCULATOR / GAMES SWITCH =====
+
+window.switchMode = function(mode) {
+
+    const calculatorSection =
+        document.getElementById("calculatorSection");
+
+    const gamesSection =
+        document.getElementById("gamesSection");
+
+    const calculatorTab =
+        document.getElementById("calculatorTab");
+
+    const gamesTab =
+        document.getElementById("gamesTab");
+
+    if (!calculatorSection || !gamesSection) {
+        alert("Section not found!");
+        return;
+    }
+
+    if (mode === "games") {
+        calculatorSection.style.display = "none";
+        gamesSection.style.display = "block";
+
+        calculatorTab.classList.remove("active");
+        gamesTab.classList.add("active");
+
+    } else {
+        calculatorSection.style.display = "block";
+        gamesSection.style.display = "none";
+
+        gamesTab.classList.remove("active");
+        calculatorTab.classList.add("active");
+    }
+};
     
     
 </script>
