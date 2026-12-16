@@ -3995,13 +3995,6 @@ body.dark #quizBox:hover {
 
 /* ===== CALCULATOR / GAMES TABS ===== */
 
-.mode-tabs {
-    display: flex;
-    width: 100%;
-    gap: 10px;
-    margin: 10px auto 15px;
-}
-
 .mode-tab {
     flex: 1;
     width: 50%;
@@ -4010,23 +4003,26 @@ body.dark #quizBox:hover {
     font-weight: 600;
     border-radius: 10px;
     border: 1px solid #16804f;
-    background: linear-gradient(135deg, #16804f, #22a66b);
-    color: white;
-    box-shadow: 0 0 8px rgba(34, 166, 107, 0.45);
+    background: #e1ece5;
+    color: #16804f;
+    box-shadow: none;
     cursor: pointer;
     transition: 0.2s ease;
 }
 
 .mode-tab.active {
-    background: linear-gradient(135deg, #116b43, #168f82);
+    background: linear-gradient(135deg, #16804f, #22a66b);
+    color: white;
     box-shadow: 0 0 12px rgba(34, 166, 107, 0.7);
 }
 
-.mode-tab:active {
-    transform: scale(0.97);
+#calculatorSection {
+    display: block;
 }
 
-    
+#gamesSection {
+    display: none;
+}    
     
 </style>
 
@@ -4260,7 +4256,7 @@ border-radius:20px;
 
 </div>
 
-    
+<div id="calculatorSection">    
     
 <div class="topbar">
 
@@ -5143,11 +5139,13 @@ onkeydown="if(event.key==='Enter'){checkAnswer();}">
 
     <button onclick="shareQuizResult()">📤 Share Result</button>
     
-    <button onclick="restartQuiz()">🔄 Play Again</button>
+   <button onclick="restartQuiz()">🔄 Play Again</button>
 </div>
 </div>
 
 </div>
+
+</div> <!-- calculatorSection শেষ -->
 
 <div id="toast"></div>
  
@@ -5526,6 +5524,9 @@ function clearHistory(){
    🧮 SOUHARDO NORMAL CALCULATOR ENGINE
    ========================================================= */
 
+
+
+    
 function getCalcInput() {
     return document.getElementById("expression");
 }
@@ -5620,6 +5621,42 @@ function backspaceCalc() {
 
 }
 
+function switchMode(mode) {
+
+    const calculatorSection =
+        document.getElementById("calculatorSection");
+
+    const gamesSection =
+        document.getElementById("gamesSection");
+
+    const calculatorTab =
+        document.getElementById("calculatorTab");
+
+    const gamesTab =
+        document.getElementById("gamesTab");
+
+    if (mode === "games") {
+
+        calculatorSection.style.display = "none";
+        gamesSection.style.display = "block";
+
+        calculatorTab.classList.remove("active");
+        gamesTab.classList.add("active");
+
+    } else {
+
+        calculatorSection.style.display = "block";
+        gamesSection.style.display = "none";
+
+        gamesTab.classList.remove("active");
+        calculatorTab.classList.add("active");
+
+    }
+}
+
+
+
+    
 
 /* =========================================================
    🔢 CALCULATOR PARSER
