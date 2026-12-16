@@ -11049,6 +11049,80 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 
+// ===== TIC TAC TOE GAME =====
+
+let ticBoard = ["", "", "", "", "", "", "", "", ""];
+let ticTurn = "X";
+let ticGameOver = false;
+
+function openTicTacToe() {
+    document.getElementById("gameMenu").style.display = "none";
+    document.getElementById("ticTacToeGame").style.display = "block";
+    restartTicTacToe();
+}
+
+function backToGames() {
+    document.getElementById("ticTacToeGame").style.display = "none";
+    document.getElementById("circleGame").style.display = "none";
+    document.getElementById("gameMenu").style.display = "block";
+}
+
+function ticMove(index) {
+    if (ticBoard[index] !== "" || ticGameOver) return;
+
+    ticBoard[index] = ticTurn;
+
+    const cells = document.querySelectorAll("#ticBoard button");
+    cells[index].textContent = ticTurn;
+
+    const wins = [
+        [0,1,2], [3,4,5], [6,7,8],
+        [0,3,6], [1,4,7], [2,5,8],
+        [0,4,8], [2,4,6]
+    ];
+
+    const winner = wins.find(combo =>
+        combo.every(i => ticBoard[i] === ticTurn)
+    );
+
+    if (winner) {
+        document.getElementById("ticStatus").textContent =
+            ticTurn + " Wins! 🎉";
+        ticGameOver = true;
+        return;
+    }
+
+    if (ticBoard.every(cell => cell !== "")) {
+        document.getElementById("ticStatus").textContent = "It's a Draw!";
+        ticGameOver = true;
+        return;
+    }
+
+    ticTurn = ticTurn === "X" ? "O" : "X";
+
+    document.getElementById("ticStatus").textContent =
+        ticTurn + "'s Turn";
+}
+
+function restartTicTacToe() {
+    ticBoard = ["", "", "", "", "", "", "", "", ""];
+    ticTurn = "X";
+    ticGameOver = false;
+
+    document.querySelectorAll("#ticBoard button").forEach(button => {
+        button.textContent = "";
+    });
+
+    document.getElementById("ticStatus").textContent = "X's Turn";
+}
+
+// Make functions available to HTML buttons
+window.openTicTacToe = openTicTacToe;
+window.backToGames = backToGames;
+window.ticMove = ticMove;
+window.restartTicTacToe = restartTicTacToe;
+
+    
     
 </script>
 
