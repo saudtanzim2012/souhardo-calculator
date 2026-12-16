@@ -5561,6 +5561,13 @@ function calculateExpression(saveToHistory = true, live = false) {
 
     try {
 
+        
+// Wait until the expression has a complete number
+if (/[+\-*/]$/.test(expression)) {
+    result.textContent = "";
+    return;
+}
+        
         expression = expression
             .replace(/×/g, "*")
             .replace(/÷/g, "/")
