@@ -4035,6 +4035,51 @@ body.dark #quizBox:hover {
     box-shadow: 0 7px 18px rgba(36, 155, 99, 0.18);
 }
 
+
+    
+/* ===== TIC TAC TOE GAME ===== */
+
+#gameMenu {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
+}
+
+.game-card {
+    background: #E1ECE5;
+    padding: 18px;
+    border-radius: 16px;
+    text-align: center;
+}
+
+#ticBoard {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    max-width: 300px;
+    margin: 20px auto;
+}
+
+#ticBoard button {
+    aspect-ratio: 1;
+    font-size: 35px;
+    font-weight: bold;
+    border-radius: 12px;
+    background: #E1ECE5;
+    color: #16804F;
+    border: 2px solid #16804F;
+}
+
+#ticTacToeGame {
+    text-align: center;
+}
+
+#ticTacToeGame button {
+    cursor: pointer;
+}
+
+
+    
     
 </style>
 
@@ -4238,26 +4283,49 @@ border-radius:20px;
 
 <!-- ===== GAMES SECTION ===== -->
 
-<div id="gamesSection">
+<h2>🎮 Mini Games</h2>
 
-    <h2>🎮 Mini Games</h2>
+<div id="gameMenu">
 
     <div class="game-card">
         <h3>⭕ Tic Tac Toe</h3>
-        <button onclick="openTicTacToe()">
-            Play Now
-        </button>
+        <button onclick="openTicTacToe()">Play Now</button>
     </div>
 
     <div class="game-card">
         <h3>🎯 Draw a Perfect Circle</h3>
-        <button onclick="openCircleGame()">
-            Play Now
-        </button>
+        <button onclick="openCircleGame()">Play Now</button>
     </div>
 
 </div>
 
+<div id="ticTacToeGame" style="display:none;">
+    <h2>⭕ Tic Tac Toe</h2>
+    <h3 id="ticStatus">X's Turn</h3>
+
+    <div id="ticBoard">
+        <button onclick="ticMove(0)"></button>
+        <button onclick="ticMove(1)"></button>
+        <button onclick="ticMove(2)"></button>
+        <button onclick="ticMove(3)"></button>
+        <button onclick="ticMove(4)"></button>
+        <button onclick="ticMove(5)"></button>
+        <button onclick="ticMove(6)"></button>
+        <button onclick="ticMove(7)"></button>
+        <button onclick="ticMove(8)"></button>
+    </div>
+
+    <button onclick="restartTicTacToe()">🔄 Restart</button>
+    <button onclick="backToGames()">⬅ Back</button>
+</div>
+
+<div id="circleGame" style="display:none;">
+    <h2>🎯 Draw a Perfect Circle</h2>
+    <button onclick="backToGames()">⬅ Back</button>
+    
+</div>
+
+    
 <div id="calculatorSection">    
     
 <div class="topbar">
