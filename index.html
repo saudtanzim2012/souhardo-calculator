@@ -3992,6 +3992,52 @@ body.dark #quizBox:hover {
     margin: 8px auto;
 }    
 
+
+/* ===== CALCULATOR / GAMES TABS ===== */
+
+.mode-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 10px auto 15px;
+}
+
+.mode-tab {
+    padding: 7px 16px;
+    font-size: 14px;
+    border-radius: 8px;
+    background: #e1ece5;
+    color: #16804f;
+    border: 1px solid #168f82;
+}
+
+.mode-tab.active {
+    background: #168f82;
+    color: white;
+}
+
+#gamesSection {
+    display: none;
+}
+
+.game-card {
+    background: #f5faf6;
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 12px;
+}
+
+.game-card button {
+    font-size: 15px;
+}
+
+body.dark .game-card {
+    background: #3b3b3b;
+    color: white;
+}
+
+
+    
     
 </style>
 
@@ -4182,6 +4228,51 @@ border-radius:20px;
 
 <div class="calculator">
 
+
+<!-- ===== MODE TABS ===== -->
+
+<div class="mode-tabs">
+
+    <button
+        class="mode-tab active"
+        id="calculatorTab"
+        onclick="switchMode('calculator')">
+        🧮 Calculator
+    </button>
+
+    <button
+        class="mode-tab"
+        id="gamesTab"
+        onclick="switchMode('games')">
+        🎮 Games
+    </button>
+
+</div>
+
+<!-- ===== GAMES SECTION ===== -->
+
+<div id="gamesSection">
+
+    <h2>🎮 Mini Games</h2>
+
+    <div class="game-card">
+        <h3>⭕ Tic Tac Toe</h3>
+        <button onclick="openTicTacToe()">
+            Play Now
+        </button>
+    </div>
+
+    <div class="game-card">
+        <h3>🎯 Draw a Perfect Circle</h3>
+        <button onclick="openCircleGame()">
+            Play Now
+        </button>
+    </div>
+
+</div>
+
+    
+    
 <div class="topbar">
 
 <h2>Souhardo Calculator</h2>
