@@ -3937,13 +3937,30 @@ body.dark-mode .formula-hub-toggle:hover,
 }
 
 .calculator-display #result {
-    min-height: 35px;
-    margin: 5px 0 0;
-    padding: 8px 10px;
-    border: none;
-    background: transparent;
-    text-align: right;
+    margin: 12px 0 5px;
+    padding: 20px 18px;
+    min-height: 68px;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    border-radius: 18px;
+    border: 1px solid var(--sc-border);
+
+    background: linear-gradient(
+        135deg,
+        var(--sc-accent-soft),
+        rgba(255,255,255,.42)
+    );
+
+    color: var(--sc-text);
     font-size: 24px;
+    font-weight: bold;
+
+    text-align: right;
+    overflow-wrap: anywhere;
+    box-sizing: border-box;
 }
 
 
@@ -4331,7 +4348,7 @@ border-radius:20px;
 </div>
 
     
-<h2 id="result">Answer =</h2>
+
 
 <button onclick="copyResult()">📋 Copy Result</button>
 
