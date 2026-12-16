@@ -4153,6 +4153,32 @@ body.dark #quizBox:hover {
 #ticBoard button.o-mark {
     color: #1976D2;
 }
+
+/* ===== PERFECT CIRCLE GAME ===== */
+
+#circleCanvas {
+    display: block;
+    width: min(320px, 90%);
+    height: auto;
+    aspect-ratio: 1 / 1;
+    margin: 20px auto;
+    background: #FFFFFF;
+    border: 3px solid #168F82;
+    border-radius: 16px;
+    touch-action: none;
+    cursor: crosshair;
+}
+
+#circleScore {
+    color: #168F82;
+    font-size: 32px;
+    text-align: center;
+}
+
+#circleMessage {
+    text-align: center;
+}
+
     
     
 </style>
@@ -4399,9 +4425,19 @@ border-radius:20px;
 
     
 <div id="circleGame" style="display:none;">
+
     <h2>🎯 Draw a Perfect Circle</h2>
+    <p>Draw a circle as perfectly as you can!</p>
+
+    <canvas id="circleCanvas" width="320" height="320"></canvas>
+
+    <h2 id="circleScore">--%</h2>
+    <p id="circleMessage">Draw your circle!</p>
+
+    <button onclick="checkCircle()">Check Score</button>
+    <button onclick="clearCircle()">🔄 Try Again</button>
     <button onclick="backToGames()">⬅ Back</button>
-    
+
 </div>
 
     
