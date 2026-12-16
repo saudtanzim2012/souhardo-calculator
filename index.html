@@ -6057,23 +6057,34 @@ function checkAnswer(){
 
 
 
+
 // ===== LEVEL & RANK SYSTEM =====
 
 let xpNow = Number(localStorage.getItem("xp")) || 0;
 
 let level = Math.floor(xpNow / 100) + 1;
 
+// আগের Level আগে পড়তে হবে
+let oldLevel =
+    Number(localStorage.getItem("oldLevel")) ||
+    Number(localStorage.getItem("level")) ||
+    1;
+
+// নতুন Level save
 localStorage.setItem("level", level);
 
-let oldLevel = Number(localStorage.getItem("oldLevel")) || 1;
+// ===== LEVEL UP =====
 
 if(level > oldLevel){
+
+    // Popup দেখানোর আগেই Level save
+    localStorage.setItem("oldLevel", level);
 
     showLevelUp(level);
 
     showToast("🎉 Level Up! You reached Level " + level);
 
-    oldAchievements =
+    let oldAchievements =
         localStorage.getItem("achievements") || "";
 
     let levelAchievement =
@@ -6081,8 +6092,7 @@ if(level > oldLevel){
 
     if(!oldAchievements.includes(levelAchievement)){
 
-        oldAchievements +=
-            levelAchievement + "<br>";
+        oldAchievements += levelAchievement + "<br>";
 
         localStorage.setItem(
             "achievements",
@@ -6093,13 +6103,13 @@ if(level > oldLevel){
             levelAchievement,
             "New achievement unlocked!"
         );
-
     }
 
-}
- 
-localStorage.setItem("oldLevel", level);
+} else {
 
+    localStorage.setItem("oldLevel", level);
+
+}
 
 // ===== RANK SYSTEM =====
 
@@ -6110,17 +6120,15 @@ let newRank = getRank(level);
 
 if(newRank !== oldRank){
 
+    // Rank আগে save
+    localStorage.setItem("oldRank", newRank);
+
     showRankUp(newRank);
 
     animateRank();
-
-    localStorage.setItem("oldRank", newRank);
 }
- 
 
-localStorage.setItem("oldLevel", level);
- 
- 
+  
 if(userAnswer===correctAnswer){
 
 score++;
