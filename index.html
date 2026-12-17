@@ -4159,22 +4159,18 @@ body.dark #quizBox:hover {
 
 /* ===== DIVIDER BETWEEN CALCULATOR AND GAMES ===== */
 
-.mode-tabs {
-    position: relative !important;
-    gap: 14px !important;
+.mode-tab {
+    background: #E1ECE5 !important;
+    color: #16804F !important;
+    border: 1px solid #16804F !important;
+    box-shadow: none !important;
 }
 
-.mode-tabs::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 20%;
-    height: 60%;
-    width: 2px;
-    background: #168F82;
-    border-radius: 5px;
-    transform: translateX(-50%);
-    pointer-events: none;
+.mode-tab.active {
+    background: #249B63 !important;
+    color: white !important;
+    border: none !important;
+    box-shadow: 0 7px 18px rgba(36, 155, 99, 0.18) !important;
 }
 
     
