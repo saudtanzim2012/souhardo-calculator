@@ -4180,6 +4180,13 @@ body.dark #quizBox:hover {
 #calculatorSection {
     display: block;
 }
+
+/* Hide Math Challenge */
+.game-card.math-challenge-hidden {
+    display: none !important;
+}
+
+
     
 </style>
 
@@ -4424,7 +4431,7 @@ border-radius:20px;
     <button onclick="openFlappyBird()">Play Now</button>
 </div>
 
-<div class="game-card">
+<div class="game-card math-challenge-hidden">
     <h3>➗ Math Challenge</h3>
     <button onclick="openMathChallenge()">Play Now</button>
 </div>
