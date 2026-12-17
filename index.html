@@ -7241,82 +7241,39 @@ function giveDailyBonus(){
  
 
 
-async function shareQuizResult(){
+async function shareQuizResult() {
 
     const resultCard = document.getElementById("resultCard");
 
-    if(!resultCard){
-        alert("Quiz result not found!");
-        return;
-    }
+    const text =
+        "🏆 Souhardo Calculator Quiz Result\n\n" +
+        resultCard.innerText;
 
-    const resultParts = [
-        "🏆 Souhardo Calculator Quiz Result",
-        document.getElementById("finalMode")?.innerText || "",
-        document.getElementById("finalScore")?.innerText || "",
-        document.getElementById("finalPercentage")?.innerText || "",
-        document.getElementById("finalGrade")?.innerText || "",
-        document.getElementById("finalAverageTime")?.innerText || "",
-        document.getElementById("finalTotalTime")?.innerText || ""
-    ];
+    if (navigator.share) {
 
-    const text = resultParts.filter(Boolean).join("\n\n");
-
-    // Try native sharing first
-    if(navigator.share){
-
-        try{
+        try {
 
             await navigator.share({
                 title: "Souhardo Calculator Quiz Result",
                 text: text
             });
 
-            return;
+        } catch (error) {
 
-        }catch(error){
-
-            // User cancelled sharing
-            if(error.name === "AbortError"){
-                return;
-            }
-
-            console.log("Sharing failed. Trying copy instead.");
+            console.log("Share cancelled:", error);
 
         }
-    }
 
-    // Fallback: Copy result
-    try{
+    } else {
 
-        await navigator.clipboard.writeText(text);
+        alert("Your browser does not support the Share Menu. Try using Chrome on mobile.");
 
-        alert("📋 Quiz Result Copied Successfully!");
-
-    }catch(error){
-
-        // Older browser fallback
-        const temp = document.createElement("textarea");
-
-        temp.value = text;
-        document.body.appendChild(temp);
-
-        temp.select();
-
-        const copied = document.execCommand("copy");
-
-        temp.remove();
-
-        if(copied){
-            alert("📋 Quiz Result Copied Successfully!");
-        }else{
-            alert("Unable to share or copy the result.");
-        }
     }
 }
 
 window.shareQuizResult = shareQuizResult;
 
+    
     
     
 const calculatorTips = [
