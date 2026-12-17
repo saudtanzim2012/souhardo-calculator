@@ -4218,6 +4218,25 @@ body.dark #quizBox:hover {
     flex-wrap: wrap;
 }
     
+
+/* ===== BRICK BREAKER GAME ===== */
+
+#brickBreakerGame {
+    text-align: center;
+}
+
+#brickCanvas {
+    display: block;
+    width: min(360px, 95%);
+    height: auto;
+    margin: 20px auto;
+    border: 2px solid #168F82;
+    border-radius: 15px;
+    touch-action: none;
+    cursor: pointer;
+}
+
+    
     
 </style>
 
@@ -4462,6 +4481,16 @@ border-radius:20px;
     <button onclick="openFlappyBird()">Play Now</button>
 </div>
 
+    
+<div class="game-card">
+    <h3>🧱 Brick Breaker</h3>
+    <p>Break all the bricks with the ball!</p>
+    <button onclick="openBrickBreaker()">
+        Play Now
+    </button>
+</div>
+    
+    
 <div class="game-card math-challenge-hidden">
     <h3>➗ Math Challenge</h3>
     <button onclick="openMathChallenge()">Play Now</button>
@@ -4569,6 +4598,31 @@ border-radius:20px;
 
 </div>
 
+
+<!-- ===== BRICK BREAKER GAME ===== -->
+
+<div id="brickBreakerGame" style="display:none; text-align:center;">
+
+    <h2>🧱 Brick Breaker</h2>
+
+    <p>Move the paddle and break all the bricks!</p>
+
+    <h3 id="brickScore">Score: 0</h3>
+
+    <canvas id="brickCanvas"
+        width="360"
+        height="480"
+        style="max-width:100%; background:#172B3A; border-radius:15px;">
+    </canvas>
+
+    <div style="margin-top:15px;">
+        <button onclick="startBrickBreaker()">▶ PLAY / RESTART</button>
+        <button onclick="backToGames()">⬅ BACK</button>
+    </div>
+
+</div>
+
+    
     
 <div id="calculatorSection">    
     
@@ -11411,7 +11465,11 @@ function backToGames() {
     document.getElementById("circleGame").style.display = "none";
     document.getElementById("flappyBirdGame").style.display = "none";
     document.getElementById("mathChallengeGame").style.display = "none";
-
+    
+document.getElementById("brickBreakerGame").style.display = "none";
+brickRunning = false;
+cancelAnimationFrame(brickAnimation);
+    
     document.getElementById("gameMenu").style.display = "grid";
 
     flappyRunning = false;
@@ -12100,6 +12158,220 @@ window.checkMathAnswer = checkMathAnswer;
     
 
 </script>
+
+
+<script>
+// ===== BRICK BREAKER GAME =====
+
+const brickCanvas = document.getElementById("brickCanvas");
+const brickCtx = brickCanvas.getContext("2d");
+
+const BW = 360;
+const BH = 480;
+
+let brickBall = { x: 180, y: 420, dx: 3, dy: -4, r: 7 };
+let brickPaddle = { x: 140, y: 450, w: 80, h: 12 };
+let bricks = [];
+let brickScoreValue = 0;
+let brickRunning = false;
+let brickAnimation = null;
+
+function createBricks() {
+    bricks = [];
+
+    for (let row = 0; row < 5; row++) {
+        for (let col = 0; col < 8; col++) {
+            bricks.push({
+                x: 5 + col * 44,
+                y: 45 + row * 25,
+                w: 39,
+                h: 18,
+                active: true
+            });
+        }
+    }
+}
+
+function drawBrickGame() {
+    const ctx = brickCtx;
+
+    ctx.clearRect(0, 0, BW, BH);
+
+    // Background
+    ctx.fillStyle = "#172B3A";
+    ctx.fillRect(0, 0, BW, BH);
+
+    // Bricks
+    const colors = ["#FF7043", "#FFCA28", "#66BB6A", "#42A5F5", "#AB47BC"];
+
+    bricks.forEach((brick, index) => {
+        if (!brick.active) return;
+
+        ctx.fillStyle = colors[Math.floor(index / 8)];
+        ctx.fillRect(brick.x, brick.y, brick.w, brick.h);
+
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.strokeRect(brick.x, brick.y, brick.w, brick.h);
+    });
+
+    // Paddle
+    ctx.fillStyle = "#4DB6A8";
+    ctx.fillRect(brickPaddle.x, brickPaddle.y,
+                 brickPaddle.w, brickPaddle.h);
+
+    // Ball
+    ctx.beginPath();
+    ctx.arc(brickBall.x, brickBall.y, brickBall.r, 0, Math.PI * 2);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fill();
+}
+
+function startBrickBreaker() {
+    cancelAnimationFrame(brickAnimation);
+
+    brickBall = { x: 180, y: 420, dx: 3, dy: -4, r: 7 };
+    brickPaddle.x = 140;
+    brickScoreValue = 0;
+
+    document.getElementById("brickScore").textContent = "Score: 0";
+
+    createBricks();
+
+    brickRunning = true;
+    brickLoop();
+}
+
+function brickLoop() {
+    if (!brickRunning) return;
+
+    const b = brickBall;
+
+    b.x += b.dx;
+    b.y += b.dy;
+
+    // Wall collision
+    if (b.x < b.r || b.x > BW - b.r) b.dx *= -1;
+    if (b.y < b.r) b.dy *= -1;
+
+    // Paddle collision
+    if (
+        b.dy > 0 &&
+        b.y + b.r >= brickPaddle.y &&
+        b.y - b.r <= brickPaddle.y + brickPaddle.h &&
+        b.x >= brickPaddle.x &&
+        b.x <= brickPaddle.x + brickPaddle.w
+    ) {
+        let hit = (b.x - (brickPaddle.x + brickPaddle.w / 2)) /
+                  (brickPaddle.w / 2);
+
+        b.dx = hit * 5;
+        b.dy = -Math.abs(b.dy);
+    }
+
+    // Brick collision
+    bricks.forEach(brick => {
+        if (!brick.active) return;
+
+        if (
+            b.x + b.r > brick.x &&
+            b.x - b.r < brick.x + brick.w &&
+            b.y + b.r > brick.y &&
+            b.y - b.r < brick.y + brick.h
+        ) {
+            brick.active = false;
+            b.dy *= -1;
+
+            brickScoreValue += 10;
+            document.getElementById("brickScore").textContent =
+                "Score: " + brickScoreValue;
+        }
+    });
+
+    // Win
+    if (bricks.every(brick => !brick.active)) {
+        brickEnd("YOU WIN! 🎉");
+        return;
+    }
+
+    // Game Over
+    if (b.y > BH) {
+        brickEnd("GAME OVER!");
+        return;
+    }
+
+    drawBrickGame();
+    brickAnimation = requestAnimationFrame(brickLoop);
+}
+
+function brickEnd(message) {
+    brickRunning = false;
+    cancelAnimationFrame(brickAnimation);
+
+    drawBrickGame();
+
+    brickCtx.fillStyle = "rgba(0,0,0,0.75)";
+    brickCtx.fillRect(0, 0, BW, BH);
+
+    brickCtx.fillStyle = "#FFFFFF";
+    brickCtx.font = "bold 28px Arial";
+    brickCtx.textAlign = "center";
+    brickCtx.fillText(message, BW / 2, BH / 2);
+    brickCtx.font = "16px Arial";
+    brickCtx.fillText("Press PLAY / RESTART", BW / 2, BH / 2 + 35);
+}
+
+// Mouse and touch control
+brickCanvas.addEventListener("pointermove", function(e) {
+    const rect = brickCanvas.getBoundingClientRect();
+    const scale = BW / rect.width;
+
+    brickPaddle.x =
+        (e.clientX - rect.left) * scale - brickPaddle.w / 2;
+
+    brickPaddle.x = Math.max(
+        0,
+        Math.min(BW - brickPaddle.w, brickPaddle.x)
+    );
+});
+
+// Keyboard control
+document.addEventListener("keydown", function(e) {
+    if (!brickRunning) return;
+
+    if (e.key === "ArrowLeft") {
+        brickPaddle.x = Math.max(0, brickPaddle.x - 25);
+    }
+
+    if (e.key === "ArrowRight") {
+        brickPaddle.x = Math.min(
+            BW - brickPaddle.w,
+            brickPaddle.x + 25
+        );
+    }
+});
+
+// Open game
+window.openBrickBreaker = function() {
+    document.getElementById("gameMenu").style.display = "none";
+
+    document.getElementById("ticTacToeGame").style.display = "none";
+    document.getElementById("circleGame").style.display = "none";
+    document.getElementById("flappyBirdGame").style.display = "none";
+    document.getElementById("mathChallengeGame").style.display = "none";
+
+    document.getElementById("brickBreakerGame").style.display = "block";
+
+    brickRunning = false;
+    cancelAnimationFrame(brickAnimation);
+
+    createBricks();
+    drawBrickGame();
+};
+
+window.startBrickBreaker = startBrickBreaker;
+
+</script>
+
     
 </body>
 </html>
