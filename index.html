@@ -4412,11 +4412,24 @@ border-radius:20px;
         <button onclick="openTicTacToe()">Play Now</button>
     </div>
 
+    
     <div class="game-card">
         <h3>🎯 Draw a Perfect Circle</h3>
         <button onclick="window.openCircleGame()">Play Now</button>
     </div>
 
+    
+<div class="game-card">
+    <h3>🐦 Flappy Bird</h3>
+    <button onclick="openFlappyBird()">Play Now</button>
+</div>
+
+<div class="game-card">
+    <h3>➗ Math Challenge</h3>
+    <button onclick="openMathChallenge()">Play Now</button>
+</div>
+
+    
 </div>
 
 <div id="ticTacToeGame" style="display:none;">
@@ -4439,6 +4452,54 @@ border-radius:20px;
     <button onclick="backToGames()">⬅ Back</button>
 </div>
     
+</div>
+
+<!-- ===== FLAPPY BIRD GAME ===== -->
+
+<div id="flappyBirdGame" style="display:none; text-align:center;">
+
+    <h2>🐦 Flappy Bird</h2>
+
+    <p>Press SPACE or TAP to fly!</p>
+
+    <canvas id="flappyCanvas"
+        width="320"
+        height="480"
+        style="max-width:100%; background:#87CEEB; border-radius:15px;">
+    </canvas>
+
+    <h3 id="flappyScore">Score: 0</h3>
+
+    <button onclick="startFlappyBird()">▶ Start Game</button>
+    <button onclick="backToGames()">⬅ Back</button>
+
+</div>
+
+
+    
+<!-- ===== MATH CHALLENGE GAME ===== -->
+
+<div id="mathChallengeGame" style="display:none; text-align:center;">
+
+    <h2>➗ Math Challenge</h2>
+
+    <h3 id="mathChallengeQuestion">Press Start!</h3>
+
+    <input
+        type="number"
+        id="mathChallengeAnswer"
+        placeholder="Enter your answer"
+        style="padding:12px; width:80%; max-width:250px; border-radius:10px;"
+    >
+
+    <h3 id="mathChallengeScore">Score: 0</h3>
+
+    <button onclick="startMathChallenge()">▶ Start Game</button>
+    <button onclick="checkMathAnswer()">Submit</button>
+    <button onclick="backToGames()">⬅ Back</button>
+
+    <p id="mathChallengeMessage"></p>
+
 </div>
 
     
@@ -11298,8 +11359,15 @@ function openTicTacToe() {
 function backToGames() {
     document.getElementById("ticTacToeGame").style.display = "none";
     document.getElementById("circleGame").style.display = "none";
-    document.getElementById("gameMenu").style.display = "block";
+    document.getElementById("flappyBirdGame").style.display = "none";
+    document.getElementById("mathChallengeGame").style.display = "none";
+
+    document.getElementById("gameMenu").style.display = "grid";
+
+    flappyRunning = false;
+    cancelAnimationFrame(flappyAnimation);
 }
+    
 
 function ticMove(index) {
     if (ticBoard[index] !== "" || ticGameOver) return;
@@ -11548,6 +11616,262 @@ window.checkCircle = function() {
 </script>
 
 
+
+<script>
+// ===== FLAPPY BIRD GAME =====
+
+let flappyCanvas = document.getElementById("flappyCanvas");
+let flappyCtx = flappyCanvas.getContext("2d");
+
+let birdY = 200;
+let birdVelocity = 0;
+let gravity = 0.35;
+let jumpPower = -6;
+
+let pipes = [];
+let flappyScore = 0;
+let flappyRunning = false;
+let flappyAnimation;
+
+function openFlappyBird() {
+    document.getElementById("gameMenu").style.display = "none";
+    document.getElementById("ticTacToeGame").style.display = "none";
+    document.getElementById("circleGame").style.display = "none";
+    document.getElementById("flappyBirdGame").style.display = "block";
+
+    drawFlappyBird();
+}
+
+function drawFlappyBird() {
+    flappyCtx.clearRect(0, 0, 320, 480);
+
+    // Bird
+    flappyCtx.fillStyle = "#FFD700";
+    flappyCtx.beginPath();
+    flappyCtx.arc(80, birdY, 14, 0, Math.PI * 2);
+    flappyCtx.fill();
+
+    // Eye
+    flappyCtx.fillStyle = "black";
+    flappyCtx.beginPath();
+    flappyCtx.arc(85, birdY - 5, 3, 0, Math.PI * 2);
+    flappyCtx.fill();
+
+    // Pipes
+    flappyCtx.fillStyle = "#16804F";
+
+    pipes.forEach(pipe => {
+        flappyCtx.fillRect(pipe.x, 0, 45, pipe.top);
+        flappyCtx.fillRect(
+            pipe.x,
+            pipe.top + 130,
+            45,
+            480 - pipe.top - 130
+        );
+    });
+}
+
+function startFlappyBird() {
+    cancelAnimationFrame(flappyAnimation);
+
+    birdY = 200;
+    birdVelocity = 0;
+    pipes = [];
+    flappyScore = 0;
+    flappyRunning = true;
+
+    document.getElementById("flappyScore").textContent = "Score: 0";
+
+    pipes.push({
+        x: 320,
+        top: 150,
+        scored: false
+    });
+
+    flappyLoop();
+}
+
+function flappyJump() {
+    if (flappyRunning) {
+        birdVelocity = jumpPower;
+    }
+}
+
+function flappyLoop() {
+    if (!flappyRunning) return;
+
+    birdVelocity += gravity;
+    birdY += birdVelocity;
+
+    pipes.forEach(pipe => {
+        pipe.x -= 2;
+
+        if (!pipe.scored && pipe.x + 45 < 80) {
+            pipe.scored = true;
+            flappyScore++;
+            document.getElementById("flappyScore").textContent =
+                "Score: " + flappyScore;
+        }
+    });
+
+    if (pipes[pipes.length - 1].x < 170) {
+        pipes.push({
+            x: 320,
+            top: 80 + Math.random() * 200,
+            scored: false
+        });
+    }
+
+    pipes = pipes.filter(pipe => pipe.x > -50);
+
+    // Collision
+    if (birdY < 0 || birdY > 466) {
+        endFlappyBird();
+        return;
+    }
+
+    for (let pipe of pipes) {
+        if (
+            80 + 14 > pipe.x &&
+            80 - 14 < pipe.x + 45 &&
+            (birdY - 14 < pipe.top ||
+             birdY + 14 > pipe.top + 130)
+        ) {
+            endFlappyBird();
+            return;
+        }
+    }
+
+    drawFlappyBird();
+
+    flappyAnimation = requestAnimationFrame(flappyLoop);
+}
+
+function endFlappyBird() {
+    flappyRunning = false;
+    cancelAnimationFrame(flappyAnimation);
+
+    flappyCtx.fillStyle = "black";
+    flappyCtx.font = "25px Arial";
+    flappyCtx.textAlign = "center";
+    flappyCtx.fillText("Game Over!", 160, 240);
+}
+
+flappyCanvas.addEventListener("click", flappyJump);
+
+flappyCanvas.addEventListener("touchstart", function(event) {
+    event.preventDefault();
+    flappyJump();
+}, { passive: false });
+
+document.addEventListener("keydown", function(event) {
+    if (
+        event.code === "Space" &&
+        document.getElementById("flappyBirdGame").style.display === "block"
+    ) {
+        event.preventDefault();
+        flappyJump();
+    }
+});
+
+window.openFlappyBird = openFlappyBird;
+window.startFlappyBird = startFlappyBird;
+
+
+// ===== MATH CHALLENGE GAME =====
+
+let mathCorrectAnswer = 0;
+let mathScore = 0;
+let mathQuestionCount = 0;
+
+function openMathChallenge() {
+    document.getElementById("gameMenu").style.display = "none";
+    document.getElementById("ticTacToeGame").style.display = "none";
+    document.getElementById("circleGame").style.display = "none";
+    document.getElementById("flappyBirdGame").style.display = "none";
+    document.getElementById("mathChallengeGame").style.display = "block";
+
+    document.getElementById("mathChallengeQuestion").textContent =
+        "Press Start!";
+}
+
+function startMathChallenge() {
+    mathScore = 0;
+    mathQuestionCount = 0;
+
+    document.getElementById("mathChallengeScore").textContent = "Score: 0";
+    document.getElementById("mathChallengeMessage").textContent = "";
+    document.getElementById("mathChallengeAnswer").value = "";
+
+    nextMathQuestion();
+}
+
+function nextMathQuestion() {
+    if (mathQuestionCount >= 10) {
+        document.getElementById("mathChallengeQuestion").textContent =
+            "Game Completed! 🎉";
+
+        document.getElementById("mathChallengeMessage").textContent =
+            "Your final score: " + mathScore + " / 10";
+
+        return;
+    }
+
+    mathQuestionCount++;
+
+    let a = Math.floor(Math.random() * 20) + 1;
+    let b = Math.floor(Math.random() * 20) + 1;
+    let operations = ["+", "-", "×"];
+    let operation = operations[Math.floor(Math.random() * operations.length)];
+
+    if (operation === "+") {
+        mathCorrectAnswer = a + b;
+    } else if (operation === "-") {
+        mathCorrectAnswer = a - b;
+    } else {
+        mathCorrectAnswer = a * b;
+    }
+
+    document.getElementById("mathChallengeQuestion").textContent =
+        "Question " + mathQuestionCount + ": " + a + " " + operation + " " + b + " = ?";
+
+    document.getElementById("mathChallengeAnswer").value = "";
+    document.getElementById("mathChallengeMessage").textContent = "";
+}
+
+function checkMathAnswer() {
+    if (mathQuestionCount === 0) return;
+
+    let userAnswer = document.getElementById("mathChallengeAnswer").value;
+
+    if (userAnswer.trim() === "") {
+        document.getElementById("mathChallengeMessage").textContent =
+            "Please enter an answer!";
+        return;
+    }
+
+    if (Number(userAnswer) === mathCorrectAnswer) {
+        mathScore++;
+        document.getElementById("mathChallengeMessage").textContent =
+            "Correct! 🎉";
+    } else {
+        document.getElementById("mathChallengeMessage").textContent =
+            "Wrong! Answer: " + mathCorrectAnswer;
+    }
+
+    document.getElementById("mathChallengeScore").textContent =
+        "Score: " + mathScore;
+
+    setTimeout(nextMathQuestion, 700);
+}
+
+window.openMathChallenge = openMathChallenge;
+window.startMathChallenge = startMathChallenge;
+window.checkMathAnswer = checkMathAnswer;
+
+    
+
+</script>
     
 </body>
 </html>
