@@ -11675,8 +11675,8 @@ let flappyCtx = flappyCanvas.getContext("2d");
 
 let birdY = 200;
 let birdVelocity = 0;
-let gravity = 0.35;
-let jumpPower = -6;
+let gravity = 0.18;
+let jumpPower = -5.5;
 
 let birdWingAngle = 0;
 let birdWingDirection = 1;
@@ -11832,6 +11832,8 @@ function startFlappyBird() {
 
     birdY = 200;
     birdVelocity = 0;
+    // Give player time to get ready
+    birdVelocity = -1.5;
     pipes = [];
     flappyScore = 0;
     flappyRunning = true;
@@ -11922,28 +11924,57 @@ function endFlappyBird() {
         localStorage.setItem("flappyBestScore", flappyBestScore);
     }
 
+    const ctx = flappyCtx;
+
     // Dark overlay
-    flappyCtx.fillStyle = "rgba(0,0,0,0.55)";
-    flappyCtx.fillRect(0, 0, 320, 480);
+    ctx.fillStyle = "rgba(8, 20, 35, 0.78)";
+    ctx.fillRect(0, 0, 320, 480);
 
-    // Game Over title
-    flappyCtx.fillStyle = "#FFFFFF";
-    flappyCtx.textAlign = "center";
-    flappyCtx.font = "bold 32px Arial";
-    flappyCtx.fillText("GAME OVER", 160, 190);
+    // Decorative glow
+    const glow = ctx.createRadialGradient(160, 220, 10, 160, 220, 180);
+    glow.addColorStop(0, "rgba(255, 190, 50, 0.22)");
+    glow.addColorStop(1, "rgba(255, 190, 50, 0)");
 
-    // Score
-    flappyCtx.font = "bold 22px Arial";
-    flappyCtx.fillText("Score: " + flappyScore, 160, 240);
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 320, 480);
 
-    // Best Score
-    flappyCtx.fillStyle = "#FFD700";
-    flappyCtx.fillText("Best: " + flappyBestScore, 160, 280);
+    // GAME OVER title
+    ctx.textAlign = "center";
+    ctx.shadowColor = "#FF8C42";
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = "#FFD166";
+    ctx.font = "900 34px Arial Black, Arial";
+    ctx.fillText("GAME OVER", 160, 185);
 
-    // Restart instruction
-    flappyCtx.fillStyle = "#FFFFFF";
-    flappyCtx.font = "16px Arial";
-    flappyCtx.fillText("Press Start Game to retry!", 160, 335);
+    ctx.shadowBlur = 0;
+
+    // Decorative line
+    ctx.fillStyle = "#FF9F43";
+    ctx.fillRect(85, 205, 150, 4);
+
+    // Score panel
+    ctx.fillStyle = "rgba(255,255,255,0.12)";
+    ctx.beginPath();
+    ctx.roundRect(65, 225, 190, 90, 14);
+    ctx.fill();
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 15px Arial";
+    ctx.fillText("YOUR SCORE", 160, 252);
+
+    ctx.fillStyle = "#FFD166";
+    ctx.font = "bold 30px Arial";
+    ctx.fillText(flappyScore, 160, 290);
+
+    // Best score
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 16px Arial";
+    ctx.fillText("🏆 BEST: " + flappyBestScore, 160, 350);
+
+    // Restart message
+    ctx.fillStyle = "#BDEBFF";
+    ctx.font = "bold 13px Arial";
+    ctx.fillText("TAP PLAY / RESTART TO TRY AGAIN", 160, 395);
 }
     
 
