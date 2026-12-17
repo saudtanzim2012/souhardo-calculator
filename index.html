@@ -3997,50 +3997,20 @@ body.dark #quizBox:hover {
 /* ===== CALCULATOR / GAMES TABS ===== */
 
 .mode-tabs {
-    display: flex;
-    flex-direction: row;
-    width: 100%;
-    gap: 16px;
-    margin: 12px auto 18px;
-    padding: 0 4px;
-    box-sizing: border-box;
+    gap: 0 !important;
 }
 
-.mode-tab {
-    flex: 1;
-    width: auto;
-    min-width: 0;
-    padding: 12px 8px;
-    border-radius: 12px;
-    border: 1px solid #16804F;
-    box-sizing: border-box;
+.mode-tab:first-child {
+    border-right: 1px solid #168F82 !important;
+    border-radius: 8px 0 0 8px;
 }
 
-#calculatorSection {
-    display: block;
+.mode-tab:last-child {
+    border-radius: 0 8px 8px 0;
 }
 
-#gamesSection {
-    display: none;
-}
-    
-
-/* ===== GREEN GLOW FOR ACTIVE TAB ===== */
-
-.mode-tab {
-    background: #E1ECE5;
-    color: #16804F;
-    border: 1px solid #16804F;
-    box-shadow: none;
-    transition: 0.25s ease;
-}
-
-.mode-tab.active {
-    background: #249B63;
-    color: white;
-    border: none;
-
-    box-shadow: 0 7px 18px rgba(36, 155, 99, 0.18);
+.mode-tabs::after {
+    display: none !important;
 }
 
 
