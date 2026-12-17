@@ -11856,6 +11856,23 @@ function flappyJump() {
     }
 }
 
+// ===== FLAPPY BIRD MOUSE & TOUCH CONTROL =====
+
+flappyCanvas.addEventListener("pointerdown", function(event) {
+
+    event.preventDefault();
+
+    if (!flappyRunning) return;
+
+    flappyJump();
+
+});
+
+flappyCanvas.style.cursor = "pointer";
+flappyCanvas.style.touchAction = "none";
+
+
+    
 function flappyLoop() {
     if (!flappyRunning) return;
 
