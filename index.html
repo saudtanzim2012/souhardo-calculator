@@ -7240,38 +7240,82 @@ function giveDailyBonus(){
 }
  
 
+
 async function shareQuizResult(){
 
-    const resultCard =
-        document.getElementById("resultCard");
+    const resultCard = document.getElementById("resultCard");
 
-    const text =
-        "🏆 Souhardo Calculator Quiz Result\n\n" +
-        resultCard.innerText;
+    if(!resultCard){
+        alert("Quiz result not found!");
+        return;
+    }
 
+    const resultParts = [
+        "🏆 Souhardo Calculator Quiz Result",
+        document.getElementById("finalMode")?.innerText || "",
+        document.getElementById("finalScore")?.innerText || "",
+        document.getElementById("finalPercentage")?.innerText || "",
+        document.getElementById("finalGrade")?.innerText || "",
+        document.getElementById("finalAverageTime")?.innerText || "",
+        document.getElementById("finalTotalTime")?.innerText || ""
+    ];
+
+    const text = resultParts.filter(Boolean).join("\n\n");
+
+    // Try native sharing first
     if(navigator.share){
 
         try{
+
             await navigator.share({
                 title: "Souhardo Calculator Quiz Result",
                 text: text
             });
+
+            return;
+
         }catch(error){
-            console.log("Share cancelled or failed:", error);
+
+            // User cancelled sharing
+            if(error.name === "AbortError"){
+                return;
+            }
+
+            console.log("Sharing failed. Trying copy instead.");
+
         }
+    }
 
-    }else{
+    // Fallback: Copy result
+    try{
 
-        try{
-            await navigator.clipboard.writeText(text);
-            alert("📋 Quiz Result Copied!");
-        }catch(error){
-            alert("Unable to copy result. Please use HTTPS.");
+        await navigator.clipboard.writeText(text);
+
+        alert("📋 Quiz Result Copied Successfully!");
+
+    }catch(error){
+
+        // Older browser fallback
+        const temp = document.createElement("textarea");
+
+        temp.value = text;
+        document.body.appendChild(temp);
+
+        temp.select();
+
+        const copied = document.execCommand("copy");
+
+        temp.remove();
+
+        if(copied){
+            alert("📋 Quiz Result Copied Successfully!");
+        }else{
+            alert("Unable to share or copy the result.");
         }
-
     }
 }
 
+    
     
 const calculatorTips = [
     "🧮 Calculator\n\nEnter an expression and get your answer instantly.\nUse AC to clear everything and ⌫ to delete the last character.",
