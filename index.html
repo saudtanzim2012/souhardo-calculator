@@ -4187,6 +4187,26 @@ body.dark #quizBox:hover {
     text-align: center;
 }
 
+/* ===== DIVIDER BETWEEN CALCULATOR AND GAMES ===== */
+
+.mode-tabs {
+    position: relative !important;
+    gap: 14px !important;
+}
+
+.mode-tabs::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 20%;
+    height: 60%;
+    width: 2px;
+    background: #168F82;
+    border-radius: 5px;
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
     
     
 </style>
