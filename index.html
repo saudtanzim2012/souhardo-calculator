@@ -11909,9 +11909,12 @@ function startFlappyBird() {
 }
 
 function flappyJump() {
-    if (flappyRunning) {
-        birdVelocity = jumpPower;
+    if (!flappyRunning) {
+        startFlappyBird();
+        return;
     }
+
+    birdVelocity = jumpPower;
 }
 
 // ===== FLAPPY BIRD MOUSE & TOUCH CONTROL =====
@@ -11919,8 +11922,6 @@ function flappyJump() {
 flappyCanvas.addEventListener("pointerdown", function(event) {
 
     event.preventDefault();
-
-    if (!flappyRunning) return;
 
     flappyJump();
 
