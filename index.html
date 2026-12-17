@@ -11286,8 +11286,6 @@ window.calcKey = calcKey;
 
 
 
-
-
 </script>
 
 <script>
@@ -11297,7 +11295,140 @@ window.openCircleGame = function() {
     document.getElementById("circleGame").style.display = "block";
 };
 </script>
+
+
+
     
+<script>
+// ===== DRAW A PERFECT CIRCLE GAME =====
+
+const circleCanvas = document.getElementById("circleCanvas");
+const circleCtx = circleCanvas.getContext("2d");
+
+let isDrawingCircle = false;
+let circlePoints = [];
+
+circleCtx.lineWidth = 4;
+circleCtx.lineCap = "round";
+circleCtx.lineJoin = "round";
+circleCtx.strokeStyle = "#168F82";
+
+function getCirclePosition(e) {
+    const rect = circleCanvas.getBoundingClientRect();
+
+    return {
+        x: (e.clientX - rect.left) * circleCanvas.width / rect.width,
+        y: (e.clientY - rect.top) * circleCanvas.height / rect.height
+    };
+}
+
+// Start drawing
+circleCanvas.addEventListener("pointerdown", function(e) {
+    e.preventDefault();
+
+    isDrawingCircle = true;
+    circlePoints = [];
+
+    circleCanvas.setPointerCapture(e.pointerId);
+
+    const pos = getCirclePosition(e);
+
+    circlePoints.push(pos);
+
+    circleCtx.beginPath();
+    circleCtx.moveTo(pos.x, pos.y);
+});
+
+// Draw while moving
+circleCanvas.addEventListener("pointermove", function(e) {
+    if (!isDrawingCircle) return;
+
+    e.preventDefault();
+
+    const pos = getCirclePosition(e);
+
+    circlePoints.push(pos);
+
+    circleCtx.lineTo(pos.x, pos.y);
+    circleCtx.stroke();
+});
+
+// Stop drawing
+function stopCircleDrawing() {
+    if (!isDrawingCircle) return;
+
+    isDrawingCircle = false;
+    circleCtx.closePath();
+}
+
+circleCanvas.addEventListener("pointerup", stopCircleDrawing);
+circleCanvas.addEventListener("pointercancel", stopCircleDrawing);
+
+// Clear canvas
+window.clearCircle = function() {
+    circleCtx.clearRect(
+        0, 0,
+        circleCanvas.width,
+        circleCanvas.height
+    );
+
+    circlePoints = [];
+
+    document.getElementById("circleScore").textContent = "--%";
+    document.getElementById("circleMessage").textContent =
+        "Draw your circle!";
+};
+
+// Check circle score
+window.checkCircle = function() {
+    if (circlePoints.length < 20) {
+        document.getElementById("circleMessage").textContent =
+            "Draw a bigger circle first!";
+        return;
+    }
+
+    const centerX =
+        circlePoints.reduce((sum, p) => sum + p.x, 0) /
+        circlePoints.length;
+
+    const centerY =
+        circlePoints.reduce((sum, p) => sum + p.y, 0) /
+        circlePoints.length;
+
+    const distances = circlePoints.map(p =>
+        Math.hypot(p.x - centerX, p.y - centerY)
+    );
+
+    const average =
+        distances.reduce((a, b) => a + b, 0) /
+        distances.length;
+
+    const variation =
+        Math.sqrt(
+            distances.reduce((sum, d) =>
+                sum + Math.pow(d - average, 2), 0
+            ) / distances.length
+        );
+
+    const score = Math.max(
+        0,
+        Math.min(100, Math.round(
+            100 - (variation / average) * 200
+        ))
+    );
+
+    document.getElementById("circleScore").textContent =
+        score + "%";
+
+    document.getElementById("circleMessage").textContent =
+        score >= 95 ? "Amazing! Almost Perfect! 🏆" :
+        score >= 85 ? "Excellent Circle! 🎉" :
+        score >= 70 ? "Good Job! Keep Practicing!" :
+        "Try Again! You Can Do Better!";
+};
+</script>
+
+
     
 </body>
 </html>
