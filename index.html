@@ -12370,6 +12370,14 @@ window.openBrickBreaker = function() {
 
 window.startBrickBreaker = startBrickBreaker;
 
+// Restart Brick Breaker by clicking the game screen
+brickCanvas.addEventListener("click", function() {
+    if (!brickRunning) {
+        startBrickBreaker();
+    }
+});
+    
+
 </script>
 
     
