@@ -4186,7 +4186,38 @@ body.dark #quizBox:hover {
     display: none !important;
 }
 
+.flappy-score-panel {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin: 15px auto;
+}
 
+.flappy-score-box {
+    background: #E1ECE5;
+    padding: 10px 22px;
+    border-radius: 14px;
+    min-width: 90px;
+}
+
+.flappy-score-box span {
+    font-size: 12px;
+    font-weight: bold;
+    color: #16804F;
+}
+
+.flappy-score-box h3 {
+    margin: 5px 0 0;
+    color: #16804F;
+}
+
+.flappy-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+    
     
 </style>
 
@@ -4475,10 +4506,22 @@ border-radius:20px;
         style="max-width:100%; background:#87CEEB; border-radius:15px;">
     </canvas>
 
-    <h3 id="flappyScore">Score: 0</h3>
+   <div class="flappy-score-panel">
+    <div class="flappy-score-box">
+        <span>🏆 BEST</span>
+        <h3 id="flappyBestDisplay">0</h3>
+    </div>
 
-    <button onclick="startFlappyBird()">▶ Start Game</button>
-    <button onclick="backToGames()">⬅ Back</button>
+    <div class="flappy-score-box">
+        <span>⭐ SCORE</span>
+        <h3 id="flappyScore">Score: 0</h3>
+    </div>
+</div>
+
+<div class="flappy-buttons">
+    <button onclick="startFlappyBird()">🐦 PLAY / RESTART</button>
+    <button onclick="backToGames()">⬅ BACK</button>
+</div>
 
 </div>
 
@@ -11635,8 +11678,12 @@ let birdVelocity = 0;
 let gravity = 0.35;
 let jumpPower = -6;
 
+let birdWingAngle = 0;
+let birdWingDirection = 1;
+    
 let pipes = [];
 let flappyScore = 0;
+let flappyBestScore = Number(localStorage.getItem("flappyBestScore")) || 0;    
 let flappyRunning = false;
 let flappyAnimation;
 
@@ -11745,7 +11792,15 @@ function drawFlappyBird() {
     // Wing
     ctx.fillStyle = "#F5B52E";
     ctx.beginPath();
-    ctx.ellipse(-5, 4, 9, 6, -0.3, 0, Math.PI * 2);
+   ctx.ellipse(
+    -5,
+    4,
+    9,
+    6,
+    birdWingAngle,
+    0,
+    Math.PI * 2
+);
     ctx.fill();
 
     // Beak
@@ -11782,7 +11837,8 @@ function startFlappyBird() {
     flappyRunning = true;
 
     document.getElementById("flappyScore").textContent = "Score: 0";
-
+    document.getElementById("flappyBestDisplay").textContent = flappyBestScore;
+    
     pipes.push({
         x: 320,
         top: 150,
@@ -11803,7 +11859,16 @@ function flappyLoop() {
 
     birdVelocity += gravity;
     birdY += birdVelocity;
+    
 
+// Bird wing animation
+birdWingAngle += 0.15 * birdWingDirection;
+
+if (birdWingAngle > 0.6 || birdWingAngle < -0.6) {
+    birdWingDirection *= -1;
+}
+
+    
     pipes.forEach(pipe => {
         pipe.x -= 2;
 
@@ -11852,32 +11917,35 @@ function endFlappyBird() {
     flappyRunning = false;
     cancelAnimationFrame(flappyAnimation);
 
-    flappyCtx.fillStyle = "black";
-    flappyCtx.font = "25px Arial";
-    flappyCtx.textAlign = "center";
-    flappyCtx.fillText("Game Over!", 160, 240);
-}
-
-flappyCanvas.addEventListener("click", flappyJump);
-
-flappyCanvas.addEventListener("touchstart", function(event) {
-    event.preventDefault();
-    flappyJump();
-}, { passive: false });
-
-document.addEventListener("keydown", function(event) {
-    if (
-        event.code === "Space" &&
-        document.getElementById("flappyBirdGame").style.display === "block"
-    ) {
-        event.preventDefault();
-        flappyJump();
+    if (flappyScore > flappyBestScore) {
+        flappyBestScore = flappyScore;
+        localStorage.setItem("flappyBestScore", flappyBestScore);
     }
-});
 
-window.openFlappyBird = openFlappyBird;
-window.startFlappyBird = startFlappyBird;
+    // Dark overlay
+    flappyCtx.fillStyle = "rgba(0,0,0,0.55)";
+    flappyCtx.fillRect(0, 0, 320, 480);
 
+    // Game Over title
+    flappyCtx.fillStyle = "#FFFFFF";
+    flappyCtx.textAlign = "center";
+    flappyCtx.font = "bold 32px Arial";
+    flappyCtx.fillText("GAME OVER", 160, 190);
+
+    // Score
+    flappyCtx.font = "bold 22px Arial";
+    flappyCtx.fillText("Score: " + flappyScore, 160, 240);
+
+    // Best Score
+    flappyCtx.fillStyle = "#FFD700";
+    flappyCtx.fillText("Best: " + flappyBestScore, 160, 280);
+
+    // Restart instruction
+    flappyCtx.fillStyle = "#FFFFFF";
+    flappyCtx.font = "16px Arial";
+    flappyCtx.fillText("Press Start Game to retry!", 160, 335);
+}
+    
 
 // ===== MATH CHALLENGE GAME =====
 
