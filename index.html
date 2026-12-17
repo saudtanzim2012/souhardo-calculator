@@ -5034,7 +5034,7 @@ border-radius:20px;
         type="text"
         id="smartInput"
         placeholder="Type what you want..."
-        oninput="smartCalculate()"
+        onkeydown="if(event.key==='Enter'){smartCalculate();}"
     >
 
     <button onclick="smartCalculate()">
@@ -7858,86 +7858,151 @@ function saveSmartHistory(input, answer){
    🧠 SMART CALCULATOR V2 — CORE
    ========================================================= */
 
-function smartCalculate(){
 
-    const rawInput =
-        document.getElementById("smartInput").value;
+/* ===== SOUHARDO AI MATH CONNECTION ===== */
 
-    const input =
-        normalizeSmartInput(rawInput);
+// Paste your deployed Apps Script URL here
+const SMART_AI_URL = "https://script.google.com/macros/s/AKfycbwOuY4_WWnKkhPvigcjDOFA3ZgVrxtOfKa94Y9GJ-AyAk8TPcW5V4QWUG6z-UTdwKay/exec";
+
+let smartAIRequestId = 0;
+
+function askMathAI(question) {
+
+    return new Promise(function(resolve, reject) {
+
+        const callbackName =
+            "smartAIResponse_" + (++smartAIRequestId);
+
+        const script = document.createElement("script");
+
+        let finished = false;
+
+        function cleanup() {
+            delete window[callbackName];
+            script.remove();
+        }
+
+        window[callbackName] = function(data) {
+            if (finished) return;
+
+            finished = true;
+            cleanup();
+            resolve(data);
+        };
+
+        script.onerror = function() {
+            if (finished) return;
+
+            finished = true;
+            cleanup();
+
+            reject(new Error("Could not connect to AI."));
+        };
+
+        script.src =
+            SMART_AI_URL +
+            "?question=" + encodeURIComponent(question) +
+            "&callback=" + callbackName;
+
+        document.body.appendChild(script);
+
+        setTimeout(function() {
+            if (finished) return;
+
+            finished = true;
+            cleanup();
+
+            reject(new Error("AI request timed out."));
+        }, 30000);
+
+    });
+}
+
+
+/* ===== SMART CALCULATOR ===== */
+
+function smartCalculate() {
+
+    const inputBox =
+        document.getElementById("smartInput");
 
     const result =
         document.getElementById("smartResult");
 
+    const rawInput = inputBox.value.trim();
+
+    const input = normalizeSmartInput(rawInput);
+
     showSmartDetails("", "");
 
-    if(!input){
-        result.innerHTML = "💡 Result will appear here";
+    if (!input) {
+        result.textContent = "💡 Result will appear here";
         return;
     }
 
-    /* =========================================
-       AI COMMAND ENGINE
-       ========================================= */
-
+    // First try existing commands
     const answer = smartAI(input);
 
-   if(answer !== null){
+    if (answer !== null) {
 
-    result.innerHTML = answer.result;
+        result.innerHTML = answer.result;
 
-    if(answer.steps || answer.explanation){
         showSmartDetails(
             answer.steps || "",
             answer.explanation || ""
         );
+
+        saveSmartHistory(rawInput, answer.result);
+        return;
     }
 
-    // 🧠 Save Smart Calculator History
-    saveSmartHistory(
-        input,
-        answer.result
-    );
+    // Try ordinary arithmetic
+    if (/^[0-9+\-*/().%\s]+$/.test(input)) {
 
-    return;
-}
+        try {
 
-    /* =========================================
-       BASIC MATH FALLBACK
-       ========================================= */
+            const value = Function(
+                '"use strict"; return (' + input + ')'
+            )();
 
-    if(/^[0-9+\-*/().%\s]+$/.test(input)){
-
-        try{
-
-            const value =
-                Function(
-                    '"use strict"; return (' + input + ')'
-                )();
-
-            if(Number.isFinite(value)){
+            if (Number.isFinite(value)) {
 
                 result.innerHTML =
                     `<b>Answer = ${value}</b>`;
 
+                saveSmartHistory(rawInput, String(value));
                 return;
             }
 
-        }catch(error){}
+        } catch (error) {}
     }
 
-    result.innerHTML = `
-        ❌ I couldn't understand that.<br><br>
-        💡 Try asking naturally, for example:<br><br>
-        • half of 100<br>
-        • double 25<br>
-        • 20 percent of 500<br>
-        • square root of 144<br>
-        • is 97 prime<br>
-        • mean of 10, 20, 30<br>
-        • 25 + 50 × 2
-    `;
+    // Unknown question goes to AI
+    result.textContent = "🤖 AI is solving your question...";
+
+    askMathAI(rawInput)
+
+        .then(function(data) {
+
+            if (!data.ok) {
+                throw new Error(data.error || "AI request failed.");
+            }
+
+            result.textContent =
+                "🤖 AI Math Solver\n\n" + data.answer;
+
+            saveSmartHistory(rawInput, data.answer);
+
+        })
+
+        .catch(function(error) {
+
+            result.textContent =
+                "⚠️ " + error.message;
+
+        });
 }
+
 
 
 /* =========================================================
