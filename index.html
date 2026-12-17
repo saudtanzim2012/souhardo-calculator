@@ -3993,20 +3993,27 @@ body.dark #quizBox:hover {
 }    
 
 
+
 /* ===== CALCULATOR / GAMES TABS ===== */
 
 .mode-tabs {
     display: flex;
     flex-direction: row;
     width: 100%;
-    gap: 10px;
-    margin: 10px auto 15px;
+    gap: 16px;
+    margin: 12px auto 18px;
+    padding: 0 4px;
+    box-sizing: border-box;
 }
 
 .mode-tab {
     flex: 1;
-    width: 50%;
+    width: auto;
     min-width: 0;
+    padding: 12px 8px;
+    border-radius: 12px;
+    border: 1px solid #16804F;
+    box-sizing: border-box;
 }
 
 #calculatorSection {
@@ -4015,7 +4022,8 @@ body.dark #quizBox:hover {
 
 #gamesSection {
     display: none;
-}    
+}
+    
 
 /* ===== GREEN GLOW FOR ACTIVE TAB ===== */
 
