@@ -5477,7 +5477,7 @@ let timer;
 let quizCount =
 Number(localStorage.getItem("quizCount")) || 0;
 
-let timeLeft = 15;
+let timeLeft = difficulty === "easy" ? 10 : 15;
 let totalTimeUsed = 0;
 let questionStartTime = 0;
 
