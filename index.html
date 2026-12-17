@@ -5341,6 +5341,9 @@ onkeydown="if(event.key==='Enter'){checkAnswer();}">
     <p id="finalTotalTime"></p>
 
     <button onclick="shareQuizResult()">📤 Share Result</button>
+
+    <button onclick="copyQuizResult()">📋 Copy Result</button>
+    
     
    <button onclick="restartQuiz()">🔄 Play Again</button>
 </div>
@@ -7266,13 +7269,35 @@ async function shareQuizResult() {
 
     } else {
 
-        alert("Your browser does not support the Share Menu. Try using Chrome on mobile.");
+        alert("Share Menu is not supported in this browser.");
+
+    }
+}
+
+
+// Copy Result Function
+async function copyQuizResult() {
+
+    const resultCard = document.getElementById("resultCard");
+
+    const text =
+        "🏆 Souhardo Calculator Quiz Result\n\n" +
+        resultCard.innerText;
+
+    try {
+
+        await navigator.clipboard.writeText(text);
+        alert("📋 Quiz Result Copied!");
+
+    } catch (error) {
+
+        alert("Unable to copy result.");
 
     }
 }
 
 window.shareQuizResult = shareQuizResult;
-
+window.copyQuizResult = copyQuizResult;
     
     
     
