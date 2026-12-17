@@ -4237,6 +4237,64 @@ body.dark #quizBox:hover {
 }
 
     
+/* ===== PERFECT CIRCLE ANIMATION ===== */
+
+.perfect-score {
+    animation: perfectPop 0.7s ease-in-out infinite alternate;
+    color: #FFD700 !important;
+    text-shadow: 0 0 15px #FFD700;
+}
+
+.perfect-message {
+    animation: perfectGlow 1s ease-in-out infinite alternate;
+    color: #D4A017 !important;
+    font-weight: bold;
+}
+
+@keyframes perfectPop {
+    from {
+        transform: scale(1);
+    }
+    to {
+        transform: scale(1.3);
+    }
+}
+
+@keyframes perfectGlow {
+    from {
+        text-shadow: 0 0 5px gold;
+    }
+    to {
+        text-shadow: 0 0 20px orange;
+    }
+}
+
+/* Confetti */
+
+.circle-confetti {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 99999;
+}
+
+.circle-confetti span {
+    position: absolute;
+    top: -15px;
+    width: 9px;
+    height: 14px;
+    animation: confettiFall 2.5s linear forwards;
+}
+
+@keyframes confettiFall {
+    to {
+        transform: translate(var(--drift), 105vh) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+    
     
 </style>
 
@@ -11648,84 +11706,58 @@ circleCanvas.addEventListener("pointermove", function(e) {
     circleCtx.stroke();
 });
 
+    
 // Stop drawing
 function stopCircleDrawing() {
     if (!isDrawingCircle) return;
 
     isDrawingCircle = false;
     circleCtx.closePath();
+
+    // Automatically show circle score
+    checkCircle();
 }
 
-circleCanvas.addEventListener("pointerup", stopCircleDrawing);
-circleCanvas.addEventListener("pointercancel", stopCircleDrawing);
 
-// Clear canvas
-window.clearCircle = function() {
-    circleCtx.clearRect(
-        0, 0,
-        circleCanvas.width,
-        circleCanvas.height
-    );
 
-    circlePoints = [];
+// ===== PERFECT CIRCLE CELEBRATION =====
 
-    document.getElementById("circleScore").textContent = "--%";
-    document.getElementById("circleMessage").textContent =
-        "Draw your circle!";
-};
+function celebratePerfectCircle() {
 
-// Check circle score
-window.checkCircle = function() {
-    if (circlePoints.length < 20) {
-        document.getElementById("circleMessage").textContent =
-            "Draw a bigger circle first!";
-        return;
-    }
+    const scoreElement = document.getElementById("circleScore");
+    const messageElement = document.getElementById("circleMessage");
 
-    const centerX =
-        circlePoints.reduce((sum, p) => sum + p.x, 0) /
-        circlePoints.length;
+    scoreElement.classList.add("perfect-score");
+    messageElement.classList.add("perfect-message");
 
-    const centerY =
-        circlePoints.reduce((sum, p) => sum + p.y, 0) /
-        circlePoints.length;
+    const confetti = document.createElement("div");
+    confetti.className = "circle-confetti";
 
-    const distances = circlePoints.map(p =>
-        Math.hypot(p.x - centerX, p.y - centerY)
-    );
+    const colors = ["#FFD700", "#FF7043", "#42A5F5", "#66BB6A", "#AB47BC"];
 
-    const average =
-        distances.reduce((a, b) => a + b, 0) /
-        distances.length;
+    for (let i = 0; i < 40; i++) {
+        const piece = document.createElement("span");
 
-    const variation =
-        Math.sqrt(
-            distances.reduce((sum, d) =>
-                sum + Math.pow(d - average, 2), 0
-            ) / distances.length
+        piece.style.left = Math.random() * 100 + "%";
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+
+        piece.style.setProperty(
+            "--drift",
+            (Math.random() * 300 - 150) + "px"
         );
 
-    const score = Math.max(
-        0,
-        Math.min(100, Math.round(
-            100 - (variation / average) * 200
-        ))
-    );
+        piece.style.animationDelay = Math.random() * 0.8 + "s";
 
-    document.getElementById("circleScore").textContent =
-        score + "%";
+        confetti.appendChild(piece);
+    }
 
-    document.getElementById("circleMessage").textContent =
-        score >= 95 ? "Amazing! Almost Perfect! 🏆" :
-        score >= 85 ? "Excellent Circle! 🎉" :
-        score >= 70 ? "Good Job! Keep Practicing!" :
-        "Try Again! You Can Do Better!";
-};
-</script>
+    document.body.appendChild(confetti);
+
+    setTimeout(() => confetti.remove(), 3500);
+}
 
 
-
-<script>
+    
 // ===== FLAPPY BIRD GAME =====
 
 let flappyCanvas = document.getElementById("flappyCanvas");
