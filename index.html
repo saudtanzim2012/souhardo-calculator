@@ -11932,6 +11932,15 @@ if (birdWingAngle > 0.6 || birdWingAngle < -0.6) {
     flappyAnimation = requestAnimationFrame(flappyLoop);
 }
 
+function restartFlappyOnClick(event) {
+    if (!flappyRunning) {
+        event.preventDefault();
+        flappyCanvas.removeEventListener("pointerdown", restartFlappyOnClick);
+        startFlappyBird();
+    }
+}
+
+    
 function endFlappyBird() {
     flappyRunning = false;
     cancelAnimationFrame(flappyAnimation);
@@ -11992,6 +12001,8 @@ function endFlappyBird() {
     ctx.fillStyle = "#BDEBFF";
     ctx.font = "bold 13px Arial";
     ctx.fillText("TAP PLAY / RESTART TO TRY AGAIN", 160, 395);
+
+    flappyCanvas.addEventListener("pointerdown", restartFlappyOnClick);
 }
     
 
