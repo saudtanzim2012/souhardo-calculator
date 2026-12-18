@@ -12357,6 +12357,17 @@ let brickBigPaddleActive = false;
 let brickPowerUpDuration = 600;
 
     
+// ===== SPECIAL POWER STATES =====
+
+let brickExtraBalls = [];
+
+let brickFireBallActive = false;
+let brickSlowBallActive = false;
+
+let brickFireTimer = null;
+let brickSlowTimer = null;
+
+    
 function createBricks() {
     bricks = [];
 
@@ -12427,8 +12438,22 @@ brickPowerUps.forEach(power => {
     // Ball
     ctx.beginPath();
     ctx.arc(brickBall.x, brickBall.y, brickBall.r, 0, Math.PI * 2);
-    ctx.fillStyle = "#FFFFFF";
+    ctx.fillStyle = brickFireBallActive ? "#FF5252" : "#FFFFFF";
     ctx.fill();
+
+
+// Draw Multi Balls
+brickExtraBalls.forEach(ball => {
+
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+
+    ctx.fillStyle = "#42A5F5";
+    ctx.fill();
+
+});
+    
+
     
     // 💥 Draw Brick Explosion Particles
 updateBrickParticles(ctx);
@@ -12445,9 +12470,21 @@ function startBrickBreaker() {
 
     brickScoreValue = 0;
 
-    // Reset Power-ups
-    brickPowerUps = [];
-    brickBigPaddleActive = false;
+
+    
+   // Reset All Power-ups
+brickPowerUps = [];
+brickExtraBalls = [];
+
+brickBigPaddleActive = false;
+brickFireBallActive = false;
+brickSlowBallActive = false;
+
+clearTimeout(brickFireTimer);
+clearTimeout(brickSlowTimer);
+
+brickPaddle.w = brickOriginalPaddleWidth;
+    
 
     document.getElementById("brickScore").textContent = "Score: 0";
 
@@ -12510,9 +12547,20 @@ function brickLoop() {
 
     const b = brickBall;
 
-    b.x += b.dx;
-    b.y += b.dy;
+   // Ball movement with Slow Ball effect
+const speedFactor = brickSlowBallActive ? 0.5 : 1;
 
+b.x += b.dx * speedFactor;
+b.y += b.dy * speedFactor;
+
+    
+// Slow Ball Effect
+if (brickSlowBallActive) {
+    b.x += b.dx * -0.5;
+    b.y += b.dy * -0.5;
+}
+
+    
     // Wall collision
     if (b.x < b.r || b.x > BW - b.r) b.dx *= -1;
     if (b.y < b.r) b.dy *= -1;
@@ -12545,16 +12593,28 @@ bricks.forEach(brick => {
         brick.active = false;
 
         
-// Random Big Paddle Power-up Drop
-if (Math.random() < 0.25) {
+// Random Power-up Drop
+if (Math.random() < 0.35) {
+
+    const powerTypes = [
+        "bigPaddle",
+        "multiBall",
+        "fireBall",
+        "slowBall"
+    ];
+
+    const randomType =
+        powerTypes[Math.floor(Math.random() * powerTypes.length)];
+
     brickPowerUps.push({
         x: brick.x + brick.w / 2,
         y: brick.y,
         size: 12,
         speed: 2,
-        type: "bigPaddle"
+        type: randomType
     });
 }
+        
         
         // 💥 Particle Explosion
         createBrickExplosion(
@@ -12585,15 +12645,55 @@ brickPowerUps.forEach((power, index) => {
         power.x <= brickPaddle.x + brickPaddle.w
     ) {
         if (power.type === "bigPaddle") {
-            brickBigPaddleActive = true;
-            brickPaddle.w = 130;
 
-            setTimeout(() => {
-                brickPaddle.w = brickOriginalPaddleWidth;
-                brickBigPaddleActive = false;
-            }, brickPowerUpDuration * 100);
+    brickBigPaddleActive = true;
+    brickPaddle.w = 130;
+
+    setTimeout(() => {
+        brickPaddle.w = brickOriginalPaddleWidth;
+        brickBigPaddleActive = false;
+    }, brickPowerUpDuration * 100);
+
+} else if (power.type === "multiBall") {
+
+    brickExtraBalls.push(
+        {
+            x: brickBall.x,
+            y: brickBall.y,
+            dx: -3,
+            dy: -4,
+            r: brickBall.r
+        },
+        {
+            x: brickBall.x,
+            y: brickBall.y,
+            dx: 3,
+            dy: -4,
+            r: brickBall.r
         }
+    );
 
+
+} else if (power.type === "fireBall") {
+
+    brickFireBallActive = true;
+
+    clearTimeout(brickFireTimer);
+
+    brickFireTimer = setTimeout(() => {
+        brickFireBallActive = false;
+    }, 8000);
+
+} else if (power.type === "slowBall") {
+
+    brickSlowBallActive = true;
+
+    clearTimeout(brickSlowTimer);
+
+    brickSlowTimer = setTimeout(() => {
+        brickSlowBallActive = false;
+    }, 8000);
+}
         brickPowerUps.splice(index, 1);
         return;
     }
@@ -12603,6 +12703,87 @@ brickPowerUps.forEach((power, index) => {
         brickPowerUps.splice(index, 1);
     }
 });
+
+
+// ===== MULTI BALL MOVEMENT =====
+
+for (let i = brickExtraBalls.length - 1; i >= 0; i--) {
+
+    let ball = brickExtraBalls[i];
+
+    ball.x += ball.dx;
+    ball.y += ball.dy;
+
+    // Wall collision
+    if (ball.x < ball.r || ball.x > BW - ball.r) {
+        ball.dx *= -1;
+    }
+
+    if (ball.y < ball.r) {
+        ball.dy *= -1;
+    }
+
+    // Paddle collision
+    if (
+        ball.dy > 0 &&
+        ball.y + ball.r >= brickPaddle.y &&
+        ball.x >= brickPaddle.x &&
+        ball.x <= brickPaddle.x + brickPaddle.w
+    ) {
+        ball.dy *= -1;
+    }
+
+    // Brick collision
+    for (let brick of bricks) {
+
+        if (!brick.active) continue;
+
+        if (
+            ball.x + ball.r > brick.x &&
+            ball.x - ball.r < brick.x + brick.w &&
+            ball.y + ball.r > brick.y &&
+            ball.y - ball.r < brick.y + brick.h
+        ) {
+           brick.active = false;
+
+// Fire Ball passes through bricks
+if (!brickFireBallActive) {
+    b.dy *= -1;
+}
+
+createBrickExplosion(
+    brick.x + brick.w / 2,
+    brick.y + brick.h / 2,
+    brickFireBallActive ? "#FF5252" : "#FFD700"
+);
+
+brickScoreValue += 10;
+
+document.getElementById("brickScore").textContent =
+    "Score: " + brickScoreValue;
+            
+
+            createBrickExplosion(
+                brick.x + brick.w / 2,
+                brick.y + brick.h / 2,
+                "#42A5F5"
+            );
+
+            brickScoreValue += 10;
+
+            document.getElementById("brickScore").textContent =
+                "Score: " + brickScoreValue;
+
+            break;
+        }
+    }
+
+    // Remove ball if it falls
+    if (ball.y > BH) {
+        brickExtraBalls.splice(i, 1);
+    }
+}
+
 
     
     // Win
