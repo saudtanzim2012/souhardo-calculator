@@ -11918,6 +11918,10 @@ function drawFlappyBird() {
     
 
 function startFlappyBird() {
+
+    flappyPipeSpeed = 2;
+flappyPipeGap = 180;
+    
     cancelAnimationFrame(flappyAnimation);
 
     birdY = 200;
@@ -11961,7 +11965,10 @@ flappyCanvas.addEventListener("pointerdown", function(event) {
 
 flappyCanvas.style.cursor = "pointer";
 flappyCanvas.style.touchAction = "none";
+    
 
+let flappyPipeSpeed = 2;
+let flappyPipeGap = 180;    
     
 
 // ===== FLAPPY BIRD DIFFICULTY SYSTEM =====
@@ -12019,23 +12026,25 @@ pipe.x -= flappyPipeSpeed;
 
     pipes = pipes.filter(pipe => pipe.x > -50);
 
-    // Collision
-    if (birdY < 0 || birdY > 466) {
+   // Collision
+if (birdY < 0 || birdY > 466) {
+    endFlappyBird();
+    return;
+}
+
+for (let pipe of pipes) {
+    if (
+        80 + 14 > pipe.x &&
+        80 - 14 < pipe.x + 45 &&
+        (
+            birdY - 14 < pipe.top ||
+            birdY + 14 > pipe.top + flappyPipeGap
+        )
+    ) {
         endFlappyBird();
         return;
     }
-
-    for (let pipe of pipes) {
-        if (
-            80 + 14 > pipe.x &&
-            80 - 14 < pipe.x + 45 &&
-            (birdY - 14 < pipe.top ||
-             birdY + 14 > pipe.top + flappyPipeGap
-        ) {
-            endFlappyBird();
-            return;
-        }
-    }
+}
 
     drawFlappyBird();
 
