@@ -4294,7 +4294,31 @@ body.dark #quizBox:hover {
     }
 }
 
+#circleMusicBtn {
+    display: block;
+    margin: 10px 10px 10px auto;
+    padding: 8px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+}
     
+.circle-instruction {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.circle-instruction p {
+    margin: 0;
+}
+
+#circleMusicBtn {
+    margin: 0;
+    white-space: nowrap;
+}
+
     
 </style>
 
@@ -4651,7 +4675,15 @@ border-radius:20px;
 <div id="circleGame" style="display:none;">
 
     <h2>🎯 Draw a Perfect Circle</h2>
+    
+    <div class="circle-instruction">
     <p>Draw a circle as perfectly as you can!</p>
+
+    <button id="circleMusicBtn" onclick="toggleCircleMusic()">
+        🎵 Music: ON
+    </button>
+</div>
+    
 
     <canvas id="circleCanvas" width="320" height="320"></canvas>
 
@@ -4660,7 +4692,7 @@ border-radius:20px;
 
     
     <button onclick="clearCircle()">🔄 Try Again</button>
-    <button onclick="backToGames()">⬅ Back</button>
+   <button onclick="stopCircleMusic(); backToGames()">⬅ Back</button>
 
 </div>
 
@@ -11656,17 +11688,22 @@ window.calcKey = calcKey;
 </script>
 
 <script>
+    
 window.openCircleGame = function() {
     document.getElementById("gameMenu").style.display = "none";
     document.getElementById("ticTacToeGame").style.display = "none";
     document.getElementById("circleGame").style.display = "block";
+
+    startCircleMusic();
 };
+    
 </script>
 
 
 
     
 <script>
+    
 // ===== DRAW A PERFECT CIRCLE GAME =====
 
 const circleCanvas = document.getElementById("circleCanvas");
@@ -11879,6 +11916,90 @@ function celebratePerfectCircle() {
     setTimeout(() => confetti.remove(), 3500);
 }
 
+
+
+// ===== CIRCLE GAME BACKGROUND MUSIC =====
+
+let circleMusicEnabled = true;
+let circleMusicAudio = null;
+let circleMusicTimer = null;
+let circleMusicStep = 0;
+
+const circleMelody = [
+    523, 659, 784, 659,
+    587, 698, 880, 698,
+    523, 659, 784, 659,
+    587, 523, 440, 523
+];
+
+function playCircleMusicNote() {
+    if (!circleMusicEnabled) return;
+
+    if (!circleMusicAudio) {
+        circleMusicAudio = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    if (circleMusicAudio.state === "suspended") {
+        circleMusicAudio.resume();
+    }
+
+    const frequency = circleMelody[circleMusicStep];
+
+    const oscillator = circleMusicAudio.createOscillator();
+    const gain = circleMusicAudio.createGain();
+
+    oscillator.type = "sine";
+    oscillator.frequency.value = frequency;
+
+    gain.gain.setValueAtTime(0.025, circleMusicAudio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        circleMusicAudio.currentTime + 0.6
+    );
+
+    oscillator.connect(gain);
+    gain.connect(circleMusicAudio.destination);
+
+    oscillator.start();
+    oscillator.stop(circleMusicAudio.currentTime + 0.6);
+
+    circleMusicStep = (circleMusicStep + 1) % circleMelody.length;
+
+    circleMusicTimer = setTimeout(playCircleMusicNote, 700);
+}
+
+function startCircleMusic() {
+    stopCircleMusic();
+
+    if (circleMusicEnabled) {
+        circleMusicStep = 0;
+        playCircleMusicNote();
+    }
+}
+
+function stopCircleMusic() {
+    clearTimeout(circleMusicTimer);
+    circleMusicTimer = null;
+}
+
+function toggleCircleMusic() {
+    circleMusicEnabled = !circleMusicEnabled;
+
+    const btn = document.getElementById("circleMusicBtn");
+
+    if (btn) {
+        btn.textContent = circleMusicEnabled
+            ? "🎵 Music: ON"
+            : "🔇 Music: OFF";
+    }
+
+    if (circleMusicEnabled) {
+        startCircleMusic();
+    } else {
+        stopCircleMusic();
+    }
+}
+    
 
     
 // ===== FLAPPY BIRD GAME =====
