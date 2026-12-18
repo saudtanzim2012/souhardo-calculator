@@ -4599,6 +4599,12 @@ border-radius:20px;
         <h3 id="flappyBestDisplay">0</h3>
     </div>
 
+       
+<button id="flappyMusicBtn" onclick="toggleFlappyMusic()">
+    🎵 Music: ON
+</button>
+       
+       
     <div class="flappy-score-box">
         <span>⭐ SCORE</span>
         <h3 id="flappyScore">Score: 0</h3>
@@ -4607,7 +4613,7 @@ border-radius:20px;
 
 <div class="flappy-buttons">
     <button onclick="startFlappyBird()">🐦 PLAY / RESTART</button>
-    <button onclick="backToGames()">⬅ BACK</button>
+    <button onclick="closeFlappyBird()">⬅ BACK</button>
 </div>
 
 </div>
@@ -11537,6 +11543,7 @@ cancelAnimationFrame(brickAnimation);
     document.getElementById("gameMenu").style.display = "grid";
 
     flappyRunning = false;
+    stopFlappyMusic();
     cancelAnimationFrame(flappyAnimation);
 }
     
@@ -12046,7 +12053,8 @@ flappyPipeGap = 180;
     pipes = [];
     flappyScore = 0;
     flappyRunning = true;
-
+    startFlappyMusic();
+    
     document.getElementById("flappyScore").textContent = "Score: 0";
     document.getElementById("flappyBestDisplay").textContent = flappyBestScore;
     
@@ -12238,6 +12246,100 @@ function endFlappyBird() {
 
     flappyCanvas.addEventListener("pointerdown", restartFlappyOnClick);
 }
+
+
+
+// ===== FLAPPY BIRD BACKGROUND MUSIC =====
+
+let flappyMusicEnabled = true;
+let flappyMusicAudio = null;
+let flappyMusicTimer = null;
+let flappyMusicStep = 0;
+
+const flappyMelody = [
+    659, 784, 880, 784,
+    659, 523, 587, 659,
+    784, 880, 1047, 880,
+    784, 659, 587, 523
+];
+
+function playFlappyMusicNote() {
+    if (!flappyRunning || !flappyMusicEnabled) return;
+
+    if (!flappyMusicAudio) {
+        flappyMusicAudio = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    if (flappyMusicAudio.state === "suspended") {
+        flappyMusicAudio.resume();
+    }
+
+    const frequency = flappyMelody[flappyMusicStep];
+
+    const oscillator = flappyMusicAudio.createOscillator();
+    const gain = flappyMusicAudio.createGain();
+
+    oscillator.type = "square";
+    oscillator.frequency.value = frequency;
+
+    gain.gain.setValueAtTime(0.018, flappyMusicAudio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        flappyMusicAudio.currentTime + 0.17
+    );
+
+    oscillator.connect(gain);
+    gain.connect(flappyMusicAudio.destination);
+
+    oscillator.start();
+    oscillator.stop(flappyMusicAudio.currentTime + 0.17);
+
+    flappyMusicStep = (flappyMusicStep + 1) % flappyMelody.length;
+
+    flappyMusicTimer = setTimeout(playFlappyMusicNote, 200);
+}
+
+function startFlappyMusic() {
+    stopFlappyMusic();
+
+    if (flappyMusicEnabled) {
+        flappyMusicStep = 0;
+        playFlappyMusicNote();
+    }
+}
+
+function stopFlappyMusic() {
+    clearTimeout(flappyMusicTimer);
+    flappyMusicTimer = null;
+}
+    
+
+function closeFlappyBird() {
+    stopFlappyMusic();
+    flappyRunning = false;
+    cancelAnimationFrame(flappyAnimation);
+    backToGames();
+}
+    
+    
+function toggleFlappyMusic() {
+    flappyMusicEnabled = !flappyMusicEnabled;
+
+    const btn = document.getElementById("flappyMusicBtn");
+
+    if (btn) {
+        btn.textContent = flappyMusicEnabled
+            ? "🎵 Music: ON"
+            : "🔇 Music: OFF";
+    }
+
+    if (flappyMusicEnabled) {
+        startFlappyMusic();
+    } else {
+        stopFlappyMusic();
+    }
+}
+
     
 
 // ===== MATH CHALLENGE GAME =====
@@ -12776,7 +12878,7 @@ bricks.forEach(brick => {
 
             
             // Random Power-up Drop
-            if (Math.random() < 0.35) {
+            if (Math.random() < 0.25) {
 
                 const powerTypes = [
                     "bigPaddle",
