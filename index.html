@@ -4584,8 +4584,12 @@ border-radius:20px;
 <div id="flappyBirdGame" style="display:none; text-align:center;">
 
     <h2>🐦 Flappy Bird</h2>
-
-    <p>Press SPACE or TAP to fly!</p>
+    
+<button id="flappyMusicBtn" onclick="toggleFlappyMusic()">
+    🎵 Music: ON
+</button>
+    
+  
 
     <canvas id="flappyCanvas"
         width="320"
@@ -4600,9 +4604,7 @@ border-radius:20px;
     </div>
 
        
-<button id="flappyMusicBtn" onclick="toggleFlappyMusic()">
-    🎵 Music: ON
-</button>
+
        
        
     <div class="flappy-score-box">
