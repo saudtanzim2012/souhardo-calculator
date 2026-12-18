@@ -11805,7 +11805,29 @@ circleCanvas.addEventListener("pointerup", stopCircleDrawing);
 circleCanvas.addEventListener("pointercancel", stopCircleDrawing);
 
     
+// Clear and reset Circle Game
+window.clearCircle = function() {
 
+    isDrawingCircle = false;
+    circlePoints = [];
+
+    circleCtx.clearRect(
+        0, 0,
+        circleCanvas.width,
+        circleCanvas.height
+    );
+
+    circleCtx.beginPath();
+
+    document.getElementById("circleScore").textContent = "--%";
+    document.getElementById("circleMessage").textContent =
+        "Draw your circle!";
+
+    document.getElementById("circleScore").classList.remove("perfect-score");
+    document.getElementById("circleMessage").classList.remove("perfect-message");
+};
+
+    
     
 // ===== PERFECT CIRCLE CELEBRATION =====
 
