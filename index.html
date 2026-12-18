@@ -11965,35 +11965,21 @@ flappyCanvas.style.touchAction = "none";
     
 
 // ===== FLAPPY BIRD DIFFICULTY SYSTEM =====
-
+    
 function updateFlappyDifficulty() {
 
-    if (flappyScore < 5) {
-        pipeGap = 190;
-        pipeSpeed = 2;
-    }
+    flappyPipeSpeed = Math.min(
+        4,
+        2 + flappyScore * 0.06
+    );
 
-    else if (flappyScore < 10) {
-        pipeGap = 180;
-        pipeSpeed = 2.3;
-    }
-
-    else if (flappyScore < 20) {
-        pipeGap = 165;
-        pipeSpeed = 2.6;
-    }
-
-    else if (flappyScore < 30) {
-        pipeGap = 150;
-        pipeSpeed = 2.9;
-    }
-
-    else {
-        pipeGap = Math.max(125, 150 - (flappyScore - 30) * 0.5);
-        pipeSpeed = Math.min(4.5, 2.9 + (flappyScore - 30) * 0.04);
-    }
+    flappyPipeGap = Math.max(
+        130,
+        180 - flappyScore * 1.5
+    );
 
 }
+
     
     
 function flappyLoop() {
