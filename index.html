@@ -12346,7 +12346,58 @@ let brickScoreValue = 0;
 let brickRunning = false;
 let brickAnimation = null;
 
+
     
+// ===== BRICK BREAKER SOUND SYSTEM =====
+
+const brickAudio = new (window.AudioContext || window.webkitAudioContext)();
+
+function playBrickSound(frequency, duration = 0.1, type = "square") {
+
+    if (brickAudio.state === "suspended") {
+        brickAudio.resume();
+    }
+
+    const oscillator = brickAudio.createOscillator();
+    const gain = brickAudio.createGain();
+
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(
+        frequency,
+        brickAudio.currentTime
+    );
+
+    gain.gain.setValueAtTime(0.12, brickAudio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        brickAudio.currentTime + duration
+    );
+
+    oscillator.connect(gain);
+    gain.connect(brickAudio.destination);
+
+    oscillator.start();
+    oscillator.stop(brickAudio.currentTime + duration);
+}
+
+// Different sounds
+function brickHitSound() {
+    playBrickSound(650, 0.08);
+}
+
+function brickPowerSound() {
+    playBrickSound(950, 0.18, "sine");
+}
+
+function brickBounceSound() {
+    playBrickSound(300, 0.06);
+}
+
+function brickWinSound() {
+    playBrickSound(523, 0.15, "sine");
+    setTimeout(() => playBrickSound(659, 0.15, "sine"), 150);
+    setTimeout(() => playBrickSound(784, 0.3, "sine"), 300);
+}    
 
 // ===== BRICK POWER-UPS =====
 
@@ -12374,12 +12425,14 @@ function createBricks() {
     for (let row = 0; row < 5; row++) {
         for (let col = 0; col < 8; col++) {
             bricks.push({
-                x: 5 + col * 44,
-                y: 45 + row * 25,
-                w: 39,
-                h: 18,
-                active: true
-            });
+    x: 5 + col * 44,
+    y: 45 + row * 25,
+    w: 39,
+    h: 18,
+    active: true,
+    health: row === 4 ? 3 : 1,
+    maxHealth: row === 4 ? 3 : 1
+});
         }
     }
 }
@@ -12393,73 +12446,71 @@ function drawBrickGame() {
     ctx.fillStyle = "#172B3A";
     ctx.fillRect(0, 0, BW, BH);
 
-    // Bricks
-    const colors = ["#FF7043", "#FFCA28", "#66BB6A", "#42A5F5", "#AB47BC"];
+    
+   // Bricks
+const colors = ["#FF7043", "#FFCA28", "#66BB6A", "#42A5F5", "#AB47BC"];
 
-    bricks.forEach((brick, index) => {
-        if (!brick.active) return;
+bricks.forEach((brick, index) => {
+    if (!brick.active) return;
 
+    if (index >= 32) {
+        ctx.fillStyle =
+            brick.health === 3 ? "#FFD700" :
+            brick.health === 2 ? "#FF9800" :
+            "#F44336";
+    } else {
         ctx.fillStyle = colors[Math.floor(index / 8)];
-        ctx.fillRect(brick.x, brick.y, brick.w, brick.h);
+    }
 
-        ctx.strokeStyle = "#FFFFFF";
-        ctx.strokeRect(brick.x, brick.y, brick.w, brick.h);
-    });
+    ctx.fillRect(brick.x, brick.y, brick.w, brick.h);
+
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(brick.x, brick.y, brick.w, brick.h);
+});
 
 
 // ===== DRAW POWER-UPS =====
 
 brickPowerUps.forEach(power => {
 
+    const powerStyles = {
+        bigPaddle: { color: "#00E676", label: "W" },
+        multiBall: { color: "#42A5F5", label: "M" },
+        fireBall: { color: "#FF5252", label: "F" },
+        slowBall: { color: "#FFD740", label: "S" }
+    };
+
+    const style = powerStyles[power.type];
+
     ctx.beginPath();
     ctx.arc(power.x, power.y, power.size, 0, Math.PI * 2);
 
-    ctx.fillStyle = "#00E676";
+    ctx.fillStyle = style.color;
     ctx.fill();
 
     ctx.strokeStyle = "#FFFFFF";
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    ctx.fillStyle = "#003D20";
+    ctx.fillStyle = "#172B3A";
     ctx.font = "bold 14px Arial";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("W", power.x, power.y);
+   const icons = {
+    bigPaddle: "↔",
+    multiBall: "✦",
+    fireBall: "🔥",
+    slowBall: "⏳"
+};
 
+ctx.font = "bold 16px Arial";
+ctx.fillText(icons[power.type], power.x, power.y + 1);
+    
 });
-    
 
-    // Paddle
-    ctx.fillStyle = "#4DB6A8";
-    ctx.fillRect(brickPaddle.x, brickPaddle.y,
-                 brickPaddle.w, brickPaddle.h);
-
-    // Ball
-    ctx.beginPath();
-    ctx.arc(brickBall.x, brickBall.y, brickBall.r, 0, Math.PI * 2);
-    ctx.fillStyle = brickFireBallActive ? "#FF5252" : "#FFFFFF";
-    ctx.fill();
-
-
-// Draw Multi Balls
-brickExtraBalls.forEach(ball => {
-
-    ctx.beginPath();
-    ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
-
-    ctx.fillStyle = "#42A5F5";
-    ctx.fill();
-
-});
-    
 
     
-    // 💥 Draw Brick Explosion Particles
-updateBrickParticles(ctx);
-    
-}
-
 function startBrickBreaker() {
     cancelAnimationFrame(brickAnimation);
 
@@ -12578,6 +12629,7 @@ if (brickSlowBallActive) {
 
         b.dx = hit * 5;
         b.dy = -Math.abs(b.dy);
+        brickBounceSound();
     }
 
 // Brick collision
@@ -12590,46 +12642,56 @@ bricks.forEach(brick => {
         b.y + b.r > brick.y &&
         b.y - b.r < brick.y + brick.h
     ) {
-        brick.active = false;
 
-        
-// Random Power-up Drop
-if (Math.random() < 0.35) {
-
-    const powerTypes = [
-        "bigPaddle",
-        "multiBall",
-        "fireBall",
-        "slowBall"
-    ];
-
-    const randomType =
-        powerTypes[Math.floor(Math.random() * powerTypes.length)];
-
-    brickPowerUps.push({
-        x: brick.x + brick.w / 2,
-        y: brick.y,
-        size: 12,
-        speed: 2,
-        type: randomType
-    });
-}
-        
-        
-        // 💥 Particle Explosion
-        createBrickExplosion(
-            brick.x + brick.w / 2,
-            brick.y + brick.h / 2,
-            brick.color || "#FFD700"
-        );
+        // Reduce Brick Health
+        brick.health--;
 
         b.dy *= -1;
 
-        brickScoreValue += 10;
-        document.getElementById("brickScore").textContent =
-            "Score: " + brickScoreValue;
+        // Brick destroyed
+        if (brick.health <= 0) {
+
+            brick.active = false;
+            brickHitSound();
+
+            
+            // Random Power-up Drop
+            if (Math.random() < 0.35) {
+
+                const powerTypes = [
+                    "bigPaddle",
+                    "multiBall",
+                    "fireBall",
+                    "slowBall"
+                ];
+
+                const randomType =
+                    powerTypes[Math.floor(Math.random() * powerTypes.length)];
+
+                brickPowerUps.push({
+                    x: brick.x + brick.w / 2,
+                    y: brick.y,
+                    size: 12,
+                    speed: 2,
+                    type: randomType
+                });
+            }
+
+            // Particle Explosion
+            createBrickExplosion(
+                brick.x + brick.w / 2,
+                brick.y + brick.h / 2,
+                "#FFD700"
+            );
+
+            brickScoreValue += 10;
+
+            document.getElementById("brickScore").textContent =
+                "Score: " + brickScoreValue;
+        }
     }
 });
+    
     
 // ===== UPDATE POWER-UPS =====
 
@@ -12694,6 +12756,8 @@ brickPowerUps.forEach((power, index) => {
         brickSlowBallActive = false;
     }, 8000);
 }
+
+        brickPowerSound();
         brickPowerUps.splice(index, 1);
         return;
     }
@@ -12745,6 +12809,7 @@ for (let i = brickExtraBalls.length - 1; i >= 0; i--) {
             ball.y - ball.r < brick.y + brick.h
         ) {
            brick.active = false;
+           brickHitSound();
 
 // Fire Ball passes through bricks
 if (!brickFireBallActive) {
@@ -12786,11 +12851,13 @@ document.getElementById("brickScore").textContent =
 
 
     
-    // Win
-    if (bricks.every(brick => !brick.active)) {
-        brickEnd("YOU WIN! 🎉");
-        return;
-    }
+   // Win
+if (bricks.every(brick => !brick.active)) {
+    brickWinSound();
+    brickEnd("YOU WIN! 🎉");
+    return;
+}
+    
 
     // Game Over
     if (b.y > BH) {
