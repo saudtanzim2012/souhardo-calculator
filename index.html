@@ -12394,6 +12394,10 @@ function drawBrickGame() {
     ctx.arc(brickBall.x, brickBall.y, brickBall.r, 0, Math.PI * 2);
     ctx.fillStyle = "#FFFFFF";
     ctx.fill();
+    
+    // 💥 Draw Brick Explosion Particles
+updateBrickParticles(ctx);
+    
 }
 
 function startBrickBreaker() {
@@ -12411,6 +12415,54 @@ function startBrickBreaker() {
     brickLoop();
 }
 
+
+// ===== BRICK PARTICLE EXPLOSION =====
+
+let brickParticles = [];
+
+function createBrickExplosion(x, y, color) {
+
+    for (let i = 0; i < 12; i++) {
+
+        brickParticles.push({
+            x: x,
+            y: y,
+            dx: (Math.random() - 0.5) * 6,
+            dy: (Math.random() - 0.5) * 6,
+            size: Math.random() * 4 + 2,
+            life: 1,
+            color: color
+        });
+
+    }
+}
+
+function updateBrickParticles(ctx) {
+
+    for (let i = brickParticles.length - 1; i >= 0; i--) {
+
+        const p = brickParticles[i];
+
+        p.x += p.dx;
+        p.y += p.dy;
+        p.life -= 0.025;
+
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+
+        if (p.life <= 0) {
+            brickParticles.splice(i, 1);
+        }
+    }
+
+    ctx.globalAlpha = 1;
+}
+
+
+
+    
 function brickLoop() {
     if (!brickRunning) return;
 
@@ -12438,24 +12490,33 @@ function brickLoop() {
         b.dy = -Math.abs(b.dy);
     }
 
-    // Brick collision
-    bricks.forEach(brick => {
-        if (!brick.active) return;
+// Brick collision
+bricks.forEach(brick => {
+    if (!brick.active) return;
 
-        if (
-            b.x + b.r > brick.x &&
-            b.x - b.r < brick.x + brick.w &&
-            b.y + b.r > brick.y &&
-            b.y - b.r < brick.y + brick.h
-        ) {
-            brick.active = false;
-            b.dy *= -1;
+    if (
+        b.x + b.r > brick.x &&
+        b.x - b.r < brick.x + brick.w &&
+        b.y + b.r > brick.y &&
+        b.y - b.r < brick.y + brick.h
+    ) {
+        brick.active = false;
 
-            brickScoreValue += 10;
-            document.getElementById("brickScore").textContent =
-                "Score: " + brickScoreValue;
-        }
-    });
+        // 💥 Particle Explosion
+        createBrickExplosion(
+            brick.x + brick.w / 2,
+            brick.y + brick.h / 2,
+            brick.color || "#FFD700"
+        );
+
+        b.dy *= -1;
+
+        brickScoreValue += 10;
+        document.getElementById("brickScore").textContent =
+            "Score: " + brickScoreValue;
+    }
+});
+    
 
     // Win
     if (bricks.every(brick => !brick.active)) {
@@ -12468,7 +12529,9 @@ function brickLoop() {
         brickEnd("GAME OVER!");
         return;
     }
+    
 
+    
     drawBrickGame();
     brickAnimation = requestAnimationFrame(brickLoop);
 }
