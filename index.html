@@ -11643,7 +11643,7 @@ window.switchMode = function(mode) {
 // Make calculator function available to HTML
 window.calcKey = calcKey;
 
-
+    
 
 </script>
 
@@ -13062,6 +13062,31 @@ brickCanvas.addEventListener("click", function() {
 });
     
 
+// ===== SWITCH BETWEEN CALCULATOR AND GAMES =====
+
+function switchMode(mode) {
+    const calculatorTab = document.getElementById("calculatorTab");
+    const gamesTab = document.getElementById("gamesTab");
+
+    const calculatorContent = document.getElementById("calculatorContent");
+    const gamesContent = document.getElementById("gamesContent");
+
+    if (mode === "calculator") {
+        calculatorContent.style.display = "block";
+        gamesContent.style.display = "none";
+
+        calculatorTab.classList.add("active");
+        gamesTab.classList.remove("active");
+    } else {
+        calculatorContent.style.display = "none";
+        gamesContent.style.display = "block";
+
+        gamesTab.classList.add("active");
+        calculatorTab.classList.remove("active");
+    }
+}
+
+    
 </script>
 
     
