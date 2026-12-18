@@ -11962,7 +11962,39 @@ flappyCanvas.addEventListener("pointerdown", function(event) {
 flappyCanvas.style.cursor = "pointer";
 flappyCanvas.style.touchAction = "none";
 
+    
 
+// ===== FLAPPY BIRD DIFFICULTY SYSTEM =====
+
+function updateFlappyDifficulty() {
+
+    if (flappyScore < 5) {
+        pipeGap = 190;
+        pipeSpeed = 2;
+    }
+
+    else if (flappyScore < 10) {
+        pipeGap = 180;
+        pipeSpeed = 2.3;
+    }
+
+    else if (flappyScore < 20) {
+        pipeGap = 165;
+        pipeSpeed = 2.6;
+    }
+
+    else if (flappyScore < 30) {
+        pipeGap = 150;
+        pipeSpeed = 2.9;
+    }
+
+    else {
+        pipeGap = Math.max(125, 150 - (flappyScore - 30) * 0.5);
+        pipeSpeed = Math.min(4.5, 2.9 + (flappyScore - 30) * 0.04);
+    }
+
+}
+    
     
 function flappyLoop() {
     if (!flappyRunning) return;
@@ -11980,7 +12012,8 @@ if (birdWingAngle > 0.6 || birdWingAngle < -0.6) {
 
     
     pipes.forEach(pipe => {
-        pipe.x -= 2;
+        updateFlappyDifficulty();
+pipe.x -= flappyPipeSpeed;
 
         if (!pipe.scored && pipe.x + 45 < 80) {
             pipe.scored = true;
@@ -12011,7 +12044,7 @@ if (birdWingAngle > 0.6 || birdWingAngle < -0.6) {
             80 + 14 > pipe.x &&
             80 - 14 < pipe.x + 45 &&
             (birdY - 14 < pipe.top ||
-             birdY + 14 > pipe.top + 130)
+             birdY + 14 > pipe.top + flappyPipeGap
         ) {
             endFlappyBird();
             return;
