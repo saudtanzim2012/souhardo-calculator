@@ -4574,7 +4574,7 @@ border-radius:20px;
     </div>
 
     <button onclick="restartTicTacToe()">🔄 Restart</button>
-    <button onclick="backToGames()">⬅ Back</button>
+    <button onclick="closeBrickBreaker()">⬅ BACK</button>
 </div>
     
 </div>
@@ -4667,6 +4667,10 @@ border-radius:20px;
 
     <h3 id="brickScore">Score: 0</h3>
 
+<button id="brickMusicBtn" onclick="toggleBrickMusic()">
+    🎵 Music: ON
+</button>
+    
     <canvas id="brickCanvas"
         width="360"
         height="480"
@@ -11526,6 +11530,8 @@ function backToGames() {
     
 document.getElementById("brickBreakerGame").style.display = "none";
 brickRunning = false;
+stopBrickMusic();
+    
 cancelAnimationFrame(brickAnimation);
     
     document.getElementById("gameMenu").style.display = "grid";
@@ -12399,6 +12405,93 @@ function brickWinSound() {
     setTimeout(() => playBrickSound(784, 0.3, "sine"), 300);
 }    
 
+
+// ===== BRICK BREAKER BACKGROUND MUSIC =====
+
+let brickMusicEnabled = true;
+let brickMusicTimer = null;
+let brickMusicStep = 0;
+
+const brickMelody = [
+    523, 659, 784, 659,
+    587, 698, 880, 698,
+    523, 659, 784, 1047,
+    880, 784, 659, 587
+];
+
+function playBrickMusicNote() {
+    if (!brickRunning || !brickMusicEnabled) return;
+
+    if (brickAudio.state === "suspended") {
+        brickAudio.resume();
+    }
+
+    const frequency = brickMelody[brickMusicStep];
+
+    const oscillator = brickAudio.createOscillator();
+    const gain = brickAudio.createGain();
+
+    oscillator.type = "square";
+    oscillator.frequency.value = frequency;
+
+    gain.gain.setValueAtTime(0.025, brickAudio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        brickAudio.currentTime + 0.16
+    );
+
+    oscillator.connect(gain);
+    gain.connect(brickAudio.destination);
+
+    oscillator.start();
+    oscillator.stop(brickAudio.currentTime + 0.16);
+
+    brickMusicStep = (brickMusicStep + 1) % brickMelody.length;
+
+    brickMusicTimer = setTimeout(playBrickMusicNote, 180);
+}
+
+    
+function startBrickMusic() {
+    stopBrickMusic();
+
+    if (brickMusicEnabled) {
+        brickMusicStep = 0;
+        playBrickMusicNote();
+    }
+}
+
+function stopBrickMusic() {
+    clearTimeout(brickMusicTimer);
+    brickMusicTimer = null;
+}
+
+function closeBrickBreaker() {
+    stopBrickMusic();
+    brickRunning = false;
+    cancelAnimationFrame(brickAnimation);
+    backToGames();
+}
+    
+
+function toggleBrickMusic() {
+    brickMusicEnabled = !brickMusicEnabled;
+
+    const btn = document.getElementById("brickMusicBtn");
+
+    if (brickMusicEnabled) {
+        btn.textContent = "🎵 Music: ON";
+        startBrickMusic();
+    } else {
+        btn.textContent = "🔇 Music: OFF";
+        stopBrickMusic();
+    }
+}
+
+
+
+
+    
 // ===== BRICK POWER-UPS =====
 
 let brickPowerUps = [];
@@ -12437,6 +12530,7 @@ function createBricks() {
     }
 }
 
+
 function drawBrickGame() {
     const ctx = brickCtx;
 
@@ -12446,71 +12540,88 @@ function drawBrickGame() {
     ctx.fillStyle = "#172B3A";
     ctx.fillRect(0, 0, BW, BH);
 
-    
-   // Bricks
-const colors = ["#FF7043", "#FFCA28", "#66BB6A", "#42A5F5", "#AB47BC"];
+    // Bricks
+    const colors = ["#FF7043", "#FFCA28", "#66BB6A", "#42A5F5", "#AB47BC"];
 
-bricks.forEach((brick, index) => {
-    if (!brick.active) return;
+    bricks.forEach((brick, index) => {
+        if (!brick.active) return;
 
-    if (index >= 32) {
-        ctx.fillStyle =
-            brick.health === 3 ? "#FFD700" :
-            brick.health === 2 ? "#FF9800" :
-            "#F44336";
-    } else {
-        ctx.fillStyle = colors[Math.floor(index / 8)];
-    }
+        if (index >= 32) {
+            ctx.fillStyle =
+                brick.health === 3 ? "#FFD700" :
+                brick.health === 2 ? "#FF9800" :
+                "#F44336";
+        } else {
+            ctx.fillStyle = colors[Math.floor(index / 8)];
+        }
 
-    ctx.fillRect(brick.x, brick.y, brick.w, brick.h);
+        ctx.fillRect(brick.x, brick.y, brick.w, brick.h);
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(brick.x, brick.y, brick.w, brick.h);
+    });
 
-    ctx.strokeStyle = "#FFFFFF";
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(brick.x, brick.y, brick.w, brick.h);
-});
+    // Draw Paddle
+    ctx.fillStyle = "#00E676";
+    ctx.fillRect(
+        brickPaddle.x,
+        brickPaddle.y,
+        brickPaddle.w,
+        brickPaddle.h
+    );
 
-
-// ===== DRAW POWER-UPS =====
-
-brickPowerUps.forEach(power => {
-
-    const powerStyles = {
-        bigPaddle: { color: "#00E676", label: "W" },
-        multiBall: { color: "#42A5F5", label: "M" },
-        fireBall: { color: "#FF5252", label: "F" },
-        slowBall: { color: "#FFD740", label: "S" }
-    };
-
-    const style = powerStyles[power.type];
-
+    // Draw Main Ball
     ctx.beginPath();
-    ctx.arc(power.x, power.y, power.size, 0, Math.PI * 2);
-
-    ctx.fillStyle = style.color;
+    ctx.arc(brickBall.x, brickBall.y, brickBall.r, 0, Math.PI * 2);
+    ctx.fillStyle = brickFireBallActive ? "#FF5252" : "#FFFFFF";
     ctx.fill();
 
-    ctx.strokeStyle = "#FFFFFF";
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    // Draw Extra Balls
+    brickExtraBalls.forEach(ball => {
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+        ctx.fillStyle = "#42A5F5";
+        ctx.fill();
+    });
 
-    ctx.fillStyle = "#172B3A";
-    ctx.font = "bold 14px Arial";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-   const icons = {
-    bigPaddle: "↔",
-    multiBall: "✦",
-    fireBall: "🔥",
-    slowBall: "⏳"
-};
+    // Draw Power-ups
+    const icons = {
+        bigPaddle: "↔",
+        multiBall: "✦",
+        fireBall: "🔥",
+        slowBall: "⏳"
+    };
 
-ctx.font = "bold 16px Arial";
-ctx.fillText(icons[power.type], power.x, power.y + 1);
+    const powerStyles = {
+        bigPaddle: "#00E676",
+        multiBall: "#42A5F5",
+        fireBall: "#FF5252",
+        slowBall: "#FFD740"
+    };
 
-});
+    brickPowerUps.forEach(power => {
+        ctx.beginPath();
+        ctx.arc(power.x, power.y, power.size, 0, Math.PI * 2);
+        ctx.fillStyle = powerStyles[power.type];
+        ctx.fill();
 
-// Close drawBrickGame()
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#172B3A";
+        ctx.font = "bold 16px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(icons[power.type], power.x, power.y + 1);
+    });
+
+    // Draw Brick Particles
+    if (typeof updateBrickParticles === "function") {
+        updateBrickParticles(ctx);
+    }
 }
+
     
 
 function startBrickBreaker() {
@@ -12544,7 +12655,10 @@ brickPaddle.w = brickOriginalPaddleWidth;
     createBricks();
 
     brickRunning = true;
-    brickLoop();
+
+startBrickMusic();
+
+brickLoop();
 }
 
 
