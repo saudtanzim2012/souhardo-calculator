@@ -4227,7 +4227,7 @@ body.dark #quizBox:hover {
 
 #brickCanvas {
     display: block;
-    width: min(360px, 95%);
+    width: min(520px, 98%);
     height: auto;
     margin: 20px auto;
     border: 2px solid #168F82;
@@ -4235,7 +4235,7 @@ body.dark #quizBox:hover {
     touch-action: none;
     cursor: pointer;
 }
-
+    
     
 /* ===== PERFECT CIRCLE ANIMATION ===== */
 
@@ -12346,6 +12346,17 @@ let brickScoreValue = 0;
 let brickRunning = false;
 let brickAnimation = null;
 
+    
+
+// ===== BRICK POWER-UPS =====
+
+let brickPowerUps = [];
+
+let brickOriginalPaddleWidth = 80;
+let brickBigPaddleActive = false;
+let brickPowerUpDuration = 600;
+
+    
 function createBricks() {
     bricks = [];
 
@@ -12384,6 +12395,30 @@ function drawBrickGame() {
         ctx.strokeRect(brick.x, brick.y, brick.w, brick.h);
     });
 
+
+// ===== DRAW POWER-UPS =====
+
+brickPowerUps.forEach(power => {
+
+    ctx.beginPath();
+    ctx.arc(power.x, power.y, power.size, 0, Math.PI * 2);
+
+    ctx.fillStyle = "#00E676";
+    ctx.fill();
+
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#003D20";
+    ctx.font = "bold 14px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("W", power.x, power.y);
+
+});
+    
+
     // Paddle
     ctx.fillStyle = "#4DB6A8";
     ctx.fillRect(brickPaddle.x, brickPaddle.y,
@@ -12404,8 +12439,15 @@ function startBrickBreaker() {
     cancelAnimationFrame(brickAnimation);
 
     brickBall = { x: 180, y: 420, dx: 3, dy: -4, r: 7 };
+
     brickPaddle.x = 140;
+    brickPaddle.w = brickOriginalPaddleWidth;
+
     brickScoreValue = 0;
+
+    // Reset Power-ups
+    brickPowerUps = [];
+    brickBigPaddleActive = false;
 
     document.getElementById("brickScore").textContent = "Score: 0";
 
@@ -12502,6 +12544,18 @@ bricks.forEach(brick => {
     ) {
         brick.active = false;
 
+        
+// Random Big Paddle Power-up Drop
+if (Math.random() < 0.25) {
+    brickPowerUps.push({
+        x: brick.x + brick.w / 2,
+        y: brick.y,
+        size: 12,
+        speed: 2,
+        type: "bigPaddle"
+    });
+}
+        
         // 💥 Particle Explosion
         createBrickExplosion(
             brick.x + brick.w / 2,
@@ -12517,7 +12571,40 @@ bricks.forEach(brick => {
     }
 });
     
+// ===== UPDATE POWER-UPS =====
 
+brickPowerUps.forEach((power, index) => {
+
+    power.y += power.speed;
+
+    // Paddle catches power-up
+    if (
+        power.y + power.size >= brickPaddle.y &&
+        power.y <= brickPaddle.y + brickPaddle.h &&
+        power.x >= brickPaddle.x &&
+        power.x <= brickPaddle.x + brickPaddle.w
+    ) {
+        if (power.type === "bigPaddle") {
+            brickBigPaddleActive = true;
+            brickPaddle.w = 130;
+
+            setTimeout(() => {
+                brickPaddle.w = brickOriginalPaddleWidth;
+                brickBigPaddleActive = false;
+            }, brickPowerUpDuration * 100);
+        }
+
+        brickPowerUps.splice(index, 1);
+        return;
+    }
+
+    // Remove power-up if it falls off screen
+    if (power.y > BH) {
+        brickPowerUps.splice(index, 1);
+    }
+});
+
+    
     // Win
     if (bricks.every(brick => !brick.active)) {
         brickEnd("YOU WIN! 🎉");
