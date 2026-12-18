@@ -11718,8 +11718,67 @@ function stopCircleDrawing() {
     checkCircle();
 }
 
+circleCanvas.addEventListener("pointerup", stopCircleDrawing);
+circleCanvas.addEventListener("pointercancel", stopCircleDrawing);
+    
 
+    
+// ===== CHECK CIRCLE SCORE =====
 
+window.checkCircle = function() {
+
+    if (circlePoints.length < 20) {
+        document.getElementById("circleMessage").textContent =
+            "Draw a bigger circle first!";
+        return;
+    }
+
+    const centerX =
+        circlePoints.reduce((sum, p) => sum + p.x, 0) /
+        circlePoints.length;
+
+    const centerY =
+        circlePoints.reduce((sum, p) => sum + p.y, 0) /
+        circlePoints.length;
+
+    const distances = circlePoints.map(p =>
+        Math.hypot(p.x - centerX, p.y - centerY)
+    );
+
+    const average =
+        distances.reduce((a, b) => a + b, 0) /
+        distances.length;
+
+    const variation = Math.sqrt(
+        distances.reduce((sum, d) =>
+            sum + Math.pow(d - average, 2), 0
+        ) / distances.length
+    );
+
+    const score = Math.max(
+        0,
+        Math.min(100, Math.round(
+            100 - (variation / average) * 200
+        ))
+    );
+
+    document.getElementById("circleScore").textContent =
+        score + "%";
+
+    document.getElementById("circleMessage").textContent =
+        score >= 95 ? "Amazing! Almost Perfect! 🏆" :
+        score >= 85 ? "Excellent Circle! 🎉" :
+        score >= 70 ? "Good Job! Keep Practicing!" :
+        "Try Again! You Can Do Better!";
+
+    if (score >= 95) {
+        celebratePerfectCircle();
+    }
+};
+
+    
+
+    
 // ===== PERFECT CIRCLE CELEBRATION =====
 
 function celebratePerfectCircle() {
