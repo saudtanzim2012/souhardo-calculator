@@ -12523,8 +12523,8 @@ function createBricks() {
     w: 39,
     h: 18,
     active: true,
-    health: row === 4 ? 3 : 1,
-    maxHealth: row === 4 ? 3 : 1
+    health: row === 0 ? 3 : row <= 2 ? 2 : 1,
+maxHealth: row === 0 ? 3 : row <= 2 ? 2 : 1
 });
         }
     }
@@ -12546,15 +12546,19 @@ function drawBrickGame() {
     bricks.forEach((brick, index) => {
         if (!brick.active) return;
 
-        if (index >= 32) {
-            ctx.fillStyle =
-                brick.health === 3 ? "#FFD700" :
-                brick.health === 2 ? "#FF9800" :
-                "#F44336";
-        } else {
-            ctx.fillStyle = colors[Math.floor(index / 8)];
-        }
-
+        if (index < 8) {
+    ctx.fillStyle =
+        brick.health === 3 ? "#FFD700" :
+        brick.health === 2 ? "#FF9800" :
+        "#F44336";
+} else if (index < 24) {
+    ctx.fillStyle =
+        brick.health === 2 ? "#FF9800" :
+        "#F44336";
+} else {
+    ctx.fillStyle = colors[Math.floor(index / 8)];
+}
+        
         ctx.fillRect(brick.x, brick.y, brick.w, brick.h);
         ctx.strokeStyle = "#FFFFFF";
         ctx.lineWidth = 1.5;
