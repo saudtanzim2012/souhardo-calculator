@@ -5462,18 +5462,7 @@ border-radius:20px;
 
     
 </div> <!-- smartCalculator শেষ -->
-    
-
-    <!-- Voice History -->
-<div id="voiceHistoryBox">
-    <h3>🎤 Voice History</h3>
-    <ul id="voiceHistoryList">
-        <li>No voice history yet.</li>
-    </ul>
-    <button onclick="clearVoiceHistory()">
-        Clear History
-    </button>
-</div>
+       
     
 
 <div id="smartSteps" style="display:none;"></div>
@@ -10733,7 +10722,7 @@ function startVoiceNew() {
             event.results[event.results.length - 1][0]
                 .transcript.trim();
 
-        addVoiceHistory(spokenText);
+        
         
 
         const command = spokenText.toLowerCase();
@@ -10863,76 +10852,6 @@ function startVoiceNew() {
     voiceRecognition.start();
 }
 
-// ===== VOICE HISTORY FUNCTIONS =====
-
-function loadVoiceHistory() {
-
-    const list = document.getElementById("voiceHistoryList");
-    if (!list) return;
-
-    let history = [];
-
-    try {
-        history = JSON.parse(
-            localStorage.getItem("voiceHistory") || "[]"
-        );
-    } catch (error) {
-        history = [];
-    }
-
-    list.innerHTML = "";
-
-    if (history.length === 0) {
-        const item = document.createElement("li");
-        item.textContent = "No voice history yet.";
-        list.appendChild(item);
-        return;
-    }
-
-    history.forEach(function(question) {
-        const item = document.createElement("li");
-        item.textContent = question;
-        list.appendChild(item);
-    });
-}
-
-
-function addVoiceHistory(question) {
-
-    let history = [];
-
-    try {
-        history = JSON.parse(
-            localStorage.getItem("voiceHistory") || "[]"
-        );
-    } catch (error) {
-        history = [];
-    }
-
-    history.unshift(question);
-
-    localStorage.setItem(
-        "voiceHistory",
-        JSON.stringify(history.slice(0, 20))
-    );
-
-    loadVoiceHistory();
-}
-
-
-function clearVoiceHistory() {
-
-    localStorage.removeItem("voiceHistory");
-    loadVoiceHistory();
-}
-
-
-// Load saved history
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", loadVoiceHistory);
-} else {
-    loadVoiceHistory();
-}
     
 
     
