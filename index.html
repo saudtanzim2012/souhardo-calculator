@@ -5460,6 +5460,22 @@ border-radius:20px;
         💡 Result will appear here
     </div>
 
+    
+</div> <!-- smartCalculator শেষ -->
+    
+
+    <!-- Voice History -->
+<div id="voiceHistoryBox">
+    <h3>🎤 Voice History</h3>
+    <ul id="voiceHistoryList">
+        <li>No voice history yet.</li>
+    </ul>
+    <button onclick="clearVoiceHistory()">
+        Clear History
+    </button>
+</div>
+    
+
 <div id="smartSteps" style="display:none;"></div>
 
 <div id="smartExplanation" style="display:none;"></div>
@@ -10671,6 +10687,12 @@ function closeQuiz(){
 
 
 
+
+// ===== VOICE CALCULATOR 2.0 =====
+
+let voiceRecognition = null;
+let voiceListening = false;
+
 function startVoiceNew() {
 
     const SpeechRecognition =
@@ -10682,40 +10704,119 @@ function startVoiceNew() {
         return;
     }
 
-    const recognition = new SpeechRecognition();
+    // Click again to stop listening
+    if (voiceListening && voiceRecognition) {
+        voiceListening = false;
+        voiceRecognition.stop();
 
-    recognition.lang = "en-US";
-    recognition.continuous = false;
-    recognition.interimResults = false;
+        document.getElementById("result").textContent =
+            "Voice Listening Stopped.";
+
+        return;
+    }
+
+    voiceRecognition = new SpeechRecognition();
+
+    voiceRecognition.lang = "en-US";
+    voiceRecognition.continuous = true;
+    voiceRecognition.interimResults = false;
+
+    voiceListening = true;
 
     const resultBox = document.getElementById("result");
 
-    resultBox.textContent = "Listening...";
+    resultBox.textContent = "🎤 Listening...";
 
-    recognition.onresult = function(event) {
+    voiceRecognition.onresult = function(event) {
 
         const spokenText =
-            event.results[0][0].transcript.trim();
+            event.results[event.results.length - 1][0]
+                .transcript.trim();
 
+        addVoiceHistory(spokenText);
+        
+
+        const command = spokenText.toLowerCase();
+
+        const expressionBox =
+            document.getElementById("expression");
+
+        // Voice Command: Stop Listening
+        if (command === "stop listening") {
+            voiceListening = false;
+            voiceRecognition.stop();
+            resultBox.textContent = "Voice Listening Stopped.";
+            return;
+        }
+
+        // Voice Command: Clear
+        if (command === "clear") {
+            expressionBox.value = "";
+            resultBox.textContent = "Cleared!";
+            return;
+        }
+
+        // Voice Command: Delete
+        if (command === "delete") {
+            expressionBox.value =
+                expressionBox.value.slice(0, -1);
+            resultBox.textContent = "Last character deleted.";
+            return;
+        }
+
+        // Voice Command: Open Smart Calculator
+        if (command === "open smart calculator") {
+
+            document.getElementById("smartCalculator")
+                .style.display = "block";
+
+            document.getElementById("smartCalculator")
+                .scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+
+            resultBox.textContent =
+                "Smart Calculator Opened!";
+
+            return;
+        }
+
+       
+        // Detect simple arithmetic
+        let mathText = spokenText.toLowerCase();
+
+        mathText = mathText
+            .replace(/multiplied by/g, "*")
+            .replace(/divided by/g, "/")
+            .replace(/times/g, "*")
+            .replace(/plus/g, "+")
+            .replace(/minus/g, "-")
+            .replace(/divide by/g, "/")
+            .replace(/what is/g, "")
+            .replace(/calculate/g, "")
+            .replace(/[?=]/g, "")
+            .trim();
+
+        // Simple calculation → Normal Calculator
+        if (/^[0-9+\-*/().%\s]+$/.test(mathText)) {
+
+            expressionBox.value = mathText;
+
+            // Use your normal calculator
+            calcKey("=");
+
+            return;
+        }
+
+        // Complex question → Smart Calculator
         try {
-
-            const expressionBox =
-                document.getElementById("expression");
-
-            expressionBox.value = spokenText;
 
             const smartPanel =
                 document.getElementById("smartCalculator");
 
             const smartInput =
                 document.getElementById("smartInput");
-
-            const smartResult =
-                document.getElementById("smartResult");
-
-            if (!smartPanel || !smartInput || !smartResult) {
-                throw new Error("Smart Calculator elements not found.");
-            }
 
             smartPanel.style.display = "block";
             smartInput.value = spokenText;
@@ -10727,28 +10828,112 @@ function startVoiceNew() {
                 block: "center"
             });
 
-            resultBox.textContent = "Question sent to Smart Calculator!";
+            resultBox.textContent =
+                "Question sent to Smart Calculator!";
 
         } catch (error) {
 
-            console.error("Voice Calculator Error:", error);
+            console.error(error);
 
             resultBox.textContent =
                 "Sorry, I couldn't understand.";
-
         }
     };
 
-    recognition.onerror = function(event) {
+    voiceRecognition.onerror = function(event) {
 
-        resultBox.textContent =
-            "Voice Recognition Failed: " + event.error;
-
+        if (
+            event.error === "not-allowed" ||
+            event.error === "service-not-allowed"
+        ) {
+            voiceListening = false;
+            resultBox.textContent =
+                "Microphone permission denied.";
+        }
     };
 
-    recognition.start();
+    // Automatically restart after each listening session
+    voiceRecognition.onend = function() {
+
+        if (voiceListening) {
+            voiceRecognition.start();
+        }
+    };
+
+    voiceRecognition.start();
 }
 
+// ===== VOICE HISTORY FUNCTIONS =====
+
+function loadVoiceHistory() {
+
+    const list = document.getElementById("voiceHistoryList");
+    if (!list) return;
+
+    let history = [];
+
+    try {
+        history = JSON.parse(
+            localStorage.getItem("voiceHistory") || "[]"
+        );
+    } catch (error) {
+        history = [];
+    }
+
+    list.innerHTML = "";
+
+    if (history.length === 0) {
+        const item = document.createElement("li");
+        item.textContent = "No voice history yet.";
+        list.appendChild(item);
+        return;
+    }
+
+    history.forEach(function(question) {
+        const item = document.createElement("li");
+        item.textContent = question;
+        list.appendChild(item);
+    });
+}
+
+
+function addVoiceHistory(question) {
+
+    let history = [];
+
+    try {
+        history = JSON.parse(
+            localStorage.getItem("voiceHistory") || "[]"
+        );
+    } catch (error) {
+        history = [];
+    }
+
+    history.unshift(question);
+
+    localStorage.setItem(
+        "voiceHistory",
+        JSON.stringify(history.slice(0, 20))
+    );
+
+    loadVoiceHistory();
+}
+
+
+function clearVoiceHistory() {
+
+    localStorage.removeItem("voiceHistory");
+    loadVoiceHistory();
+}
+
+
+// Load saved history
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadVoiceHistory);
+} else {
+    loadVoiceHistory();
+}
+    
 
     
 function showLogin(){
