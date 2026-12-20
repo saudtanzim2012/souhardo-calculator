@@ -4407,6 +4407,14 @@ body.dark #quizBox:hover {
     }
 }
     
+#smartExamples {
+    display: none;
+}
+
+#smartCalculator[style*="display: block"] #smartExamples {
+    display: block;
+}
+
     
 </style>
 
@@ -5472,7 +5480,7 @@ border-radius:20px;
     
 <div class="smartExamples">
 
-    <div class="smartExamplesTitle">
+    <div id="smartExamples">
         💡 Try asking me:
     </div>
 
