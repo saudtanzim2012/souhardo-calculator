@@ -6165,7 +6165,8 @@ function calcKey(value) {
     calculateExpression(false, true);
 
 }
-
+    
+window.calcKey = calcKey;
 
 /* ===== CLEAR ===== */
 
@@ -6364,45 +6365,6 @@ if (
 }
 
 
-
-// Scientific Functions
-let previousExpression;
-
-do {
-    previousExpression = expression;
-
-    expression = expression.replace(
-        /\b(sin|cos|tan|log|ln)\(([^()]*)\)/gi,
-        function(match, fn, value) {
-            fn = fn.toLowerCase();
-
-            if (fn === "sin") {
-                return "Math.sin((" + value + ")*Math.PI/180)";
-            }
-
-            if (fn === "cos") {
-                return "Math.cos((" + value + ")*Math.PI/180)";
-            }
-
-            if (fn === "tan") {
-                return "Math.tan((" + value + ")*Math.PI/180)";
-            }
-
-            if (fn === "log") {
-                return "Math.log10(" + value + ")";
-            }
-
-            if (fn === "ln") {
-                return "Math.log(" + value + ")";
-            }
-
-            return match;
-        }
-    );
-
-} while (expression !== previousExpression);
-
-        
         
 // Validate expression
 const safeExpression = expression
