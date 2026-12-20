@@ -10707,16 +10707,30 @@ function startVoiceNew() {
     voiceRecognition = new SpeechRecognition();
 
     voiceRecognition.lang = "en-US";
-    voiceRecognition.continuous = true;
+    voiceRecognition.continuous = false;
     voiceRecognition.interimResults = false;
 
     voiceListening = true;
+
+    let silenceTimer;
+
+function resetSilenceTimer() {
+    clearTimeout(silenceTimer);
+
+    silenceTimer = setTimeout(function() {
+        voiceListening = false;
+        voiceRecognition.stop();
+        resultBox.textContent = "Voice Listening Stopped.";
+    }, 4000);
+}
+    
 
     const resultBox = document.getElementById("result");
 
     resultBox.textContent = "🎤 Listening...";
 
     voiceRecognition.onresult = function(event) {
+        resetSilenceTimer();
 
         const spokenText =
             event.results[event.results.length - 1][0]
@@ -10864,14 +10878,15 @@ function startVoiceNew() {
         }
     };
 
-    // Automatically restart after each listening session
-    voiceRecognition.onend = function() {
-
-        if (voiceListening) {
-            voiceRecognition.start();
-        }
+    
+    
+    // Stop automatically after 4 seconds of silence
+    voiceRecognition.onspeechend = function() {
+        voiceListening = false;
+        resultBox.textContent = "Voice Listening Stopped.";
+        voiceRecognition.stop();
     };
-
+    
     voiceRecognition.start();
 }
 
