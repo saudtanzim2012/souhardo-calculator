@@ -4599,15 +4599,9 @@ border-radius:20px;
     
 </div>
 
-<div id="ticTacToeGame" style="display:none;">
-    <h2>⭕ Tic Tac Toe</h2>
-    <h3 id="ticStatus">X's Turn</h3>
-     
-    <button id="ticMusicBtn" onclick="toggleTicMusic()">
-    🎵 Music: ON
-</button>
+<div id="ticModeScreen">
+    <h3>Choose Game Mode</h3>
 
-    <div class="tic-mode-buttons">
     <button onclick="setTicMode(false)">
         👥 2 Players
     </button>
@@ -4616,6 +4610,14 @@ border-radius:20px;
         🤖 Play vs Bot
     </button>
 </div>
+
+<div id="ticPlayScreen" style="display:none;">
+
+    <h3 id="ticStatus">X's Turn</h3>
+
+    <button id="ticMusicBtn" onclick="toggleTicMusic()">
+        🎵 Music: ON
+    </button>
     
 
     <div id="ticBoard">
@@ -4631,10 +4633,12 @@ border-radius:20px;
     </div>
 
     <button onclick="restartTicTacToe()">🔄 Restart</button>
-    <button onclick="closeBrickBreaker()">⬅ BACK</button>
-</div>
+   <button onclick="closeBrickBreaker()">⬅ BACK</button>
+
+</div> <!-- ticPlayScreen ends -->
+</div> <!-- ticTacToeGame ends -->
     
-</div>
+
 
 <!-- ===== FLAPPY BIRD GAME ===== -->
 
@@ -11589,13 +11593,18 @@ let ticBoard = ["", "", "", "", "", "", "", "", ""];
 let ticTurn = "X";
 let ticGameOver = false;
 let ticVsBot = false;
+    
 
 function openTicTacToe() {
     document.getElementById("gameMenu").style.display = "none";
     document.getElementById("ticTacToeGame").style.display = "block";
+
+    document.getElementById("ticModeScreen").style.display = "block";
+    document.getElementById("ticPlayScreen").style.display = "none";
+
     restartTicTacToe();
-    startTicMusic();
 }
+    
 
 function backToGames() {
     stopTicMusic();
@@ -11732,12 +11741,16 @@ function botTicMove() {
 
 function setTicMode(vsBot) {
     ticVsBot = vsBot;
+
+    document.getElementById("ticModeScreen").style.display = "none";
+    document.getElementById("ticPlayScreen").style.display = "block";
+
     restartTicTacToe();
 
     document.getElementById("ticStatus").textContent =
         vsBot ? "You are X — Bot is O 🤖" : "X's Turn";
 }
-
+    
     
 function restartTicTacToe() {
     ticBoard = ["", "", "", "", "", "", "", "", ""];
