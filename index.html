@@ -6282,7 +6282,18 @@ do {
     );
 
 } while (expression !== previousExpression);
+        
 
+// Wait while a scientific function is incomplete
+if (
+    live &&
+    /\b(?:sin|cos|tan|log|ln)\([^()]*$/i.test(expression)
+) {
+    result.textContent = "";
+    return;
+}
+
+        
 // Validate expression
 const safeExpression = expression
     .replace(/Math\.(sqrt|sin|cos|tan|log10|log)/g, "")
