@@ -10787,6 +10787,29 @@ function startVoiceNew() {
             .replace(/[?=]/g, "")
             .trim();
 
+
+        // Convert spoken number words to digits
+        const numberWords = {
+            "zero": "0",
+            "one": "1",
+            "two": "2",
+            "three": "3",
+            "four": "4",
+            "five": "5",
+            "six": "6",
+            "seven": "7",
+            "eight": "8",
+            "nine": "9",
+            "ten": "10"
+        };
+
+        mathText = mathText.replace(
+            /\b(zero|one|two|three|four|five|six|seven|eight|nine|ten)\b/g,
+            word => numberWords[word]
+        );
+
+        
+
         // Simple calculation → Normal Calculator
         if (/^[0-9+\-*/().%\s]+$/.test(mathText)) {
 
