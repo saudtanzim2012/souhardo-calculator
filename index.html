@@ -4615,9 +4615,12 @@ border-radius:20px;
 
     <h3 id="ticStatus">X's Turn</h3>
 
-    <button id="ticMusicBtn" onclick="toggleTicMusic()">
-        🎵 Music: ON
-    </button>
+    <button id="ticMusicBtn"
+        class="game-music-icon"
+        onclick="toggleTicMusic()"
+        title="Music ON">
+    🎵
+</button>
     
 
     <div id="ticBoard">
@@ -4633,7 +4636,7 @@ border-radius:20px;
     </div>
 
     <button onclick="restartTicTacToe()">🔄 Restart</button>
-   <button onclick="closeBrickBreaker()">⬅ BACK</button>
+   <button onclick="backToGames()">⬅ BACK</button>
 
 </div> <!-- ticPlayScreen ends -->
 </div> <!-- ticTacToeGame ends -->
@@ -4715,10 +4718,14 @@ border-radius:20px;
     <h2>🎯 Draw a Perfect Circle</h2>
     
     <div class="circle-instruction">
-    <p>Draw a circle as perfectly as you can!</p>
+        
+    <div style="display:flex; align-items:center; justify-content:center; gap:10px;">
+    <p style="margin:0;">Draw a circle as perfectly as you can!</p>
 
-    <button id="circleMusicBtn" onclick="toggleCircleMusic()">
-        🎵 Music: ON
+    <button id="circleMusicBtn"
+        onclick="toggleCircleMusic()"
+        style="padding:6px 9px; font-size:16px; border-radius:50%;">
+        🎵
     </button>
 </div>
     
@@ -11606,25 +11613,36 @@ function openTicTacToe() {
 }
     
 
-function backToGames() {
-    stopTicMusic();
-    document.getElementById("ticTacToeGame").style.display = "none";
-    document.getElementById("circleGame").style.display = "none";
-    document.getElementById("flappyBirdGame").style.display = "none";
-    document.getElementById("mathChallengeGame").style.display = "none";
-    
-document.getElementById("brickBreakerGame").style.display = "none";
-brickRunning = false;
-stopBrickMusic();
-    
-cancelAnimationFrame(brickAnimation);
-    
-    document.getElementById("gameMenu").style.display = "grid";
 
-    flappyRunning = false;
+function backToGames() {
+
+    const gameIds = [
+        "ticTacToeGame",
+        "circleGame",
+        "flappyBirdGame",
+        "mathChallengeGame",
+        "brickBreakerGame"
+    ];
+
+    gameIds.forEach(id => {
+        const game = document.getElementById(id);
+        if (game) game.style.display = "none";
+    });
+
+    const menu = document.getElementById("gameMenu");
+    if (menu) menu.style.display = "grid";
+
+    stopTicMusic();
+    stopBrickMusic();
     stopFlappyMusic();
+
+    brickRunning = false;
+    flappyRunning = false;
+
+    cancelAnimationFrame(brickAnimation);
     cancelAnimationFrame(flappyAnimation);
 }
+
     
 
 
@@ -12111,6 +12129,7 @@ function stopCircleMusic() {
     clearTimeout(circleMusicTimer);
     circleMusicTimer = null;
 }
+    
 
 function toggleCircleMusic() {
     circleMusicEnabled = !circleMusicEnabled;
@@ -12118,9 +12137,8 @@ function toggleCircleMusic() {
     const btn = document.getElementById("circleMusicBtn");
 
     if (btn) {
-        btn.textContent = circleMusicEnabled
-            ? "🎵 Music: ON"
-            : "🔇 Music: OFF";
+        btn.textContent = circleMusicEnabled ? "🎵" : "🔇";
+        btn.title = circleMusicEnabled ? "Music ON" : "Music OFF";
     }
 
     if (circleMusicEnabled) {
@@ -12129,7 +12147,6 @@ function toggleCircleMusic() {
         stopCircleMusic();
     }
 }
-    
 
     
 // ===== FLAPPY BIRD GAME =====
