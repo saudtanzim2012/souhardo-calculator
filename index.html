@@ -4319,6 +4319,24 @@ body.dark #quizBox:hover {
     white-space: nowrap;
 }
 
+
+.flappy-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.flappy-header h2 {
+    margin: 10px 0;
+}
+
+.flappy-header button {
+    margin: 0;
+}
+    
+    
     
 </style>
 
@@ -4584,6 +4602,21 @@ border-radius:20px;
 <div id="ticTacToeGame" style="display:none;">
     <h2>⭕ Tic Tac Toe</h2>
     <h3 id="ticStatus">X's Turn</h3>
+     
+    <button id="ticMusicBtn" onclick="toggleTicMusic()">
+    🎵 Music: ON
+</button>
+
+    <div class="tic-mode-buttons">
+    <button onclick="setTicMode(false)">
+        👥 2 Players
+    </button>
+
+    <button onclick="setTicMode(true)">
+        🤖 Play vs Bot
+    </button>
+</div>
+    
 
     <div id="ticBoard">
         <button onclick="ticMove(0)"></button>
@@ -4607,13 +4640,14 @@ border-radius:20px;
 
 <div id="flappyBirdGame" style="display:none; text-align:center;">
 
+    <div class="flappy-header">
     <h2>🐦 Flappy Bird</h2>
+
+    <button id="flappyMusicBtn" onclick="toggleFlappyMusic()">
+        🎵 Music: ON
+    </button>
+</div>
     
-<button id="flappyMusicBtn" onclick="toggleFlappyMusic()">
-    🎵 Music: ON
-</button>
-    
-  
 
     <canvas id="flappyCanvas"
         width="320"
@@ -11554,14 +11588,17 @@ document.addEventListener("DOMContentLoaded", function () {
 let ticBoard = ["", "", "", "", "", "", "", "", ""];
 let ticTurn = "X";
 let ticGameOver = false;
+let ticVsBot = false;
 
 function openTicTacToe() {
     document.getElementById("gameMenu").style.display = "none";
     document.getElementById("ticTacToeGame").style.display = "block";
     restartTicTacToe();
+    startTicMusic();
 }
 
 function backToGames() {
+    stopTicMusic();
     document.getElementById("ticTacToeGame").style.display = "none";
     document.getElementById("circleGame").style.display = "none";
     document.getElementById("flappyBirdGame").style.display = "none";
@@ -11581,18 +11618,35 @@ cancelAnimationFrame(brickAnimation);
 }
     
 
+
 function ticMove(index) {
     if (ticBoard[index] !== "" || ticGameOver) return;
+    if (ticVsBot && ticTurn !== "X") return;
 
+    makeTicMove(index);
+
+    if (ticGameOver) return;
+
+    if (ticVsBot) {
+        ticTurn = "O";
+        document.getElementById("ticStatus").textContent = "Bot is thinking...";
+
+        setTimeout(botTicMove, 400);
+    } else {
+        ticTurn = ticTurn === "X" ? "O" : "X";
+        document.getElementById("ticStatus").textContent =
+            ticTurn + "'s Turn";
+    }
+}
+
+function makeTicMove(index) {
     ticBoard[index] = ticTurn;
 
     const cells = document.querySelectorAll("#ticBoard button");
     cells[index].textContent = ticTurn;
-
-cells[index].classList.add(
-    ticTurn === "X" ? "x-mark" : "o-mark"
-);
-    
+    cells[index].classList.add(
+        ticTurn === "X" ? "x-mark" : "o-mark"
+    );
 
     const wins = [
         [0,1,2], [3,4,5], [6,7,8],
@@ -11606,7 +11660,9 @@ cells[index].classList.add(
 
     if (winner) {
         document.getElementById("ticStatus").textContent =
-            ticTurn + " Wins! 🎉";
+            ticTurn + (ticVsBot && ticTurn === "O"
+                ? " (Bot) Wins! 🤖"
+                : " Wins! 🎉");
         ticGameOver = true;
         return;
     }
@@ -11614,15 +11670,75 @@ cells[index].classList.add(
     if (ticBoard.every(cell => cell !== "")) {
         document.getElementById("ticStatus").textContent = "It's a Draw!";
         ticGameOver = true;
-        return;
     }
-
-    ticTurn = ticTurn === "X" ? "O" : "X";
-
-    document.getElementById("ticStatus").textContent =
-        ticTurn + "'s Turn";
 }
 
+function botTicMove() {
+    if (ticGameOver || !ticVsBot) return;
+
+    const available = ticBoard
+        .map((value, index) => value === "" ? index : -1)
+        .filter(index => index !== -1);
+
+    if (available.length === 0) return;
+
+    function findWinningMove(player) {
+        for (const index of available) {
+            ticBoard[index] = player;
+
+            const wins = [
+                [0,1,2], [3,4,5], [6,7,8],
+                [0,3,6], [1,4,7], [2,5,8],
+                [0,4,8], [2,4,6]
+            ];
+
+            const canWin = wins.some(combo =>
+                combo.every(i => ticBoard[i] === player)
+            );
+
+            ticBoard[index] = "";
+            if (canWin) return index;
+        }
+        return -1;
+    }
+
+    // Win if possible, otherwise block the player's winning move.
+    let move = findWinningMove("O");
+
+    if (move === -1) move = findWinningMove("X");
+
+    // Prefer center, then corners, then sides.
+    if (move === -1 && ticBoard[4] === "") move = 4;
+
+    if (move === -1) {
+        const corners = [0, 2, 6, 8].filter(i => ticBoard[i] === "");
+        if (corners.length) {
+            move = corners[Math.floor(Math.random() * corners.length)];
+        }
+    }
+
+    if (move === -1) {
+        move = available[Math.floor(Math.random() * available.length)];
+    }
+
+    ticTurn = "O";
+    makeTicMove(move);
+
+    if (!ticGameOver) {
+        ticTurn = "X";
+        document.getElementById("ticStatus").textContent = "X's Turn";
+    }
+}
+
+function setTicMode(vsBot) {
+    ticVsBot = vsBot;
+    restartTicTacToe();
+
+    document.getElementById("ticStatus").textContent =
+        vsBot ? "You are X — Bot is O 🤖" : "X's Turn";
+}
+
+    
 function restartTicTacToe() {
     ticBoard = ["", "", "", "", "", "", "", "", ""];
     ticTurn = "X";
@@ -11640,6 +11756,7 @@ function restartTicTacToe() {
 window.openTicTacToe = openTicTacToe;
 window.backToGames = backToGames;
 window.ticMove = ticMove;
+window.setTicMode = setTicMode;
 window.restartTicTacToe = restartTicTacToe;
 
 
@@ -12462,6 +12579,99 @@ function toggleFlappyMusic() {
     }
 }
 
+    
+
+// ===== TIC TAC TOE BACKGROUND MUSIC =====
+
+let ticMusicEnabled = true;
+let ticMusicAudio = null;
+let ticMusicTimer = null;
+let ticMusicStep = 0;
+
+const ticMelody = [
+    523, 659, 784, 659,
+    587, 698, 880, 698,
+    784, 659, 523, 587,
+    659, 784, 659, 523
+];
+
+function playTicMusicNote() {
+
+    if (!ticMusicEnabled) return;
+
+    if (!ticMusicAudio) {
+        ticMusicAudio = new (
+            window.AudioContext || window.webkitAudioContext
+        )();
+    }
+
+    if (ticMusicAudio.state === "suspended") {
+        ticMusicAudio.resume();
+    }
+
+    const frequency = ticMelody[ticMusicStep];
+
+    const oscillator = ticMusicAudio.createOscillator();
+    const gain = ticMusicAudio.createGain();
+
+    oscillator.type = "sine";
+    oscillator.frequency.value = frequency;
+
+    gain.gain.setValueAtTime(
+        0.018,
+        ticMusicAudio.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        ticMusicAudio.currentTime + 0.4
+    );
+
+    oscillator.connect(gain);
+    gain.connect(ticMusicAudio.destination);
+
+    oscillator.start();
+    oscillator.stop(ticMusicAudio.currentTime + 0.4);
+
+    ticMusicStep = (ticMusicStep + 1) % ticMelody.length;
+
+    ticMusicTimer = setTimeout(playTicMusicNote, 500);
+}
+
+function startTicMusic() {
+
+    stopTicMusic();
+
+    if (ticMusicEnabled) {
+        ticMusicStep = 0;
+        playTicMusicNote();
+    }
+}
+
+function stopTicMusic() {
+
+    clearTimeout(ticMusicTimer);
+    ticMusicTimer = null;
+}
+
+function toggleTicMusic() {
+
+    ticMusicEnabled = !ticMusicEnabled;
+
+    const btn = document.getElementById("ticMusicBtn");
+
+    if (btn) {
+        btn.textContent = ticMusicEnabled
+            ? "🎵 Music: ON"
+            : "🔇 Music: OFF";
+    }
+
+    if (ticMusicEnabled) {
+        startTicMusic();
+    } else {
+        stopTicMusic();
+    }
+}
     
 
 // ===== MATH CHALLENGE GAME =====
