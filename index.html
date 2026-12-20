@@ -13533,24 +13533,41 @@ brickCanvas.addEventListener("click", function() {
 // ===== SWITCH BETWEEN CALCULATOR AND GAMES =====
 
 function switchMode(mode) {
-    const calculatorTab = document.getElementById("calculatorTab");
-    const gamesTab = document.getElementById("gamesTab");
 
-    const calculatorContent = document.getElementById("calculatorContent");
-    const gamesContent = document.getElementById("gamesContent");
+    const calculatorSection =
+        document.getElementById("calculatorSection");
 
-    if (mode === "calculator") {
-        calculatorContent.style.display = "block";
-        gamesContent.style.display = "none";
+    const gamesSection =
+        document.getElementById("gamesSection");
 
-        calculatorTab.classList.add("active");
-        gamesTab.classList.remove("active");
-    } else {
-        calculatorContent.style.display = "none";
-        gamesContent.style.display = "block";
+    const calculatorTab =
+        document.getElementById("calculatorTab");
 
-        gamesTab.classList.add("active");
+    const gamesTab =
+        document.getElementById("gamesTab");
+
+    if (!calculatorSection || !gamesSection ||
+        !calculatorTab || !gamesTab) {
+        console.error("Calculator/Game section not found!");
+        return;
+    }
+
+    if (mode === "games") {
+
+        calculatorSection.style.display = "none";
+        gamesSection.style.display = "block";
+
         calculatorTab.classList.remove("active");
+        gamesTab.classList.add("active");
+
+    } else {
+
+        calculatorSection.style.display = "block";
+        gamesSection.style.display = "none";
+
+        gamesTab.classList.remove("active");
+        calculatorTab.classList.add("active");
+
     }
 }
 
