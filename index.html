@@ -4598,7 +4598,8 @@ border-radius:20px;
 
     
 </div>
-
+    
+<div id="ticTacToeGame" style="display:none;">
 <div id="ticModeScreen">
     <h3>Choose Game Mode</h3>
 
@@ -4736,10 +4737,12 @@ border-radius:20px;
     <p id="circleMessage">Draw your circle!</p>
 
     
-    <button onclick="clearCircle()">🔄 Try Again</button>
+      <button onclick="clearCircle()">🔄 Try Again</button>
    <button onclick="stopCircleMusic(); backToGames()">⬅ Back</button>
 
 </div>
+</div>
+
 
 
 <!-- ===== BRICK BREAKER GAME ===== -->
@@ -4768,10 +4771,11 @@ border-radius:20px;
 
 </div>
 
+</div> <!-- gamesSection ends -->
+
     
-    
-<div id="calculatorSection">    
-    
+<div id="calculatorSection">
+
 <div class="topbar">
 
 <h2>Souhardo Calculator</h2>
@@ -11616,8 +11620,13 @@ function openTicTacToe() {
 
 function backToGames() {
 
+    // Hide Tic Tac Toe screens
+    document.getElementById("ticTacToeGame").style.display = "none";
+    document.getElementById("ticModeScreen").style.display = "none";
+    document.getElementById("ticPlayScreen").style.display = "none";
+
+    // Hide other games
     const gameIds = [
-        "ticTacToeGame",
         "circleGame",
         "flappyBirdGame",
         "mathChallengeGame",
@@ -11629,6 +11638,7 @@ function backToGames() {
         if (game) game.style.display = "none";
     });
 
+    // Show Games Menu
     const menu = document.getElementById("gameMenu");
     if (menu) menu.style.display = "grid";
 
@@ -11642,7 +11652,6 @@ function backToGames() {
     cancelAnimationFrame(brickAnimation);
     cancelAnimationFrame(flappyAnimation);
 }
-
     
 
 
