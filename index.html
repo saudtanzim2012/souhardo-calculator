@@ -10669,77 +10669,88 @@ function closeQuiz(){
 
 }    
 
-// 👇👇 Paste the startVoice() function here
-function startVoiceNew(){
-
-const SpeechRecognition =
-window.SpeechRecognition || window.webkitSpeechRecognition;
 
 
+function startVoiceNew() {
 
-if(!SpeechRecognition){
-    alert("Voice Recognition is not supported in this browser.");
-    return;
-}
-    
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
 
-const recognition = new SpeechRecognition();
-
-recognition.lang = "en-US";
-recognition.start();
-
-recognition.onresult = function(event){
-
-    let text = event.results[0][0].transcript.toLowerCase();
- 
-document.getElementById("expression").value = text;
- 
-
-    text = text.replace(/plus/g,"+");
-    text = text.replace(/minus/g,"-");
-    text = text.replace(/times/g,"*");
-    text = text.replace(/multiplied by/g,"*");
-    text = text.replace(/divide by/g,"/");
-    text = text.replace(/divided by/g,"/");
-
-    try{
-
-        let answer = eval(text);
-
-    document.getElementById("result").innerHTML = "Answer = " + answer;
-
-const resultBox = document.getElementById("result");
-
-resultBox.classList.remove("animate");
-void resultBox.offsetWidth;
-resultBox.classList.add("animate");
-
-saveHistory(text + " = " + answer);
-    }catch{
-
-        document.getElementById("result").innerHTML =
-        "Sorry, I couldn't understand.";
-const resultBox = document.getElementById("result");
-
-resultBox.classList.remove("animate");
-void resultBox.offsetWidth;
-resultBox.classList.add("animate");
+    if (!SpeechRecognition) {
+        alert("Voice Recognition is not supported in this browser.");
+        return;
     }
 
-};
+    const recognition = new SpeechRecognition();
 
-recognition.onerror = function(){
+    recognition.lang = "en-US";
+    recognition.continuous = false;
+    recognition.interimResults = false;
 
-    document.getElementById("result").innerHTML =
-    "Voice Recognition Failed.";
-const resultBox = document.getElementById("result");
+    const resultBox = document.getElementById("result");
 
-resultBox.classList.remove("animate");
-void resultBox.offsetWidth;
-resultBox.classList.add("animate");
-};
+    resultBox.textContent = "Listening...";
 
-} 
+    recognition.onresult = function(event) {
+
+        const spokenText =
+            event.results[0][0].transcript.trim();
+
+        try {
+
+            const expressionBox =
+                document.getElementById("expression");
+
+            expressionBox.value = spokenText;
+
+            const smartPanel =
+                document.getElementById("smartCalculator");
+
+            const smartInput =
+                document.getElementById("smartInput");
+
+            const smartResult =
+                document.getElementById("smartResult");
+
+            if (!smartPanel || !smartInput || !smartResult) {
+                throw new Error("Smart Calculator elements not found.");
+            }
+
+            smartPanel.style.display = "block";
+            smartInput.value = spokenText;
+
+            smartCalculate();
+
+            smartPanel.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+
+            resultBox.textContent = "Question sent to Smart Calculator!";
+
+        } catch (error) {
+
+            console.error("Voice Calculator Error:", error);
+
+            resultBox.textContent =
+                "Sorry, I couldn't understand.";
+
+        }
+    };
+
+    recognition.onerror = function(event) {
+
+        resultBox.textContent =
+            "Voice Recognition Failed: " + event.error;
+
+    };
+
+    recognition.start();
+}
+
+
+    
 function showLogin(){
 
 const box = document.getElementById("loginBox");
