@@ -6373,16 +6373,7 @@ if (!/^[0-9+\-*/().\s%]*$/.test(safeExpression)) {
     throw new Error("Invalid characters");
 }
 
-
-    
-        if (
-            !/^[0-9+\-*/().\s%]*$/.test(
-                safeExpression
-            )
-        ) {
-            throw new Error("Invalid characters");
-        }
-
+        
         const answer = Function(
             '"use strict"; return (' +
             expression +
