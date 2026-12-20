@@ -4914,6 +4914,18 @@ border-radius:20px;
 
     </div>
 
+<div class="scientific-row">
+
+    <button onclick="calcKey('sin(')">sin</button>
+    <button onclick="calcKey('cos(')">cos</button>
+    <button onclick="calcKey('tan(')">tan</button>
+    <button onclick="calcKey('log(')">log</button>
+    <button onclick="calcKey('ln(')">ln</button>
+    <button onclick="calcKey('π')">π</button>
+
+</div>
+    
+
     <!-- নিচের keypad ও বাটন আগের মতোই থাকবে -->
 
 <div class="calculator-keypad">
@@ -6211,32 +6223,82 @@ if (/[+\-*/]$/.test(expression)) {
             .replace(/÷/g, "/")
             .replace(/−/g, "-");
 
-        expression = expression.replace(
-            /√\s*(\([^()]*\)|\d+(?:\.\d+)?)/g,
-            "Math.sqrt($1)"
-        );
+// Pi constant
+expression = expression.replace(/π/g, "Math.PI");
+        
+        
+       // Square root
+expression = expression.replace(
+    /√\s*(\([^()]*\)|\d+(?:\.\d+)?)/g,
+    "Math.sqrt($1)"
+);
 
-        expression = expression.replace(
-            /(\d+(?:\.\d+)?|\([^()]*\))²/g,
-            "($1)**2"
-        );
+// Square
+expression = expression.replace(
+    /(\d+(?:\.\d+)?|\([^()]*\))²/g,
+    "($1)**2"
+);
 
-        expression = expression.replace(
-            /\^/g,
-            "**"
-        );
+// Power
+expression = expression.replace(/\^/g, "**");
 
-        expression = expression.replace(
-            /(\d+(?:\.\d+)?)%/g,
-            "($1/100)"
-        );
+// Percentage
+expression = expression.replace(
+    /(\d+(?:\.\d+)?)%/g,
+    "($1/100)"
+);
 
-        const safeExpression =
-            expression.replace(
-                /Math\.sqrt/g,
-                ""
-            );
+// Scientific functions
+let previousExpression;
 
+do {
+    previousExpression = expression;
+
+    expression = expression.replace(
+        /\b(sin|cos|tan|log|ln)\(([^()]*)\)/gi,
+        function(match, fn, value) {
+            fn = fn.toLowerCase();
+
+            if (fn === "sin") {
+                return "Math.sin((" + value + ")*Math.PI/180)";
+            }
+
+            if (fn === "cos") {
+                return "Math.cos((" + value + ")*Math.PI/180)";
+            }
+
+            if (fn === "tan") {
+                return "Math.tan((" + value + ")*Math.PI/180)";
+            }
+
+            if (fn === "log") {
+                return "Math.log10(" + value + ")";
+            }
+
+            if (fn === "ln") {
+                return "Math.log(" + value + ")";
+            }
+        }
+    );
+
+} while (expression !== previousExpression);
+
+// Validate expression
+const safeExpression = expression
+    .replace(/Math\.(sqrt|sin|cos|tan|log10|log)/g, "")
+    .replace(/Math\.PI/g, "");
+
+if (!/^[0-9+\-*/().\s%]*$/.test(safeExpression)) {
+    throw new Error("Invalid characters");
+}
+
+const answer = Function(
+    '"use strict"; return (' +
+    expression +
+    ')'
+)();
+
+    
         if (
             !/^[0-9+\-*/().\s%]*$/.test(
                 safeExpression
