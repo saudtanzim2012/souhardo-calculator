@@ -6645,8 +6645,12 @@ function initializeEquationSteps() {
     document.getElementById("equationSteps").style.display = "none";
 }
 
-initializeEquationSteps();
-
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeEquationSteps);
+} else {
+    initializeEquationSteps();
+}
+    
 window.toggleEquationSteps = toggleEquationSteps;
     
 
