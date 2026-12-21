@@ -8991,6 +8991,7 @@ function smartAI(input){
     let text = smartClean(input);
 
 
+
         /* =========================================
        INCREASE BY PERCENTAGE
        ========================================= */
@@ -9014,6 +9015,32 @@ function smartAI(input){
             "First calculate the percentage, then add it to the original number."
         );
     }
+
+
+        /* =========================================
+       DECREASE BY PERCENTAGE
+       ========================================= */
+
+    let decreaseMatch = text.match(
+        /^decrease\s+(-?\d+(?:\.\d+)?)\s+by\s+(-?\d+(?:\.\d+)?)\s*%?$/
+    );
+
+    if(decreaseMatch){
+
+        const number = Number(decreaseMatch[1]);
+        const percent = Number(decreaseMatch[2]);
+
+        const decrease = number * percent / 100;
+        const answer = number - decrease;
+
+        return smartAnswer(
+            answer,
+            `Step 1: ${percent}% of ${number} = ${decrease}<br>
+             Step 2: ${number} - ${decrease} = ${answer}`,
+            "First calculate the percentage, then subtract it from the original number."
+        );
+    }
+    
 
 
         // POWER SYMBOL HANDLER
