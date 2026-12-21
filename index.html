@@ -5559,13 +5559,81 @@ border-radius:20px;
 
     <h3>🧠 Smart Calculator</h3>
 
+    <div style="display:flex; align-items:center; gap:8px;">
+
     <input
         type="text"
         id="smartInput"
         placeholder="Type what you want..."
         onkeydown="if(event.key==='Enter'){smartCalculate();}"
+        style="flex:1; min-width:0;"
     >
 
+    <div style="position:relative;">
+
+        <button
+            type="button"
+            onclick="
+                const menu = document.getElementById('smartCameraMenu');
+                menu.style.display =
+                    menu.style.display === 'block' ? 'none' : 'block';
+            "
+            title="Scan Math"
+        >
+            📷
+        </button>
+
+        <div
+            id="smartCameraMenu"
+            style="
+                display:none;
+                position:absolute;
+                right:0;
+                top:100%;
+                z-index:100;
+                background:white;
+                border:1px solid #ccc;
+                border-radius:10px;
+                padding:8px;
+                min-width:140px;
+                box-shadow:0 4px 12px #0002;
+            "
+        >
+
+            <button type="button"
+                onclick="document.getElementById('smartCameraInput').click()">
+                📷 Camera
+            </button>
+
+            <button type="button"
+                onclick="document.getElementById('smartGalleryInput').click()">
+                🖼️ Gallery
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<input
+    type="file"
+    id="smartCameraInput"
+    accept="image/*"
+    capture="environment"
+    style="display:none;"
+    onchange="handleSmartImage(this)"
+>
+
+<input
+    type="file"
+    id="smartGalleryInput"
+    accept="image/*"
+    style="display:none;"
+    onchange="handleSmartImage(this)"
+>
+
+    
     <button onclick="smartCalculate()">
         ✨ Smart Calculate
     </button>
@@ -14675,8 +14743,61 @@ function switchMode(mode) {
     }
 }
 
+
+// ===== SMART CALCULATOR IMAGE SCANNER =====
+
+async function handleSmartImage(input) {
+
+    const file = input.files[0];
+
+    if (!file) return;
+
+    const smartInput = document.getElementById("smartInput");
+
+    smartInput.value = "Reading image...";
+
+    try {
+
+        const result = await Tesseract.recognize(
+            file,
+            "eng"
+        );
+
+        let recognizedText = result.data.text;
+
+        recognizedText = recognizedText
+            .replace(/\n/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+
+        if (!recognizedText) {
+            smartInput.value = "";
+            alert("No text found. Please try a clearer image.");
+            return;
+        }
+
+        smartInput.value = recognizedText;
+
+        smartInput.focus();
+
+    } catch (error) {
+
+        smartInput.value = "";
+
+        alert("Could not read the image. Please try again.");
+
+        console.error(error);
+
+    }
+
+    input.value = "";
+}
+    
     
 </script>
+    
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
     
 </body>
