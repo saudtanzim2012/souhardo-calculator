@@ -6688,6 +6688,7 @@ function solveEquation() {
 
         result.textContent =
             variable + " = " + Number(answer.toFixed(8));
+        saveHistory("✖️ " + input + " → " + variable + " = " + Number(answer.toFixed(8)));
 
     } catch (error) {
 
