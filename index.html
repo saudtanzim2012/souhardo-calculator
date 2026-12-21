@@ -8991,6 +8991,31 @@ function smartAI(input){
     let text = smartClean(input);
 
 
+        /* =========================================
+       INCREASE BY PERCENTAGE
+       ========================================= */
+
+    let increaseMatch = text.match(
+        /^increase\s+(-?\d+(?:\.\d+)?)\s+by\s+(-?\d+(?:\.\d+)?)\s*%?$/
+    );
+
+    if(increaseMatch){
+
+        const number = Number(increaseMatch[1]);
+        const percent = Number(increaseMatch[2]);
+
+        const increase = number * percent / 100;
+        const answer = number + increase;
+
+        return smartAnswer(
+            answer,
+            `Step 1: ${percent}% of ${number} = ${increase}<br>
+             Step 2: ${number} + ${increase} = ${answer}`,
+            "First calculate the percentage, then add it to the original number."
+        );
+    }
+
+
         // POWER SYMBOL HANDLER
     let powerMatch = text.match(
         /^(-?\d+(?:\.\d+)?)\s*\^\s*(-?\d+(?:\.\d+)?)$/
