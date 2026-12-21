@@ -10836,10 +10836,9 @@ function resetSilenceTimer() {
 
             expressionBox.value = mathText;
 
-            // Use your normal calculator
-            calcKey("=");
-
-            return;
+           expressionBox.value = mathText;
+        calculateExpression(true, false);
+return;
         }
 
         // Complex question → Smart Calculator
