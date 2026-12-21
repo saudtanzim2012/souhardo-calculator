@@ -8492,7 +8492,7 @@ function normalizeSmartInput(text) {
         .replace(/\bmedan\b/g, "median")
         .replace(/\bmedin\b/g, "median")
 
-        .replace(/\bmod\b/g, "mode")
+        
         .replace(/\bmodde\b/g, "mode")
 
         .replace(/\bprim\b/g, "prime")
@@ -8967,6 +8967,28 @@ function smartAI(input){
 
     let text = smartClean(input);
 
+
+        // POWER SYMBOL HANDLER
+    let powerMatch = text.match(
+        /^(-?\d+(?:\.\d+)?)\s*\^\s*(-?\d+(?:\.\d+)?)$/
+    );
+
+    if(powerMatch){
+
+        const base = Number(powerMatch[1]);
+        const exponent = Number(powerMatch[2]);
+        const answer = Math.pow(base, exponent);
+
+        if(Number.isFinite(answer)){
+            return smartAnswer(
+                answer,
+                `${base} ^ ${exponent} = ${answer}`,
+                "Power means multiplying the base by itself."
+            );
+        }
+    }
+
+    
     /* =========================================
        HALF
        ========================================= */
