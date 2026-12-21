@@ -9209,6 +9209,263 @@ function smartAI(input){
 
 
     /* =========================================
+       FACTORIAL
+       ========================================= */
+
+    match = text.match(/^(?:factorial of|factorial)\s*(\d+)$/);
+
+    if(match){
+        const n = Number(match[1]);
+
+        if(n > 170){
+            return {result: "❌ Number is too large for factorial."};
+        }
+
+        let answer = 1;
+
+        for(let i = 2; i <= n; i++){
+            answer *= i;
+        }
+
+        return smartAnswer(
+            answer,
+            `${n}! = ${answer}`,
+            "Factorial means multiplying all positive integers from 1 to the given number."
+        );
+    }
+
+
+    /* =========================================
+       POWER
+       ========================================= */
+
+    match = text.match(/^(-?\d+(?:\.\d+)?)\s*(?:power|to the power of|raised to)\s*(-?\d+)$/);
+
+    if(match){
+        const base = Number(match[1]);
+        const exponent = Number(match[2]);
+        const answer = Math.pow(base, exponent);
+
+        if(Number.isFinite(answer)){
+            return smartAnswer(
+                answer,
+                `${base} ^ ${exponent} = ${answer}`,
+                "Power means multiplying the base by itself the given number of times."
+            );
+        }
+    }
+
+
+    /* =========================================
+       GCD / HCF
+       ========================================= */
+
+    match = text.match(/^(?:gcd|hcf)(?: of)?\s+(\d+)\s*(?:,|and)\s*(\d+)$/);
+
+    if(match){
+        let a = Number(match[1]);
+        let b = Number(match[2]);
+
+        const originalA = a;
+        const originalB = b;
+
+        while(b !== 0){
+            [a, b] = [b, a % b];
+        }
+
+        return smartAnswer(
+            a,
+            `HCF(${originalA}, ${originalB}) = ${a}`,
+            "HCF is the greatest number that divides both numbers exactly."
+        );
+    }
+
+
+    /* =========================================
+       LCM
+       ========================================= */
+
+    match = text.match(/^lcm(?: of)?\s+(\d+)\s*(?:,|and)\s*(\d+)$/);
+
+    if(match){
+        let a = Number(match[1]);
+        let b = Number(match[2]);
+
+        const originalA = a;
+        const originalB = b;
+
+        let x = a;
+        let y = b;
+
+        while(y !== 0){
+            [x, y] = [y, x % y];
+        }
+
+        const answer = (a === 0 || b === 0)
+            ? 0
+            : Math.abs((a / x) * b);
+
+        return smartAnswer(
+            answer,
+            `LCM(${originalA}, ${originalB}) = ${answer}`,
+            "LCM is the smallest positive number divisible by both numbers."
+        );
+    }
+
+
+    /* =========================================
+       FRACTION SIMPLIFIER
+       ========================================= */
+
+    match = text.match(
+        /^(?:simplify|reduce)\s+(-?\d+)\s*\/\s*(\d+)$/
+    );
+
+    if(match){
+
+        let numerator = Number(match[1]);
+        let denominator = Number(match[2]);
+
+        if(denominator === 0){
+            return {result: "❌ Denominator cannot be zero."};
+        }
+
+        let a = Math.abs(numerator);
+        let b = denominator;
+
+        while(b !== 0){
+            [a, b] = [b, a % b];
+        }
+
+        const gcd = a;
+
+        numerator /= gcd;
+        denominator /= gcd;
+
+        const decimal = numerator / denominator;
+
+        return smartAnswer(
+            decimal,
+            `Simplified Fraction = ${numerator}/${denominator}<br>
+             Decimal = ${decimal}`,
+            "Divide both numerator and denominator by their greatest common divisor (GCD)."
+        );
+    }
+    
+    /* =========================================
+       PRIME FACTORIZATION
+       ========================================= */
+
+    match = text.match(
+        /^(?:prime factors of|prime factorization of|factorize)\s+(\d+)$/
+    );
+
+    if(match){
+
+        let n = Number(match[1]);
+
+        if(n < 2){
+            return {
+                result: "❌ Enter a number greater than 1."
+            };
+        }
+
+        const original = n;
+        const factors = [];
+
+        while(n % 2 === 0){
+            factors.push(2);
+            n /= 2;
+        }
+
+        for(let i = 3; i <= Math.sqrt(n); i += 2){
+
+            while(n % i === 0){
+                factors.push(i);
+                n /= i;
+            }
+        }
+
+        if(n > 1){
+            factors.push(n);
+        }
+
+        const answer = factors.join(" × ");
+
+        return smartAnswer(
+            answer,
+            `${original} = ${answer}`,
+            "Prime factorization expresses a number as a product of prime numbers."
+        );
+    }
+
+
+        /* =========================================
+       DIVISIBILITY CHECKER
+       ========================================= */
+
+    match = text.match(
+        /^is\s+(-?\d+)\s+divisible by\s+(\d+)\??$/
+    );
+
+    if(match){
+
+        const number = Number(match[1]);
+        const divisor = Number(match[2]);
+
+        if(divisor === 0){
+            return {
+                result: "❌ Division by zero is not allowed."
+            };
+        }
+
+        const divisible = number % divisor === 0;
+
+        return {
+            result: divisible
+                ? `✅ <b>${number} is divisible by ${divisor}.</b>`
+                : `❌ <b>${number} is not divisible by ${divisor}.</b>`,
+
+            steps: `${number} ÷ ${divisor} = ${number / divisor}`,
+
+            explanation: divisible
+                ? "The remainder is 0, so the number is divisible."
+                : `The remainder is ${number % divisor}, so it is not divisible.`
+        };
+    }
+
+
+        /* =========================================
+       REMAINDER CHECKER
+       ========================================= */
+
+    match = text.match(
+        /^(?:remainder of\s+)?(-?\d+)\s+(?:divided by|mod)\s+(-?\d+)$/
+    );
+
+    if(match){
+
+        const number = Number(match[1]);
+        const divisor = Number(match[2]);
+
+        if(divisor === 0){
+            return {
+                result: "❌ Cannot divide by zero."
+            };
+        }
+
+        const answer = number % divisor;
+
+        return smartAnswer(
+            answer,
+            `${number} ÷ ${divisor} → Remainder = ${answer}`,
+            "The remainder is what is left after division."
+        );
+    }
+    
+    
+
+    /* =========================================
        BASIC NATURAL-LANGUAGE MATH
        ========================================= */
 
