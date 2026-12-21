@@ -5650,6 +5650,10 @@ border-radius:20px;
         Answer will appear here.
     </div>
     
+    <button id="equationStepsToggle" onclick="toggleEquationSteps()">
+    📝 Show Steps: OFF
+</button>
+
     
 <div id="equationSteps" style="
     margin-top:15px;
@@ -6607,6 +6611,46 @@ function showQuiz(){
     
 // ===== EQUATION SOLVER =====
 
+
+function toggleEquationSteps() {
+
+    const enabled =
+        localStorage.getItem("equationStepsEnabled") !== "true";
+
+    localStorage.setItem("equationStepsEnabled", enabled);
+
+    const btn = document.getElementById("equationStepsToggle");
+    const box = document.getElementById("equationSteps");
+    const content = document.getElementById("equationStepsContent");
+
+    btn.innerHTML = enabled
+        ? "📝 Show Steps: ON"
+        : "📝 Show Steps: OFF";
+
+    box.style.display =
+        enabled && content.innerHTML.trim() !== ""
+        ? "block"
+        : "none";
+}
+
+
+function initializeEquationSteps() {
+
+    const enabled =
+        localStorage.getItem("equationStepsEnabled") === "true";
+
+    document.getElementById("equationStepsToggle").innerHTML =
+        enabled ? "📝 Show Steps: ON" : "📝 Show Steps: OFF";
+
+    document.getElementById("equationSteps").style.display = "none";
+}
+
+initializeEquationSteps();
+
+window.toggleEquationSteps = toggleEquationSteps;
+    
+
+    
 function toggleEquationSolver() {
 
     const box = document.getElementById("equationSolver");
@@ -6738,7 +6782,11 @@ stepsContent.innerHTML = "";
             const answer = c / a;
             
 
-            stepsBox.style.display = "block";
+            stepsBox.style.display =
+    localStorage.getItem("equationStepsEnabled") === "true"
+    ? "block"
+    : "none";
+            
 
 stepsContent.innerHTML = `
     <p><b>Step 1:</b> Move the constant to the right side.</p>
