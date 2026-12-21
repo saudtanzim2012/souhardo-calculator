@@ -5562,6 +5562,35 @@ border-radius:20px;
 </div>
 
 
+<!-- 🧮 EQUATION SOLVER -->
+
+<button onclick="toggleEquationSolver()" id="equationSolverBtn">
+    🧮 Equation Solver ▼
+</button>
+
+<div id="equationSolver" style="display:none; margin-top:15px;">
+
+    <h3>🧮 Equation Solver</h3>
+
+    <p>Enter a linear equation:</p>
+
+    <input
+        type="text"
+        id="equationInput"
+        placeholder="Example: 2x + 5 = 15"
+    >
+
+    <button onclick="solveEquation()">
+        ✨ Solve Equation
+    </button>
+
+    <div id="equationResult">
+        Answer will appear here.
+    </div>
+
+</div>
+
+    
 
 <!-- ➕ MORE FEATURES -->
 
@@ -6498,6 +6527,105 @@ function showQuiz(){
 
 }
 
+
+    
+// ===== EQUATION SOLVER =====
+
+function toggleEquationSolver() {
+
+    const box = document.getElementById("equationSolver");
+
+    if (box.style.display === "none") {
+        box.style.display = "block";
+    } else {
+        box.style.display = "none";
+    }
+}
+
+
+function parseLinearSide(expression) {
+
+    expression = expression.replace(/\s+/g, "");
+
+    if (!/^[0-9xX.+-]+$/.test(expression)) {
+        throw new Error("Invalid equation format!");
+    }
+
+    const terms = expression.match(/[+-]?[^+-]+/g);
+
+    let coefficient = 0;
+    let constant = 0;
+
+    for (let term of terms) {
+
+        if (/[xX]/.test(term)) {
+
+            let number = term.replace(/[xX]/g, "");
+
+            if (number === "" || number === "+") {
+                number = "1";
+            }
+
+            if (number === "-") {
+                number = "-1";
+            }
+
+            coefficient += Number(number);
+
+        } else {
+
+            constant += Number(term);
+
+        }
+    }
+
+    return {
+        coefficient,
+        constant
+    };
+}
+
+
+function solveEquation() {
+
+    const input = document.getElementById("equationInput").value;
+    const result = document.getElementById("equationResult");
+
+    try {
+
+        const parts = input.split("=");
+
+        if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim()) {
+            throw new Error("Use an equation like 2x + 5 = 15");
+        }
+
+        const left = parseLinearSide(parts[0]);
+        const right = parseLinearSide(parts[1]);
+
+        const a = left.coefficient - right.coefficient;
+        const b = right.constant - left.constant;
+
+        if (Math.abs(a) < 0.000000001) {
+
+            if (Math.abs(b) < 0.000000001) {
+                result.textContent = "Infinite solutions!";
+            } else {
+                result.textContent = "No solution!";
+            }
+
+            return;
+        }
+
+        const answer = b / a;
+
+        result.textContent = "x = " + Number(answer.toFixed(8));
+
+    } catch (error) {
+
+        result.textContent = error.message;
+
+    }
+}
 
     
  
