@@ -8885,7 +8885,43 @@ function smartCalculate() {
         result.textContent = "💡 Result will appear here";
         return;
     }
+    
 
+// AUTO REDIRECT ALGEBRA TO EQUATION SOLVER
+if (
+    /^[0-9a-zA-Z.+\-*/()\s=]+$/.test(rawInput) &&
+    rawInput.includes("=") &&
+    /[a-z]/i.test(rawInput)
+) {
+
+    const parts = rawInput.split("=");
+
+    if (parts.length === 2) {
+
+        document.getElementById("equationInput").value =
+            parts[0].trim() + " = " + parts[1].trim();
+
+        document.getElementById("equationInput2").value = "";
+
+        const solver = document.getElementById("equationSolver");
+
+        if (solver.style.display === "none") {
+            toggleEquationSolver();
+        }
+
+        document.getElementById("equationResult").textContent =
+            "Equation transferred! Click Solve Equation.";
+
+        solver.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+
+        return;
+    }
+}
+    
+    
     // First try existing commands
     const answer = smartAI(input);
 
