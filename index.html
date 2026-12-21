@@ -8897,8 +8897,16 @@ if (
             toggleEquationSolver();
         }
 
-        document.getElementById("equationResult").textContent =
-            "Equation transferred! Click Solve Equation.";
+        
+
+        solveEquation();
+
+solver.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+});
+
+return;
 
         solver.scrollIntoView({
             behavior: "smooth",
