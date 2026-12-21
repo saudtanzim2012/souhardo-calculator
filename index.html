@@ -4466,6 +4466,61 @@ body.dark #quizBox:hover {
     color: var(--sc-text);
     overflow-wrap: anywhere;
 }
+
+
+/* ===== EQUATION SOLVER - SMART CALC DESIGN ===== */
+
+#equationResult {
+    width: 100%;
+    margin-top: 15px;
+    padding: 18px;
+    border: 1px solid #D5E7DC;
+    border-radius: 14px;
+    background: rgba(167,232,195,.18);
+    color: #18352A;
+    font-size: 22px;
+    font-weight: bold;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+#equationSolver button[onclick="solveEquation()"] {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg,#2FB7A3,#249B63);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    box-shadow: 0 10px 24px rgba(47,183,163,.12);
+}
+
+#equationSolver button[onclick="solveEquation()"]:hover {
+    transform: translateY(-2px);
+}
+
+
+/* ===== EQUATION STEPS TOGGLE ===== */
+
+#equationStepsToggle {
+    width: 100%;
+    margin-top: 10px;
+    padding: 11px;
+    border: none;
+    border-radius: 11px;
+    background: #5CC8B7;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#equationStepsToggle:hover {
+    background: #2FB7A3;
+}
+    
     
 </style>
 
