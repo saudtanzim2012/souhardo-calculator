@@ -6741,11 +6741,13 @@ function solveEquation() {
 
         const x = (r1.c * r2.b - r2.c * r1.b) / determinant;
         const y = (r1.a * r2.c - r2.a * r1.c) / determinant;
+        
 
-        result.textContent =
-            variables[0] + " = " + Number(x.toFixed(8)) +
-            " | " +
-            variables[1] + " = " + Number(y.toFixed(8));
+        result.innerHTML =
+    variables[0] + " = " + Number(x.toFixed(8)) +
+    "<br>" +
+    variables[1] + " = " + Number(y.toFixed(8));
+        
 
         saveHistory(
             "✖️ " + input1 + " ; " + input2 +
