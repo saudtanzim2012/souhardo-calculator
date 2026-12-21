@@ -5649,6 +5649,20 @@ border-radius:20px;
     <div id="equationResult">
         Answer will appear here.
     </div>
+    
+    
+<div id="equationSteps" style="
+    margin-top:15px;
+    padding:12px;
+    background:#E1ECE5;
+    border-radius:10px;
+    display:none;
+    text-align:left;
+">
+    <h4>📝 Step-by-Step Solution</h4>
+    <div id="equationStepsContent"></div>
+</div>
+    
 
 </div>
 
@@ -6660,7 +6674,15 @@ function solveEquation() {
     const input1 = document.getElementById("equationInput").value;
     const input2 = document.getElementById("equationInput2").value;
     const result = document.getElementById("equationResult");
+    
+    
+const stepsBox = document.getElementById("equationSteps");
+const stepsContent = document.getElementById("equationStepsContent");
 
+stepsBox.style.display = "none";
+stepsContent.innerHTML = "";
+
+    
     try {
 
         const equations = [input1];
@@ -6714,6 +6736,24 @@ function solveEquation() {
             }
 
             const answer = c / a;
+            
+
+            stepsBox.style.display = "block";
+
+stepsContent.innerHTML = `
+    <p><b>Step 1:</b> Move the constant to the right side.</p>
+
+    <p><b>Step 2:</b> Combine like terms:</p>
+
+    <p>${variables[0]} coefficient = ${a}</p>
+
+    <p><b>Step 3:</b> Divide both sides by ${a}.</p>
+
+    <p><b>Final Answer:</b></p>
+
+    <h3>${variables[0]} = ${Number(answer.toFixed(8))}</h3>
+`;
+            
 
             result.textContent =
                 variables[0] + " = " + Number(answer.toFixed(8));
@@ -6741,6 +6781,34 @@ function solveEquation() {
 
         const x = (r1.c * r2.b - r2.c * r1.b) / determinant;
         const y = (r1.a * r2.c - r2.a * r1.c) / determinant;
+
+
+        const dx = r1.c * r2.b - r2.c * r1.b;
+const dy = r1.a * r2.c - r2.a * r1.c;
+
+stepsBox.style.display = "block";
+
+stepsContent.innerHTML = `
+    <p><b>Step 1: Standard Form</b></p>
+    <p>${r1.a}x + ${r1.b}y = ${r1.c}</p>
+    <p>${r2.a}x + ${r2.b}y = ${r2.c}</p>
+
+    <p><b>Step 2: Calculate Determinant (D)</b></p>
+    <p>D = (${r1.a} × ${r2.b}) - (${r2.a} × ${r1.b})</p>
+    <p>D = ${determinant}</p>
+
+    <p><b>Step 3: Calculate Dx and Dy</b></p>
+    <p>Dx = ${dx}</p>
+    <p>Dy = ${dy}</p>
+
+    <p><b>Step 4: Calculate x and y</b></p>
+    <p>x = Dx ÷ D = ${Number(x.toFixed(8))}</p>
+    <p>y = Dy ÷ D = ${Number(y.toFixed(8))}</p>
+
+    <h3>Final Answer</h3>
+    <h3>x = ${Number(x.toFixed(8))}</h3>
+    <h3>y = ${Number(y.toFixed(8))}</h3>
+`;
         
 
         result.innerHTML =
