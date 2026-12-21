@@ -4414,6 +4414,41 @@ body.dark #quizBox:hover {
 #smartCalculator[style*="display: block"] .smartExamples {
     display: block;
 }
+
+
+
+/* Equation Solver Button — Matching Smart Calculator */
+
+#equationSolverBtn {
+    width: 100%;
+    margin: 10px 0;
+    padding: 14px 16px;
+    min-height: 52px;
+    border-radius: 15px;
+    font-size: 15px;
+    text-align: left;
+    background: linear-gradient(
+        135deg,
+        var(--sc-accent),
+        var(--sc-accent-2)
+    );
+    color: #fff;
+    border: none;
+    box-shadow: 0 12px 28px rgba(91,92,240,.12);
+}
+
+
+#equationSolverBtn {
+    background: linear-gradient(
+        135deg,
+        var(--sc-accent),
+        var(--sc-accent-2)
+    ) !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    box-shadow: 0 10px 24px rgba(47,183,163,.12) !important;
+}
+
     
 </style>
 
@@ -5564,9 +5599,11 @@ border-radius:20px;
 
 <!-- 🧮 EQUATION SOLVER -->
 
-<button onclick="toggleEquationSolver()" id="equationSolverBtn">
+
+<button id="equationSolverBtn" onclick="toggleEquationSolver()">
     🧮 Equation Solver ▼
 </button>
+
 
 <div id="equationSolver" style="display:none; margin-top:15px;">
 
@@ -6627,6 +6664,9 @@ function solveEquation() {
     }
 }
 
+// Make Equation Solver functions globally accessible
+window.toggleEquationSolver = toggleEquationSolver;
+window.solveEquation = solveEquation;
     
  
 function startQuiz(level){
