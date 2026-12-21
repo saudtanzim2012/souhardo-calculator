@@ -4537,7 +4537,106 @@ window.MathJax = {
     typeset: false
   }
 };
+
+
+// ===== SMART WEBCAM FUNCTIONS =====
+
+let smartWebcamStream = null;
+
+async function openSmartWebcam() {
+
+    const box = document.getElementById("smartWebcamBox");
+    const video = document.getElementById("smartWebcam");
+
+    try {
+
+        smartWebcamStream =
+            await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: "environment" },
+                audio: false
+            });
+
+        video.srcObject = smartWebcamStream;
+
+        box.style.display = "block";
+
+        document.getElementById("smartCameraMenu").style.display = "none";
+
+    } catch (error) {
+
+        alert("Camera could not be opened. Please allow camera permission.");
+
+        console.error(error);
+
+    }
+}
+
+
+function closeSmartWebcam() {
+
+    if (smartWebcamStream) {
+
+        smartWebcamStream.getTracks().forEach(track => track.stop());
+
+        smartWebcamStream = null;
+
+    }
+
+    document.getElementById("smartWebcam").srcObject = null;
+
+    document.getElementById("smartWebcamBox").style.display = "none";
+
+}
+
+    
+// ===== CAPTURE SMART PHOTO =====
+
+function captureSmartPhoto() {
+
+    const video = document.getElementById("smartWebcam");
+    const canvas = document.getElementById("smartPhotoCanvas");
+
+    if (!video.videoWidth || !video.videoHeight) {
+        alert("Camera is not ready. Please wait.");
+        return;
+    }
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const context = canvas.getContext("2d");
+
+    context.drawImage(
+        video,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    canvas.toBlob(async function(blob) {
+
+        if (!blob) {
+            alert("Could not capture photo. Please try again.");
+            return;
+        }
+
+        closeSmartWebcam();
+
+        const photoFile = new File(
+            [blob],
+            "smart-math-photo.png",
+            { type: "image/png" }
+        );
+
+        await processSmartImage(photoFile);
+
+    }, "image/png");
+}
+    
 </script>
+    
+    
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
@@ -5600,11 +5699,10 @@ border-radius:20px;
             "
         >
 
-            <button type="button"
-                onclick="document.getElementById('smartCameraInput').click()">
-                📷 Camera
-            </button>
-
+            <button type="button" onclick="openSmartWebcam()">
+            📷 Camera
+             </button>
+            
             <button type="button"
                 onclick="document.getElementById('smartGalleryInput').click()">
                 🖼️ Gallery
@@ -5620,7 +5718,6 @@ border-radius:20px;
     type="file"
     id="smartCameraInput"
     accept="image/*"
-    capture="camera"
     style="display:none;"
     onchange="handleSmartImage(this)"
 >
@@ -5634,6 +5731,37 @@ border-radius:20px;
     onchange="handleSmartImage(this)"
 >
 
+    <!-- SMART WEBCAM -->
+
+<div id="smartWebcamBox"
+     style="display:none; text-align:center; margin-top:15px;">
+
+    <video
+        id="smartWebcam"
+        autoplay
+        playsinline
+        style="
+            width:100%;
+            max-width:400px;
+            border-radius:12px;
+            background:#000;
+        ">
+    </video>
+
+    <br><br>
+
+    <button type="button" onclick="captureSmartPhoto()">
+        📸 Capture Photo
+    </button>
+
+    <button type="button" onclick="closeSmartWebcam()">
+        ✖ Close Camera
+    </button>
+
+</div>
+
+<canvas id="smartPhotoCanvas" style="display:none;"></canvas>
+    
     
     <button onclick="smartCalculate()">
         ✨ Smart Calculate
@@ -14747,11 +14875,21 @@ function switchMode(mode) {
 
 // ===== SMART CALCULATOR IMAGE SCANNER =====
 
+// ===== SMART IMAGE PROCESSING =====
+
 async function handleSmartImage(input) {
 
     const file = input.files[0];
 
     if (!file) return;
+
+    await processSmartImage(file);
+
+    input.value = "";
+}
+
+
+async function processSmartImage(file) {
 
     const smartInput = document.getElementById("smartInput");
 
@@ -14764,26 +14902,22 @@ async function handleSmartImage(input) {
             "eng"
         );
 
-        let recognizedText = result.data.text;
-
-        recognizedText = recognizedText
+        let recognizedText = result.data.text
             .replace(/\n/g, " ")
             .replace(/\s+/g, " ")
             .trim();
 
-        
         const mathPattern =
-    /(?:\d+\s*[\+\-×x*/÷^=]\s*\d+)|(?:[a-zA-Z]\s*=\s*[\d+\-])|(?:√\s*\d+)|(?:\d+\s*%)/;
+            /(?:\d\s*[\+\-×x*/÷^=]\s*\d)|(?:[a-z]\s*=\s*[-+]?\d)|(?:√\s*\d)|(?:\d\s*%)/i;
 
-if (!mathPattern.test(recognizedText)) {
+        if (!mathPattern.test(recognizedText)) {
 
-    smartInput.value = "";
+            smartInput.value = "";
 
-    alert("No math expression found. Please try another image.");
+            alert("No math expression found. Please try another image.");
 
-    return;
-}
-        
+            return;
+        }
 
         smartInput.value = recognizedText;
 
@@ -14798,8 +14932,6 @@ if (!mathPattern.test(recognizedText)) {
         console.error(error);
 
     }
-
-    input.value = "";
 }
     
     
