@@ -5618,21 +5618,22 @@ border-radius:20px;
 
 
 <button id="equationSolverBtn" onclick="toggleEquationSolver()">
-    🧮 Equation Solver ▼
+    ✖️ Equation Solver ▼
 </button>
 
 
 <div id="equationSolver" style="display:none; margin-top:15px;">
 
-    <h3>🧮 Equation Solver</h3>
+    <h3>✖️ Equation Solver</h3>
 
     <p>Enter a linear equation:</p>
 
     <input
-        type="text"
-        id="equationInput"
-        placeholder="Example: 2x + 5 = 15"
-    >
+    type="text"
+    id="equationInput"
+    placeholder="Example: 2x + 5 = 15"
+    onkeydown="if(event.key === 'Enter') solveEquation()"
+>
 
     <button onclick="solveEquation()">
         ✨ Solve Equation
@@ -6588,20 +6589,24 @@ function showQuiz(){
 function toggleEquationSolver() {
 
     const box = document.getElementById("equationSolver");
+    const btn = document.getElementById("equationSolverBtn");
 
     if (box.style.display === "none") {
         box.style.display = "block";
+        btn.innerHTML = "✖️ Equation Solver ▲";
     } else {
         box.style.display = "none";
+        btn.innerHTML = "✖️ Equation Solver ▼";
     }
 }
 
 
-function parseLinearSide(expression) {
+
+function parseLinearSide(expression, variable) {
 
     expression = expression.replace(/\s+/g, "");
 
-    if (!/^[0-9xX.+-]+$/.test(expression)) {
+    if (!/^[0-9a-zA-Z.+-]+$/.test(expression)) {
         throw new Error("Invalid equation format!");
     }
 
@@ -6612,31 +6617,31 @@ function parseLinearSide(expression) {
 
     for (let term of terms) {
 
-        if (/[xX]/.test(term)) {
+        const variableMatch = term.match(
+            new RegExp("^([+-]?(?:\\d*\\.?\\d+)?)" + variable + "$", "i")
+        );
 
-            let number = term.replace(/[xX]/g, "");
+        if (variableMatch) {
 
-            if (number === "" || number === "+") {
-                number = "1";
-            }
+            let number = variableMatch[1];
 
-            if (number === "-") {
-                number = "-1";
-            }
+            if (number === "" || number === "+") number = "1";
+            if (number === "-") number = "-1";
 
             coefficient += Number(number);
 
-        } else {
+        } else if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(term)) {
 
             constant += Number(term);
+
+        } else {
+
+            throw new Error("Invalid equation format!");
 
         }
     }
 
-    return {
-        coefficient,
-        constant
-    };
+    return { coefficient, constant };
 }
 
 
@@ -6653,26 +6658,36 @@ function solveEquation() {
             throw new Error("Use an equation like 2x + 5 = 15");
         }
 
-        const left = parseLinearSide(parts[0]);
-        const right = parseLinearSide(parts[1]);
+        const variables = [...new Set(
+            input.match(/[a-z]/gi) || []
+        )].map(v => v.toLowerCase());
+
+        if (variables.length !== 1) {
+            throw new Error("Use exactly one variable: x, y, z, a, b...");
+        }
+
+        const variable = variables[0];
+
+        const left = parseLinearSide(parts[0], variable);
+        const right = parseLinearSide(parts[1], variable);
 
         const a = left.coefficient - right.coefficient;
         const b = right.constant - left.constant;
 
         if (Math.abs(a) < 0.000000001) {
 
-            if (Math.abs(b) < 0.000000001) {
-                result.textContent = "Infinite solutions!";
-            } else {
-                result.textContent = "No solution!";
-            }
+            result.textContent =
+                Math.abs(b) < 0.000000001
+                ? "Infinite solutions!"
+                : "No solution!";
 
             return;
         }
 
         const answer = b / a;
 
-        result.textContent = "x = " + Number(answer.toFixed(8));
+        result.textContent =
+            variable + " = " + Number(answer.toFixed(8));
 
     } catch (error) {
 
@@ -6681,7 +6696,7 @@ function solveEquation() {
     }
 }
 
-// Make Equation Solver functions globally accessible
+
 window.toggleEquationSolver = toggleEquationSolver;
 window.solveEquation = solveEquation;
     
