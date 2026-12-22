@@ -8899,6 +8899,13 @@ function normalizeSmartInput(text) {
         .replace(/\btripl\b/g, "triple");
 
 
+    
+// Convert spoken/written percent into % symbol
+input = input.replace(
+    /(\d+(?:\.\d+)?)\s+percent\b/g,
+    "$1%"
+);
+
     /* =========================================
        SYMBOL NORMALIZATION
        ========================================= */
