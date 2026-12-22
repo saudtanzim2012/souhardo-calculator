@@ -12023,7 +12023,9 @@ function resetSilenceTimer() {
 const equationText = convertVoiceEquation(spokenText);
 
 if (equationText) {
-
+    
+document.getElementById("smartCalculator").style.display = "none";
+    
     const equationPanel =
         document.getElementById("equationSolver");
 
