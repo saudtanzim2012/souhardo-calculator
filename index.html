@@ -9264,8 +9264,12 @@ function askMathAI(question) {
 
 
 /* ===== SMART CALCULATOR ===== */
-
+    
+let smartCalculationVersion = 0;
+    
 function smartCalculate() {
+
+    const currentVersion = ++smartCalculationVersion;
 
     const inputBox =
         document.getElementById("smartInput");
@@ -9392,6 +9396,8 @@ if (window.MathJax) {
         })
 
         .catch(function(error) {
+
+            if (currentVersion !== smartCalculationVersion) return;
 
             result.textContent =
                 "⚠️ " + error.message;
