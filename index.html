@@ -9679,6 +9679,406 @@ saveSmartHistory(rawInput, "Question not understood yet.");
 
 let smartContextLastAnswer = null;
 
+
+    
+// ==========================================
+// SOUHARDO MULTI-STEP REASONING ENGINE 5.0
+// ==========================================
+
+function smartMultiStepEngine(rawInput) {
+
+    let text = smartUnderstandingEngine(rawInput);
+
+    // Convert number words into numbers
+    text = smartNumberWordEngine(text);
+
+    text = text
+        .replace(/^(what is|calculate|solve|find)\s+/i, "")
+        .replace(/[?!]+$/g, "")
+        .trim();
+
+    // ==================================
+    // SAFE MATHEMATICAL EXPRESSION PARSER
+    // ==================================
+
+    function evaluateExpression(expression) {
+
+        expression = expression
+            .replace(/multiplied by|times/gi, "*")
+            .replace(/divided by/gi, "/")
+            .replace(/plus/gi, "+")
+            .replace(/minus/gi, "-")
+            .replace(/over/gi, "/")
+            .replace(/to the power of/gi, "^")
+            .replace(/\s+/g, "");
+
+        const tokens = expression.match(
+            /\d+(?:\.\d+)?|[()+\-*/%^]/g
+        );
+
+        if (!tokens || tokens.join("") !== expression) {
+            return null;
+        }
+
+        let position = 0;
+
+        function primary() {
+
+            const token = tokens[position];
+
+            if (token === "(") {
+
+                position++;
+
+                const value = addition();
+
+                if (tokens[position] !== ")") {
+                    throw new Error("Missing bracket");
+                }
+
+                position++;
+                return value;
+            }
+
+            if (token === "+") {
+                position++;
+                return primary();
+            }
+
+            if (token === "-") {
+                position++;
+                return -primary();
+            }
+
+            if (/^\d/.test(token || "")) {
+                position++;
+                return Number(token);
+            }
+
+            throw new Error("Invalid number");
+        }
+
+        function power() {
+
+            let value = primary();
+
+            if (tokens[position] === "^") {
+                position++;
+                value = Math.pow(value, power());
+            }
+
+            return value;
+        }
+
+        function multiplication() {
+
+            let value = power();
+
+            while (
+                ["*", "/", "%"].includes(tokens[position])
+            ) {
+
+                const operator = tokens[position++];
+
+                const next = power();
+
+                if (
+                    (operator === "/" || operator === "%") &&
+                    next === 0
+                ) {
+                    throw new Error("Cannot divide by zero");
+                }
+
+                if (operator === "*") value *= next;
+                if (operator === "/") value /= next;
+                if (operator === "%") value %= next;
+            }
+
+            return value;
+        }
+
+        function addition() {
+
+            let value = multiplication();
+
+            while (
+                tokens[position] === "+" ||
+                tokens[position] === "-"
+            ) {
+
+                const operator = tokens[position++];
+
+                const next = multiplication();
+
+                if (operator === "+") value += next;
+                else value -= next;
+            }
+
+            return value;
+        }
+
+        try {
+
+            const result = addition();
+
+            if (
+                position !== tokens.length ||
+                !Number.isFinite(result)
+            ) {
+                return null;
+            }
+
+            return result;
+
+        } catch (error) {
+            return null;
+        }
+    }
+
+    // ==================================
+    // CONVERT NATURAL LANGUAGE TO MATH
+    // ==================================
+
+    function convertToExpression(phrase) {
+
+        let value = phrase.trim();
+
+        // Nested sum
+        value = value.replace(
+            /sum of\s+(.+?)\s+and\s+(.+)/i,
+            "($1 + $2)"
+        );
+
+        // Nested difference
+        value = value.replace(
+            /difference of\s+(.+?)\s+and\s+(.+)/i,
+            "($1 - $2)"
+        );
+
+        // Add A and B
+        value = value.replace(
+            /^add\s+(.+?)\s+and\s+(.+)$/i,
+            "$1 + $2"
+        );
+
+        // Add A to B
+        value = value.replace(
+            /^add\s+(.+?)\s+to\s+(.+)$/i,
+            "$2 + $1"
+        );
+
+        // Subtract A from B
+        value = value.replace(
+            /^subtract\s+(.+?)\s+from\s+(.+)$/i,
+            "$2 - $1"
+        );
+
+        // Multiply A by B
+        value = value.replace(
+            /^multiply\s+(.+?)\s+by\s+(.+)$/i,
+            "$1 * $2"
+        );
+
+        // Divide A by B
+        value = value.replace(
+            /^divide\s+(.+?)\s+by\s+(.+)$/i,
+            "$1 / $2"
+        );
+
+        value = value
+            .replace(/multiplied by/gi, "*")
+            .replace(/divided by/gi, "/")
+            .replace(/times/gi, "*")
+            .replace(/plus/gi, "+")
+            .replace(/minus/gi, "-")
+            .replace(/over/gi, "/")
+            .replace(/to the power of/gi, "^")
+            .trim();
+
+        return value;
+    }
+
+    // ==================================
+    // PROCESS ONE STEP
+    // ==================================
+
+    function calculateStep(phrase, currentValue) {
+
+        let value = phrase.trim();
+
+        // Percentage increase/decrease
+        let percentMatch = value.match(
+            /^(increase|decrease)\s+(.+?)\s+by\s+(.+?)\s+percent$/i
+        );
+
+        if (percentMatch) {
+
+            let base = percentMatch[2].trim().toLowerCase() === "it"
+                ? currentValue
+                : Number(percentMatch[2]);
+
+            let percent = Number(percentMatch[3]);
+
+            if (
+                Number.isFinite(base) &&
+                Number.isFinite(percent)
+            ) {
+
+                return percentMatch[1].toLowerCase() === "increase"
+                    ? base * (1 + percent / 100)
+                    : base * (1 - percent / 100);
+            }
+        }
+
+        // Follow-up: increase/decrease by 10 percent
+        let shortPercent = value.match(
+            /^(increase|decrease)\s+(?:it\s+)?by\s+(.+?)\s+percent$/i
+        );
+
+        if (shortPercent && currentValue !== null) {
+
+            let percent = Number(shortPercent[2]);
+
+            if (Number.isFinite(percent)) {
+
+                return shortPercent[1].toLowerCase() === "increase"
+                    ? currentValue * (1 + percent / 100)
+                    : currentValue * (1 - percent / 100);
+            }
+        }
+
+        // Follow-up: multiply by 2
+        let multiplyMatch = value.match(
+            /^multiply\s+(?:it\s+)?by\s+(.+)$/i
+        );
+
+        if (multiplyMatch && currentValue !== null) {
+
+            let n = Number(multiplyMatch[1]);
+
+            if (Number.isFinite(n)) return currentValue * n;
+        }
+
+        // Follow-up: divide by 2
+        let divideMatch = value.match(
+            /^divide\s+(?:it\s+)?by\s+(.+)$/i
+        );
+
+        if (divideMatch && currentValue !== null) {
+
+            let n = Number(multiplyMatchSafe(divideMatch[1]));
+
+            if (Number.isFinite(n) && n !== 0) {
+                return currentValue / n;
+            }
+        }
+
+        // Follow-up: add 5
+        let addMatch = value.match(
+            /^add\s+(.+?)(?:\s+to\s+it)?$/i
+        );
+
+        if (
+            addMatch &&
+            currentValue !== null &&
+            !/\bto\b/.test(value)
+        ) {
+
+            let n = Number(addMatch[1]);
+
+            if (Number.isFinite(n)) return currentValue + n;
+        }
+
+        // Follow-up: subtract 5 from it
+        let subtractMatch = value.match(
+            /^subtract\s+(.+?)\s+from\s+it$/i
+        );
+
+        if (subtractMatch && currentValue !== null) {
+
+            let n = Number(subtractMatch[1]);
+
+            if (Number.isFinite(n)) return currentValue - n;
+        }
+
+        // Normal expression or natural language operation
+        let expression = convertToExpression(value);
+
+        return evaluateExpression(expression);
+    }
+
+    
+// Follow-up: subtract 15
+let shortSubtract = value.match(
+    /^subtract\s+(.+)$/i
+);
+
+if (shortSubtract && currentValue !== null) {
+
+    let n = Number(shortSubtract[1]);
+
+    if (Number.isFinite(n)) {
+        return currentValue - n;
+    }
+}
+
+    
+
+    function multiplyMatchSafe(value) {
+        return value;
+    }
+
+    // ==================================
+    // SPLIT MULTIPLE OPERATIONS
+    // ==================================
+
+    let parts = text.split(/\s+then\s+/i);
+
+    if (parts.length === 1) {
+
+        // Do not claim ordinary single operations
+        // unless BODMAS grouping is involved.
+        if (
+    !/[()+*/^]/.test(text) &&
+    !/\b(plus|minus|times|multiplied by|divided by|over|sum of|difference of)\b/i.test(text)
+) {
+    return null;
+}
+    }
+
+    if (parts.length > 8) return null;
+
+    let currentValue = null;
+    let steps = [];
+
+    for (let i = 0; i < parts.length; i++) {
+
+        let phrase = parts[i].trim();
+
+        if (!phrase) return null;
+
+        let result = calculateStep(phrase, currentValue);
+
+        if (result === null || !Number.isFinite(result)) {
+            return null;
+        }
+
+        currentValue = result;
+
+        steps.push(
+            `Step ${i + 1}: ${phrase} = ${result}`
+        );
+    }
+
+    return {
+        result: currentValue,
+        steps: steps.join("\n"),
+        explanation: "Solved step by step using Souhardo Multi-step Reasoning Engine 5.0."
+    };
+}
+
+    
+
 function smartCalculate() {
 
     const inputBox = document.getElementById("smartInput");
@@ -9751,6 +10151,34 @@ function smartCalculate() {
     // ==================================
     // RUN THE EXISTING CALCULATOR
     // ==================================
+
+    
+// ===== TRY MULTI-STEP REASONING ENGINE 5.0 =====
+
+const multiStepAnswer = smartMultiStepEngine(contextInput);
+
+if (multiStepAnswer !== null) {
+
+    const resultBox = document.getElementById("smartResult");
+
+    resultBox.innerHTML =
+        `<b>Answer = ${multiStepAnswer.result}</b>`;
+
+    showSmartDetails(
+        multiStepAnswer.steps,
+        multiStepAnswer.explanation
+    );
+
+    saveSmartHistory(
+        originalInput,
+        String(multiStepAnswer.result)
+    );
+
+    smartContextLastAnswer = multiStepAnswer.result;
+
+    return;
+}
+
 
     inputBox.value = contextInput;
 
