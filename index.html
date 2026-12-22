@@ -9425,7 +9425,7 @@ function smartUnderstandingEngine(rawInput) {
 }
 
     
-function smartCalculate() {
+function smartCalculateCore() {
 
     const currentVersion = ++smartCalculationVersion;
 
@@ -9673,6 +9673,120 @@ saveSmartHistory(rawInput, "Question not understood yet.");
 }
 
 
+// ==========================================
+// SOUHARDO CONTEXT UNDERSTANDING ENGINE 4.0
+// ==========================================
+
+let smartContextLastAnswer = null;
+
+function smartCalculate() {
+
+    const inputBox = document.getElementById("smartInput");
+
+    const originalInput = inputBox.value;
+
+    let contextInput = originalInput.trim();
+
+    // ==================================
+    // UNDERSTAND FOLLOW-UP QUESTIONS
+    // ==================================
+
+    if (smartContextLastAnswer !== null) {
+
+        const previous = String(smartContextLastAnswer);
+
+        contextInput = contextInput
+            .replace(/[?!.]+$/g, "")
+            .trim();
+
+        // Increase / decrease it
+        contextInput = contextInput.replace(
+            /^(?:now\s+)?(increase|decrease)\s+(?:it|that)\s+by\s+(.+)$/i,
+            `$1 ${previous} by $2`
+        );
+
+        // Increase / decrease without "it"
+        contextInput = contextInput.replace(
+            /^(?:now\s+)?(increase|decrease)\s+by\s+(.+)$/i,
+            `$1 ${previous} by $2`
+        );
+
+        // Multiply it by a number
+        contextInput = contextInput.replace(
+            /^(?:now\s+)?multiply\s+(?:it|that)\s+by\s+(.+)$/i,
+            `multiply ${previous} by $1`
+        );
+
+        // Divide it by a number
+        contextInput = contextInput.replace(
+            /^(?:now\s+)?divide\s+(?:it|that)\s+by\s+(.+)$/i,
+            `divide ${previous} by $1`
+        );
+
+        // Add a number to it
+        contextInput = contextInput.replace(
+            /^(?:now\s+)?add\s+(.+?)\s+to\s+(?:it|that)$/i,
+            `add $1 to ${previous}`
+        );
+
+        // Subtract a number from it
+        contextInput = contextInput.replace(
+            /^(?:now\s+)?subtract\s+(.+?)\s+from\s+(?:it|that)$/i,
+            `subtract $1 from ${previous}`
+        );
+
+        // Add a number to the previous answer
+        contextInput = contextInput.replace(
+            /^(?:now\s+)?add\s+(.+)$/i,
+            `add $1 to ${previous}`
+        );
+
+        // Subtract a number from the previous answer
+        contextInput = contextInput.replace(
+            /^(?:now\s+)?subtract\s+(.+)$/i,
+            `subtract $1 from ${previous}`
+        );
+    }
+
+    // ==================================
+    // RUN THE EXISTING CALCULATOR
+    // ==================================
+
+    inputBox.value = contextInput;
+
+    try {
+
+        smartCalculateCore();
+
+        const resultBox = document.getElementById("smartResult");
+
+        if (resultBox) {
+
+            const resultText =
+                resultBox.innerText || resultBox.textContent || "";
+
+            const match = resultText.match(
+                /Answer\s*=\s*(-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)/i
+            );
+
+            if (match) {
+
+                const value = Number(match[1]);
+
+                if (Number.isFinite(value)) {
+                    smartContextLastAnswer = value;
+                }
+            }
+        }
+
+    } finally {
+
+        // Keep the user's original question visible
+        inputBox.value = originalInput;
+    }
+}
+
+    
 /* =========================================================
    🤖 SMART AI ENGINE
    ========================================================= */
