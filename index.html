@@ -6862,27 +6862,123 @@ if (/[+\-*/]$/.test(expression)) {
 expression = expression.replace(/π/g, "Math.PI");
         
         
-       // Square root
-expression = expression.replace(
-    /√\s*(\([^()]*\)|\d+(?:\.\d+)?)/g,
-    "Math.sqrt($1)"
-);
+       
+// ===== ADVANCED ROOT ENGINE =====
 
-// Square
+function convertRootSymbols(source) {
+
+    let output = "";
+    let changed = false;
+
+    for (let i = 0; i < source.length; i++) {
+
+        const symbol = source[i];
+
+        if (symbol !== "√" && symbol !== "∛") {
+            output += symbol;
+            continue;
+        }
+
+        let start = i + 1;
+
+        while (/\s/.test(source[start] || "")) {
+            start++;
+        }
+
+        let end = start;
+
+        // Root of brackets
+        if (source[start] === "(") {
+
+            let depth = 0;
+
+            for (; end < source.length; end++) {
+
+                if (source[end] === "(") depth++;
+                if (source[end] === ")") depth--;
+
+                if (depth === 0) break;
+            }
+
+            if (depth !== 0) {
+                output += symbol;
+                continue;
+            }
+
+            end++;
+
+        } else {
+
+            // Root of a number
+            const numberMatch =
+                source.slice(start).match(
+                    /^(?:\d+(?:\.\d*)?|\.\d+)/
+                );
+
+            if (!numberMatch) {
+                output += symbol;
+                continue;
+            }
+
+            end = start + numberMatch[0].length;
+        }
+
+        const operand = source.slice(start, end);
+
+        output +=
+            symbol === "√"
+                ? `Math.sqrt(${operand})`
+                : `Math.cbrt(${operand})`;
+
+        i = end - 1;
+        changed = true;
+    }
+
+    return { output, changed };
+}
+
+
+// Repeat to support nested roots
+
+for (let i = 0; i < 10; i++) {
+
+    const converted = convertRootSymbols(expression);
+
+    expression = converted.output;
+
+    if (!converted.changed) break;
+}
+
+
+// ===== SQUARE =====
+
 expression = expression.replace(
     /(\d+(?:\.\d+)?|\([^()]*\))²/g,
     "($1)**2"
 );
 
-// Power
+
+// ===== CUBE =====
+
+expression = expression.replace(
+    /(\d+(?:\.\d+)?|\([^()]*\))³/g,
+    "($1)**3"
+);
+
+
+// ===== POWER =====
+
 expression = expression.replace(/\^/g, "**");
 
-// Percentage
+
+// ===== PERCENTAGE =====
+
 expression = expression.replace(
     /(\d+(?:\.\d+)?)%/g,
     "($1/100)"
 );
 
+        
 // Scientific functions
 let previousExpression;
 
@@ -6932,7 +7028,7 @@ if (
         
 // Validate expression
 const safeExpression = expression
-    .replace(/Math\.(sqrt|sin|cos|tan|log10|log)/g, "")
+    .replace(/Math\.(sqrt|cbrt|sin|cos|tan|log10|log)/g, "")
     .replace(/Math\.PI/g, "");
 
 if (!/^[0-9+\-*/().\s%]*$/.test(safeExpression)) {
