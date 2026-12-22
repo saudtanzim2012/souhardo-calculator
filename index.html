@@ -10023,21 +10023,6 @@ if (shortSubtract && currentValue !== null) {
     }
 
     
-// Follow-up: subtract 15
-let shortSubtract = value.match(
-    /^subtract\s+(.+)$/i
-);
-
-if (shortSubtract && currentValue !== null) {
-
-    let n = Number(shortSubtract[1]);
-
-    if (Number.isFinite(n)) {
-        return currentValue - n;
-    }
-}
-
-    
 
     function multiplyMatchSafe(value) {
         return value;
