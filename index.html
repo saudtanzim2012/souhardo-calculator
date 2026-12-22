@@ -9462,6 +9462,31 @@ if (percentageAnswer !== null) {
 }
 
     
+// ===== TRY SOUHARDO ADVANCED ENGINE 2.0 =====
+
+const advancedAnswer = smartAdvancedEngine(
+    rawInput,
+    finalCore
+);
+
+if (advancedAnswer !== null) {
+
+    result.innerHTML = advancedAnswer.result;
+
+    showSmartDetails(
+        advancedAnswer.steps || "",
+        advancedAnswer.explanation || ""
+    );
+
+    saveSmartHistory(
+        rawInput,
+        advancedAnswer.result.replace(/<[^>]*>/g, "")
+    );
+
+    return;
+}
+
+    
     const answer = smartAI(numberCore);
     console.log("Smart AI Answer:", answer);
     
@@ -9932,6 +9957,459 @@ return isNegative ? -finalValue : finalValue;
     );
 
     return output;
+}
+
+
+
+// ==========================================
+// SOUHARDO ADVANCED NUMBER ENGINE 2.0
+// ==========================================
+
+function smartAdvancedEngine(rawInput, finalCore) {
+
+    let text = smartClean(String(rawInput || ""));
+    let core = smartClean(String(finalCore || ""));
+
+    const small = {
+        zero: 0, one: 1, two: 2, three: 3,
+        four: 4, five: 5, six: 6, seven: 7,
+        eight: 8, nine: 9, ten: 10,
+        eleven: 11, twelve: 12, thirteen: 13,
+        fourteen: 14, fifteen: 15, sixteen: 16,
+        seventeen: 17, eighteen: 18, nineteen: 19
+    };
+
+    const tens = {
+        twenty: 20, thirty: 30, forty: 40,
+        fifty: 50, sixty: 60, seventy: 70,
+        eighty: 80, ninety: 90
+    };
+
+    const scales = {
+        hundred: 100,
+        thousand: 1000,
+        million: 1000000,
+        billion: 1000000000,
+        trillion: 1000000000000
+    };
+
+    const ordinals = {
+        first: "one", second: "two", third: "three",
+        fourth: "four", fifth: "five", sixth: "six",
+        seventh: "seven", eighth: "eight", ninth: "nine",
+        tenth: "ten", eleventh: "eleven",
+        twelfth: "twelve", thirteenth: "thirteen",
+        fourteenth: "fourteen", fifteenth: "fifteen",
+        sixteenth: "sixteen", seventeenth: "seventeen",
+        eighteenth: "eighteen", nineteenth: "nineteen",
+        twentieth: "twenty", thirtieth: "thirty",
+        fortieth: "forty", fiftieth: "fifty",
+        sixtieth: "sixty", seventieth: "seventy",
+        eightieth: "eighty", ninetieth: "ninety",
+        hundredth: "hundred", thousandth: "thousand"
+    };
+
+    const fractions = {
+        half: 2, halves: 2,
+        third: 3, thirds: 3,
+        quarter: 4, quarters: 4,
+        fourth: 4, fourths: 4,
+        fifth: 5, fifths: 5,
+        sixth: 6, sixths: 6,
+        seventh: 7, sevenths: 7,
+        eighth: 8, eighths: 8,
+        ninth: 9, ninths: 9,
+        tenth: 10, tenths: 10
+    };
+
+    function numberWordsToNumber(phrase) {
+
+        let words = phrase.toLowerCase()
+            .replace(/-/g, " ")
+            .replace(/\band\b/g, " ")
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean);
+
+        let total = 0;
+        let current = 0;
+
+        for (const word of words) {
+
+            if (small[word] !== undefined) {
+                current += small[word];
+            }
+
+            else if (tens[word] !== undefined) {
+                current += tens[word];
+            }
+
+            else if (word === "hundred") {
+                current = Math.max(1, current) * 100;
+            }
+
+            else if (scales[word] !== undefined) {
+                total += Math.max(1, current) * scales[word];
+                current = 0;
+            }
+
+            else {
+                return null;
+            }
+        }
+
+        return total + current;
+    }
+
+    function parseValue(value) {
+
+        value = value.trim().toLowerCase();
+
+        if (/^-?\d+(?:\.\d+)?$/.test(value)) {
+            return Number(value);
+        }
+
+        let negative = false;
+
+        if (value.startsWith("negative ") ||
+            value.startsWith("minus ")) {
+
+            negative = true;
+            value = value.replace(/^(negative|minus)\s+/, "");
+        }
+
+        // Ordinal numbers
+        value = value.replace(
+            /\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth|thirtieth|fortieth|fiftieth|sixtieth|seventieth|eightieth|ninetieth|hundredth|thousandth)\b/g,
+            word => ordinals[word]
+        );
+
+        // Decimal numbers
+        if (value.includes(" point ")) {
+
+            const parts = value.split(" point ");
+
+            if (parts.length !== 2) return null;
+
+            let whole = numberWordsToNumber(parts[0]);
+
+            if (whole === null) return null;
+
+            let decimalWords = parts[1].split(/\s+/);
+            let decimal = "";
+
+            for (const word of decimalWords) {
+
+                if (small[word] !== undefined) {
+                    decimal += small[word];
+                }
+
+                else if (tens[word] !== undefined) {
+                    decimal += tens[word];
+                }
+
+                else {
+                    return null;
+                }
+            }
+
+            if (!decimal) return null;
+
+            let result = Number(whole + "." + decimal);
+
+            return negative ? -result : result;
+        }
+
+        // Mixed fractions: five and three quarters
+        let fractionMatch = value.match(
+            /^(.*?)\s+and\s+(?:(\w+)\s+)?(half|halves|third|thirds|quarter|quarters|fourth|fourths|fifth|fifths|sixth|sixths|seventh|sevenths|eighth|eighths|ninth|ninths|tenth|tenths)$/
+        );
+
+        if (fractionMatch) {
+
+            let whole = numberWordsToNumber(fractionMatch[1]);
+            let numerator = fractionMatch[2]
+                ? numberWordsToNumber(fractionMatch[2])
+                : 1;
+
+            let denominator = fractions[fractionMatch[3]];
+
+            if (whole === null || numerator === null) return null;
+
+            let result = whole + numerator / denominator;
+
+            return negative ? -result : result;
+        }
+
+        // Simple fractions: three quarters
+        let simpleFraction = value.match(
+            /^(?:(\w+)\s+)?(half|halves|third|thirds|quarter|quarters|fourth|fourths|fifth|fifths|sixth|sixths|seventh|sevenths|eighth|eighths|ninth|ninths|tenth|tenths)$/
+        );
+
+        if (simpleFraction) {
+
+            let numerator = simpleFraction[1]
+                ? numberWordsToNumber(simpleFraction[1])
+                : 1;
+
+            let denominator = fractions[simpleFraction[2]];
+
+            if (numerator === null) return null;
+
+            let result = numerator / denominator;
+
+            return negative ? -result : result;
+        }
+
+        // "three over four"
+        let overMatch = value.match(/^(.+?)\s+over\s+(.+)$/);
+
+        if (overMatch) {
+
+            let a = parseValue(overMatch[1]);
+            let b = parseValue(overMatch[2]);
+
+            if (a !== null && b !== null && b !== 0) {
+                return negative ? -(a / b) : a / b;
+            }
+        }
+
+        let result = numberWordsToNumber(value);
+
+        if (result === null) return null;
+
+        return negative ? -result : result;
+    }
+
+    function answer(value, explanation) {
+
+        if (!Number.isFinite(value)) return null;
+
+        return {
+            result: `<b>Answer = ${value}</b>`,
+            steps: `Calculation: ${explanation}`,
+            explanation: "Solved using Souhardo Advanced Number Engine 2.0."
+        };
+    }
+
+    // Remove conversational opening words
+    let cleaned = text.replace(
+        /^(what is|what's|calculate|solve|find|tell me|please calculate)\s+/i,
+        ""
+    ).replace(/[?!.]+$/g, "").trim();
+
+    // ==================================
+    // 1. ADVANCED PERCENTAGE ENGINE
+    // ==================================
+
+    let percentMatch = cleaned.match(
+        /^(.*?)\s+percent\s+of\s+(.+)$/
+    );
+
+    if (percentMatch) {
+
+        let a = parseValue(percentMatch[1]);
+        let b = parseValue(percentMatch[2]);
+
+        if (a !== null && b !== null) {
+            return answer(a * b / 100, `${a}% of ${b}`);
+        }
+    }
+
+    for (const operation of ["increase", "decrease"]) {
+
+        let match = cleaned.match(
+            new RegExp("^" + operation + "\\s+(.+?)\\s+by\\s+(.+?)\\s+percent$")
+        );
+
+        if (match) {
+
+            let a = parseValue(match[1]);
+            let b = parseValue(match[2]);
+
+            if (a !== null && b !== null) {
+
+                let value = operation === "increase"
+                    ? a * (1 + b / 100)
+                    : a * (1 - b / 100);
+
+                return answer(value, `${operation} ${a} by ${b}%`);
+            }
+        }
+    }
+
+    // ==================================
+    // 2. POWER AND ROOT ENGINE
+    // ==================================
+
+    let rootMatch = cleaned.match(
+        /^(square|cube)\s+root\s+of\s+(.+)$/
+    );
+
+    if (rootMatch) {
+
+        let n = parseValue(rootMatch[2]);
+
+        if (n !== null) {
+
+            let value = rootMatch[1] === "square"
+                ? Math.sqrt(n)
+                : Math.cbrt(n);
+
+            return answer(value, `${rootMatch[1]} root of ${n}`);
+        }
+    }
+
+    let powerMatch = cleaned.match(
+        /^(.+?)\s+to\s+the\s+(.+?)\s+power$/
+    );
+
+    if (powerMatch) {
+
+        let base = parseValue(powerMatch[1]);
+        let exponent = parseValue(powerMatch[2]);
+
+        if (base !== null && exponent !== null) {
+            return answer(
+                Math.pow(base, exponent),
+                `${base} to the power ${exponent}`
+            );
+        }
+    }
+
+    // ==================================
+    // 3. NATURAL LANGUAGE MATH ENGINE
+    // ==================================
+
+    // multiply the sum of five and three by two
+    let nested = cleaned.match(
+        /^multiply the sum of (.+?) and (.+?) by (.+)$/
+    );
+
+    if (nested) {
+
+        let a = parseValue(nested[1]);
+        let b = parseValue(nested[2]);
+        let c = parseValue(nested[3]);
+
+        if (a !== null && b !== null && c !== null) {
+            return answer((a + b) * c, `(${a} + ${b}) × ${c}`);
+        }
+    }
+
+    // add five to ten
+    let addMatch = cleaned.match(/^add (.+?) to (.+)$/);
+
+    if (addMatch) {
+
+        let a = parseValue(addMatch[1]);
+        let b = parseValue(addMatch[2]);
+
+        if (a !== null && b !== null) {
+            return answer(a + b, `${a} + ${b}`);
+        }
+    }
+
+    // subtract seven from twenty
+    let subtractMatch = cleaned.match(
+        /^subtract (.+?) from (.+)$/
+    );
+
+    if (subtractMatch) {
+
+        let a = parseValue(subtractMatch[1]);
+        let b = parseValue(subtractMatch[2]);
+
+        if (a !== null && b !== null) {
+            return answer(b - a, `${b} - ${a}`);
+        }
+    }
+
+    // multiply five by three
+    let multiplyMatch = cleaned.match(
+        /^multiply (.+?) by (.+)$/
+    );
+
+    if (multiplyMatch) {
+
+        let a = parseValue(multiplyMatch[1]);
+        let b = parseValue(multiplyMatch[2]);
+
+        if (a !== null && b !== null) {
+            return answer(a * b, `${a} × ${b}`);
+        }
+    }
+
+    // divide twenty by four
+    let divideMatch = cleaned.match(
+        /^divide (.+?) by (.+)$/
+    );
+
+    if (divideMatch) {
+
+        let a = parseValue(divideMatch[1]);
+        let b = parseValue(divideMatch[2]);
+
+        if (a !== null && b !== null && b !== 0) {
+            return answer(a / b, `${a} ÷ ${b}`);
+        }
+    }
+
+    // ==================================
+    // 4. ORDINAL NUMBER ENGINE
+    // ==================================
+
+    let ordinalText = cleaned.replace(
+        /\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth|thirtieth|fortieth|fiftieth|sixtieth|seventieth|eightieth|ninetieth|hundredth|thousandth)\b/g,
+        word => ordinals[word]
+    );
+
+    let ordinalValue = numberWordsToNumber(ordinalText);
+
+    if (
+        ordinalValue !== null &&
+        /\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth|thirtieth|fortieth|fiftieth|sixtieth|seventieth|eightieth|ninetieth|hundredth|thousandth)\b/.test(cleaned)
+    ) {
+        return answer(ordinalValue, `Ordinal number: ${ordinalValue}`);
+    }
+
+    // ==================================
+    // 5. ADVANCED FRACTION ENGINE
+    // ==================================
+
+    let fractionValue = parseValue(cleaned);
+
+    if (
+        fractionValue !== null &&
+        /\b(half|halves|third|thirds|quarter|quarters|fourth|fourths|fifth|fifths|sixth|sixths|seventh|sevenths|eighth|eighths|ninth|ninths|tenth|tenths|over)\b/.test(cleaned)
+    ) {
+        return answer(fractionValue, `Fraction = ${fractionValue}`);
+    }
+
+    // ==================================
+    // 6. ADVANCED DECIMAL ENGINE
+    // ==================================
+
+    if (cleaned.includes(" point ")) {
+
+        let decimalValue = parseValue(cleaned);
+
+        if (decimalValue !== null) {
+            return answer(decimalValue, `Decimal = ${decimalValue}`);
+        }
+    }
+
+    // Already-normalized numeric expression
+    if (/^-?\d+(?:\.\d+)?$/.test(core)) {
+
+        let value = Number(core);
+
+        if (Number.isFinite(value)) {
+            return answer(value, core);
+        }
+    }
+
+    return null;
 }
 
     
