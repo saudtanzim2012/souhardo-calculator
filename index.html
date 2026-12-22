@@ -9773,12 +9773,12 @@ const scales = {
         "sixteen|seventeen|eighteen|nineteen|" +
         "twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety";
 
-    const pattern = new RegExp(
+   const pattern = new RegExp(
     "\\b(?:negative\\s+)?(?:(?:" + numberWords +
     "|hundred|thousand|million|billion|trillion|quadrillion|quintillion)" +
     "[\\s-]+)*(?:" + numberWords +
     "|hundred|thousand|million|billion|trillion|quadrillion|quintillion)" +
-    "(?:\\s+and\\s+(?:a\\s+)?(?:half|third|quarter))?" +
+    "(?:\\s+and\\s+(?:a\\s+)?(?:(?:one|two|three|four|five|six|seven|eight|nine)\\s+)?(?:half|thirds?|quarters?))?" +
     "(?:\\s+point\\s+(?:" + numberWords + "))?\\b",
     "gi"
 );
@@ -9830,32 +9830,34 @@ if (fractionWord) {
     const fractionMap = {
         half: 2,
         third: 3,
-        quarter: 4
+        thirds: 3,
+        quarter: 4,
+        quarters: 4
     };
 
     const fractionIndex = words.indexOf(fractionWord);
 
-    const numeratorWords = words.slice(
-        fractionIndex - 1,
-        fractionIndex
-    );
+    let numerator = 1;
+    let numeratorStart = fractionIndex;
 
-    const numerator = numeratorWords.length
-        ? parseWhole(numeratorWords)
-        : 1;
+    if (
+        fractionIndex > 0 &&
+        small[words[fractionIndex - 1]] !== undefined
+    ) {
+        numerator = small[words[fractionIndex - 1]];
+        numeratorStart = fractionIndex - 1;
+    }
 
-    const wholeWords = words.slice(0, fractionIndex - 1)
+    const wholeWords = words.slice(0, numeratorStart)
         .filter(word => word !== "and" && word !== "a");
 
     const whole = parseWhole(wholeWords);
-
     const denominator = fractionMap[fractionWord];
 
     const mixedValue = whole + numerator / denominator;
 
     return isNegative ? -mixedValue : mixedValue;
 }
-
 
 
 if (fractionWord) {
