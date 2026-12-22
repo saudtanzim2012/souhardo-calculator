@@ -5860,6 +5860,34 @@ flex-shrink:0;
 
         <h3>✂️ Select Math Area</h3>
 
+        <div style="margin:12px 0; padding:12px; background:#F5FAF6; border-radius:12px;">
+    <label style="display:block; color:#176B58;">
+        Brightness
+    </label>
+    <input
+        id="smartImageBrightness"
+        type="range"
+        min="50"
+        max="200"
+        value="100"
+        style="width:100%;"
+        oninput="updateSmartImageEnhancement()"
+    >
+
+    <label style="display:block; color:#176B58; margin-top:8px;">
+        Contrast
+    </label>
+    <input
+        id="smartImageContrast"
+        type="range"
+        min="50"
+        max="200"
+        value="100"
+        style="width:100%;"
+        oninput="updateSmartImageEnhancement()"
+    >
+</div>
+
         <p>Drag the selection box to select the math problem.</p>
 
         <div style="
@@ -8826,9 +8854,10 @@ function normalizeSmartInput(text) {
         .replace(/\b(what is|what's|whats|how much is|how much)\b/g, "")
         .replace(/\b(for me|for me please|please)\b/g, "")
         .replace(/[?!.]+$/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
-
+        .replace(/\r/g, "")
+.replace(/[ \t]+/g, " ")
+.replace(/\n{2,}/g, "\n")
+.trim();
 
     /* =========================================
        COMMON TYPO CORRECTION
@@ -9119,7 +9148,8 @@ function normalizeSmartInput(text) {
        ========================================= */
 
     input = input
-        .replace(/\s+/g, " ")
+        .replace(/[ \t]+/g, " ")
+.replace(/\n{2,}/g, "\n")
         .trim();
 
     return input;
@@ -15064,27 +15094,158 @@ function handleSmartImage(input) {
     input.value = "";
 }
 
+
+
 async function processSmartImage(file) {
 
     const smartInput = document.getElementById("smartInput");
-
     smartInput.value = "Reading image...";
 
     try {
 
-        const result = await Tesseract.recognize(
-            file,
-            "eng"
+        // ===== LOAD IMAGE =====
+
+        const sourceImage = await createImageBitmap(file);
+
+        const scale = Math.min(
+            2.5,
+            Math.max(1, 2200 / Math.max(
+                sourceImage.width,
+                sourceImage.height
+            ))
         );
 
-        let recognizedText = result.data.text
-            .replace(/\n/g, " ")
-            .replace(/\s+/g, " ")
-            .trim();
+        const ocrCanvas = document.createElement("canvas");
+
+        ocrCanvas.width = Math.round(sourceImage.width * scale);
+        ocrCanvas.height = Math.round(sourceImage.height * scale);
+
+        const ocrContext = ocrCanvas.getContext("2d", {
+            willReadFrequently: true
+        });
+
+        // ===== IMAGE ENHANCEMENT =====
+
+        ocrContext.imageSmoothingEnabled = true;
+        ocrContext.imageSmoothingQuality = "high";
+
+        ocrContext.filter = "grayscale(1) contrast(1.25)";
+
+        // IMPORTANT: Draw original image first!
+        ocrContext.drawImage(
+            sourceImage,
+            0,
+            0,
+            ocrCanvas.width,
+            ocrCanvas.height
+        );
+
+        sourceImage.close();
+
+        // ===== MODERATE SHARPENING =====
+
+        const imageData = ocrContext.getImageData(
+            0, 0,
+            ocrCanvas.width,
+            ocrCanvas.height
+        );
+
+        const pixels = imageData.data;
+        const original = new Uint8ClampedArray(pixels);
+
+        const width = ocrCanvas.width;
+        const height = ocrCanvas.height;
+
+        for (let y = 1; y < height - 1; y++) {
+            for (let x = 1; x < width - 1; x++) {
+
+                const i = (y * width + x) * 4;
+
+                for (let c = 0; c < 3; c++) {
+
+                    const center = original[i + c];
+
+                    const neighbors = (
+                        original[((y - 1) * width + x) * 4 + c] +
+                        original[((y + 1) * width + x) * 4 + c] +
+                        original[(y * width + x - 1) * 4 + c] +
+                        original[(y * width + x + 1) * 4 + c]
+                    ) / 4;
+
+                    pixels[i + c] = Math.max(
+                        0,
+                        Math.min(255, center + (center - neighbors) * 0.5)
+                    );
+                }
+            }
+        }
+
+        ocrContext.putImageData(imageData, 0, 0);
+
+        // ===== TESSERACT MATH OCR =====
+
+        const result = await Tesseract.recognize(
+            ocrCanvas,
+            "eng",
+            {
+                logger: function(info) {
+                    console.log(info);
+                },
+
+                tessedit_pageseg_mode: Tesseract.PSM.AUTO,
+                preserve_interword_spaces: "1",
+
+                tessedit_char_whitelist:
+                    "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ+-*/=()[]{}.%√∛∜^_÷×<>!|:"
+            }
+        );
+
+        // ===== CONFIDENCE =====
+
+        const confidence = result.data.confidence;
+
+        console.log("OCR Confidence:", confidence);
+
+        if (confidence < 20) {
+            smartInput.value = "";
+
+            alert(
+                "Image recognition confidence is low. Please try a clearer image."
+            );
+
+            return;
+        }
+
+        // ===== CLEAN MATH TEXT =====
+
+        let recognizedText = result.data.text;
+
+       recognizedText = recognizedText
+    .replace(/[−–—]/g, "-")
+    .replace(/[×✕✖]/g, "*")
+    .replace(/[÷⁄∕]/g, "/")
+    .replace(/[＝]/g, "=")
+    .replace(/[＜]/g, "<")
+    .replace(/[＞]/g, ">")
+    .replace(/[⁰]/g, "^0")
+    .replace(/[¹]/g, "^1")
+    .replace(/[²]/g, "^2")
+    .replace(/[³]/g, "^3")
+    .replace(/[⁴]/g, "^4")
+    .replace(/[⁵]/g, "^5")
+    .replace(/[⁶]/g, "^6")
+    .replace(/[⁷]/g, "^7")
+    .replace(/[⁸]/g, "^8")
+    .replace(/[⁹]/g, "^9")
+    .replace(/\bX\b/g, "x")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{2,}/g, "\n")
+    .trim();
+
+        // ===== MATH VALIDATION =====
 
         const mathPattern =
-            /(?:\d\s*[\+\-×x*/÷^=]\s*\d)|(?:[a-z]\s*=\s*[-+]?\d)|(?:√\s*\d)|(?:\d\s*%)/i;
-
+    /(?:\d[\d.,]*\s*[+\-*\/x×÷^=<>]\s*[\d.,]+)|(?:[a-z]\s*=\s*[-+]?\d)|(?:[√∛∜]\s*[\d(])|(?:\d\s*%)|(?:\d\s*\/\s*\d)|(?:\d+\s*\^\s*\d+)|(?:\(\s*[\d+\-*/().]+\s*\))/i;
         if (!mathPattern.test(recognizedText)) {
 
             smartInput.value = "";
@@ -15095,7 +15256,6 @@ async function processSmartImage(file) {
         }
 
         smartInput.value = recognizedText;
-
         smartInput.focus();
 
     } catch (error) {
@@ -15105,9 +15265,11 @@ async function processSmartImage(file) {
         alert("Could not read the image. Please try again.");
 
         console.error(error);
-
     }
 }
+
+
+    
     
 // ===== SMART IMAGE CROP EDITOR =====
 
@@ -15124,6 +15286,12 @@ function openSmartCropEditor(file) {
 
     const modal = document.getElementById("smartCropModal");
     const image = document.getElementById("smartCropImage");
+
+
+    document.getElementById("smartImageBrightness").value = 100;
+document.getElementById("smartImageContrast").value = 100;
+image.style.filter = "none";
+    
 
     if (smartCropper) {
         smartCropper.destroy();
@@ -15159,7 +15327,21 @@ function openSmartCropEditor(file) {
     modal.style.display = "block";
 }
 
+function updateSmartImageEnhancement() {
+    const brightness =
+        document.getElementById("smartImageBrightness").value;
 
+    const contrast =
+        document.getElementById("smartImageContrast").value;
+
+    const image = document.getElementById("smartCropImage");
+
+    image.style.filter =
+        `brightness(${brightness}%) contrast(${contrast}%)`;
+}
+
+
+    
 function rotateSmartCrop(degree) {
 
     if (smartCropper) {
@@ -15216,7 +15398,26 @@ function useSmartCroppedImage() {
         return;
     }
 
-    croppedCanvas.toBlob(async function(blob) {
+const brightness =
+    document.getElementById("smartImageBrightness").value;
+
+const contrast =
+    document.getElementById("smartImageContrast").value;
+
+const enhancedCanvas = document.createElement("canvas");
+
+enhancedCanvas.width = croppedCanvas.width;
+enhancedCanvas.height = croppedCanvas.height;
+
+const enhancedContext = enhancedCanvas.getContext("2d");
+
+enhancedContext.filter =
+    `brightness(${brightness}%) contrast(${contrast}%)`;
+
+enhancedContext.drawImage(croppedCanvas, 0, 0);
+    
+
+  enhancedCanvas.toBlob(async function(blob) {
 
         if (!blob) {
             alert("Could not prepare the cropped image.");
