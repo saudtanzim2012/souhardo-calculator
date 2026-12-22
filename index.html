@@ -9292,6 +9292,138 @@ cleaned = cleaned.replace(/[?!,;:]/g, " ");
     return cleaned;
 }
     
+
+// ==========================================
+// SOUHARDO SMART UNDERSTANDING ENGINE 3.0
+// ==========================================
+
+function smartUnderstandingEngine(rawInput) {
+
+    let text = smartClean(String(rawInput || ""));
+
+    // 1. Correct common math spelling mistakes
+    const corrections = {
+        increse: "increase",
+        increas: "increase",
+        incres: "increase",
+        decrese: "decrease",
+        decreas: "decrease",
+
+        persent: "percent",
+        precent: "percent",
+        percantage: "percentage",
+        procent: "percent",
+
+        multply: "multiply",
+        multiplly: "multiply",
+        multiplid: "multiplied",
+        multipllyed: "multiplied",
+        mutiply: "multiply",
+
+        substract: "subtract",
+        substracted: "subtracted",
+
+        devide: "divide",
+        divde: "divide",
+        devid: "divide",
+        divison: "division",
+
+        squre: "square",
+        sqaure: "square",
+        squer: "square",
+        squareroot: "square root",
+
+        qube: "cube",
+        cuve: "cube",
+
+        exponant: "exponent",
+        exponet: "exponent",
+
+        equel: "equal",
+        eqaul: "equal",
+        equall: "equal",
+
+        pluss: "plus",
+        minuss: "minus",
+        timess: "times"
+    };
+
+    text = text.replace(/\b[a-z]+\b/g, word =>
+        corrections[word] || word
+    );
+
+    // 2. Remove unnecessary conversational openings
+    const openings = [
+        /^hey\s+/,
+        /^hello\s+/,
+        /^hi\s+/,
+        /^can you please\s+/,
+        /^could you please\s+/,
+        /^can you\s+/,
+        /^could you\s+/,
+        /^please\s+/,
+        /^kindly\s+/,
+        /^i want to know\s+/,
+        /^i would like to know\s+/,
+        /^i need to know\s+/,
+        /^tell me\s+/,
+        /^i want you to calculate\s+/,
+        /^what is the answer of\s+/,
+        /^what is the answer to\s+/,
+        /^calculate for me\s+/
+    ];
+
+    for (const pattern of openings) {
+        text = text.replace(pattern, "");
+    }
+
+    // Remove unnecessary words without removing math operators
+    text = text.replace(
+        /\b(please|kindly|bro|for me|thanks|thank you)\b/g,
+        " "
+    );
+
+    text = text.replace(/\s+/g, " ").trim();
+
+    // 3. Understand incomplete percentage sentences
+    // Example: increase 50 by 20 -> increase 50 by 20 percent
+
+    text = text.replace(
+        /^(increase|decrease)\s+(.+?)\s+by\s+(\d+(?:\.\d+)?)$/,
+        "$1 $2 by $3 percent"
+    );
+
+    // 4. Understand incomplete root sentences
+    // Example: square root 144 -> square root of 144
+
+    text = text.replace(
+        /^(square|cube)\s+root\s+(?!of\b)(.+)$/,
+        "$1 root of $2"
+    );
+
+    // 5. Understand common multiplication wording
+    text = text.replace(
+        /\bmultiply\s+(.+?)\s+with\s+(.+)$/,
+        "multiply $1 by $2"
+    );
+
+    text = text.replace(
+        /\bmultiplied\s+with\b/g,
+        "multiplied by"
+    );
+
+    // 6. Normalize spoken percentage wording
+    text = text.replace(/\bper cent\b/g, "percent");
+
+    // 7. Remove unnecessary ending words
+    text = text.replace(
+        /\s+(please|for me|thanks|thank you)$/g,
+        ""
+    );
+
+    return text.trim();
+}
+
     
 function smartCalculate() {
 
@@ -9305,8 +9437,12 @@ function smartCalculate() {
 
     const rawInput = inputBox.value.trim();
 
-    const input = normalizeSmartInput(rawInput);
-    const mathCore = extractMathCore(input);
+    
+const understoodInput = smartUnderstandingEngine(rawInput);
+
+const input = normalizeSmartInput(understoodInput);
+const mathCore = extractMathCore(input);
+
 
 
     // Convert English number words into digits
