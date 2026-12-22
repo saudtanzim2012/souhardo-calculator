@@ -11897,6 +11897,65 @@ function closeQuiz(){
 let voiceRecognition = null;
 let voiceListening = false;
 
+
+// ===== VOICE EQUATION CONVERTER =====
+
+function convertVoiceEquation(spokenText) {
+
+    let text = spokenText.toLowerCase().trim();
+
+    // Detect spoken equality
+    text = text
+        .replace(/\bis equal to\b/g, "=")
+        .replace(/\bequal to\b/g, "=")
+        .replace(/\bequals\b/g, "=")
+        .replace(/\bis equal\b/g, "=");
+
+    // No equality sign means this is not an equation
+    if (!text.includes("=")) return null;
+
+    // Convert spoken operators
+    text = text
+        .replace(/\bmultiplied by\b/g, "*")
+        .replace(/\bdivided by\b/g, "/")
+        .replace(/\bplus\b/g, "+")
+        .replace(/\bminus\b/g, "-");
+
+    // Convert spoken variable names
+    text = text
+        .replace(/\bex\b/g, "x")
+        .replace(/\bwhy\b/g, "y");
+
+    // Convert number words
+    const numberWords = {
+        zero: 0, one: 1, two: 2, three: 3,
+        four: 4, five: 5, six: 6, seven: 7,
+        eight: 8, nine: 9, ten: 10,
+        eleven: 11, twelve: 12, thirteen: 13,
+        fourteen: 14, fifteen: 15, sixteen: 16,
+        seventeen: 17, eighteen: 18, nineteen: 19,
+        twenty: 20, thirty: 30, forty: 40,
+        fifty: 50, sixty: 60, seventy: 70,
+        eighty: 80, ninety: 90
+    };
+
+    text = text.replace(
+        /\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b/g,
+        word => numberWords[word]
+    );
+
+    // Remove unnecessary spaces
+    text = text.replace(/\s+/g, "");
+
+    // Accept only valid equation characters
+    if (!/^[0-9xy+\-*/().=]+$/i.test(text)) {
+        return null;
+    }
+
+    return text;
+}
+    
+    
 function startVoiceNew() {
 
     const SpeechRecognition =
@@ -11958,6 +12017,38 @@ function resetSilenceTimer() {
 
         const expressionBox =
             document.getElementById("expression");
+
+        // ===== VOICE EQUATION DETECTION =====
+
+const equationText = convertVoiceEquation(spokenText);
+
+if (equationText) {
+
+    const equationPanel =
+        document.getElementById("equationSolver");
+
+    document.getElementById("equationInput").value =
+        equationText;
+
+    document.getElementById("equationInput2").value = "";
+
+    if (equationPanel.style.display === "none") {
+        toggleEquationSolver();
+    }
+
+    solveEquation();
+
+    equationPanel.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+
+    resultBox.textContent =
+        "Equation sent to Equation Solver!";
+
+    return;
+}
+        
 
         // Voice Command: Stop Listening
         if (command === "stop listening") {
