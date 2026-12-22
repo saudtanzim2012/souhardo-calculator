@@ -9739,6 +9739,7 @@ function smartComparisonEngine(input) {
     
 
 
+
 function smartNumberWordEngine(text) {
 
     const small = {
@@ -9770,68 +9771,93 @@ function smartNumberWordEngine(text) {
         "sixteen|seventeen|eighteen|nineteen|" +
         "twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety";
 
-    
-const pattern = new RegExp(
-    "\\b(?:(?:" + numberWords +
-    "|hundred|thousand|million|billion|trillion)" +
-    "[\\s-]+)*(?:" + numberWords +
-    "|hundred|thousand|million|billion|trillion)" +
-    "(?:\\s+point\\s+(?:" + numberWords + "|zero))?\\b",
-    "gi"
-);
+    const pattern = new RegExp(
+        "\\b(?:(?:" + numberWords +
+        "|hundred|thousand|million|billion|trillion)" +
+        "[\\s-]+)*(?:" + numberWords +
+        "|hundred|thousand|million|billion|trillion)" +
+        "(?:\\s+point\\s+(?:" + numberWords + "))?\\b",
+        "gi"
+    );
 
+    function parseNumber(phrase) {
 
-  
-function parseNumber(phrase) {
+        const words = phrase.toLowerCase()
+            .replace(/-/g, " ")
+            .split(/\s+/)
+            .filter(word => word !== "and");
 
-    const words = phrase.toLowerCase()
-        .replace(/-/g, " ")
-        .split(/\s+/)
-        .filter(word => word !== "and");
+        function parseWhole(parts) {
 
-    function parseWhole(parts) {
+            let total = 0;
+            let current = 0;
 
-        let total = 0;
-        let current = 0;
+            for (const word of parts) {
 
-        for (const word of parts) {
+                if (small[word] !== undefined) {
+                    current += small[word];
+                }
+                else if (tens[word] !== undefined) {
+                    current += tens[word];
+                }
+                else if (word === "hundred") {
+                    current = Math.max(1, current) * 100;
+                }
+                else if (scales[word] > 100) {
+                    total += Math.max(1, current) * scales[word];
+                    current = 0;
+                }
+            }
+
+            return total + current;
+        }
+
+        const pointIndex = words.indexOf("point");
+
+        if (pointIndex === -1) {
+            return parseWhole(words);
+        }
+
+        const wholeWords = words.slice(0, pointIndex);
+        const decimalWords = words.slice(pointIndex + 1);
+
+        const whole = parseWhole(wholeWords);
+
+        let decimal = "";
+
+        for (const word of decimalWords) {
 
             if (small[word] !== undefined) {
-                current += small[word];
+                decimal += String(small[word]);
             }
             else if (tens[word] !== undefined) {
-                current += tens[word];
-            }
-            else if (word === "hundred") {
-                current = Math.max(1, current) * 100;
-            }
-            else if (scales[word] > 100) {
-                total += Math.max(1, current) * scales[word];
-                current = 0;
+                decimal += String(tens[word]);
             }
         }
 
-        return total + current;
+        if (!decimal) return whole;
+
+        return Number(String(whole) + "." + decimal);
     }
 
-    const pointIndex = words.indexOf("point");
+    const output = String(text).replace(
+        pattern,
+        phrase => {
 
-    if (pointIndex === -1) {
-        return parseWhole(words);
-    }
+            const value = parseNumber(phrase);
 
-    const wholeWords = words.slice(0, pointIndex);
-    const decimalWords = words.slice(pointIndex + 1);
+            if (
+                Number.isFinite(value) &&
+                value <= 1000000000000
+            ) {
+                return String(value);
+            }
 
-    const whole = parseWhole(wholeWords);
+            return phrase;
+        }
+    );
 
-    let decimal = String(parseWhole(decimalWords));
-
-    if (decimalWords[0] === "zero") {
-        decimal = "0" + decimal;
-    }
-
-    return Number(String(whole) + "." + decimal);
+    return output;
 }
 
     
