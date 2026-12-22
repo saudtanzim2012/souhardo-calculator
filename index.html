@@ -9393,42 +9393,16 @@ if (/^[0-9+\-*/().%\s]+$/.test(mathCore)) {
     } catch (error) {}
 }
 
-    // Unknown question goes to AI
-    result.textContent = "AI is solving your question...";
+   // ===== LOCAL ENGINE FALLBACK =====
 
-    askMathAI(rawInput)
+result.innerHTML =
+    "<b>🤔 Souhardo Engine</b><br>" +
+    "I couldn't understand this math question yet.<br>" +
+    "Try using numbers and a clear math operation.";
 
-        .then(function(data) {
+saveSmartHistory(rawInput, "Question not understood yet.");
 
-            if (!data.ok) {
-                throw new Error(data.error || "AI request failed.");
-            }
-
-           result.innerHTML =
-    "<h3>AI Math Solver</h3>" +
-    DOMPurify.sanitize(marked.parse(data.answer));
-            
-
-if (window.MathJax) {
-    MathJax.typesetPromise([result]).catch(function(error) {
-        console.error("MathJax error:", error);
-    });
 }
-
-            saveSmartHistory(rawInput, data.answer);
-
-        })
-
-        .catch(function(error) {
-
-            if (currentVersion !== smartCalculationVersion) return;
-
-            result.textContent =
-                "⚠️ " + error.message;
-
-        });
-}
-
 
 
 /* =========================================================
