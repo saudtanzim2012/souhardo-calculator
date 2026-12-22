@@ -9770,25 +9770,31 @@ function smartNumberWordEngine(text) {
         "sixteen|seventeen|eighteen|nineteen|" +
         "twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety";
 
-    const pattern = new RegExp(
-        "\\b(?:(?:" + numberWords +
-        "|hundred|thousand|million|billion|trillion)" +
-        "[\\s-]+)*(?:" + numberWords +
-        "|hundred|thousand|million|billion|trillion)\\b",
-        "gi"
-    );
+    
+const pattern = new RegExp(
+    "\\b(?:(?:" + numberWords +
+    "|hundred|thousand|million|billion|trillion)" +
+    "[\\s-]+)*(?:" + numberWords +
+    "|hundred|thousand|million|billion|trillion)" +
+    "(?:\\s+point\\s+(?:" + numberWords + "|zero))?\\b",
+    "gi"
+);
 
-    function parseNumber(phrase) {
 
-        const words = phrase.toLowerCase()
-            .replace(/-/g, " ")
-            .split(/\s+/)
-            .filter(word => word !== "and");
+  
+function parseNumber(phrase) {
+
+    const words = phrase.toLowerCase()
+        .replace(/-/g, " ")
+        .split(/\s+/)
+        .filter(word => word !== "and");
+
+    function parseWhole(parts) {
 
         let total = 0;
         let current = 0;
 
-        for (const word of words) {
+        for (const word of parts) {
 
             if (small[word] !== undefined) {
                 current += small[word];
@@ -9800,7 +9806,6 @@ function smartNumberWordEngine(text) {
                 current = Math.max(1, current) * 100;
             }
             else if (scales[word] > 100) {
-
                 total += Math.max(1, current) * scales[word];
                 current = 0;
             }
@@ -9809,16 +9814,24 @@ function smartNumberWordEngine(text) {
         return total + current;
     }
 
-    return String(text).replace(pattern, phrase => {
+    const pointIndex = words.indexOf("point");
 
-        const value = parseNumber(phrase);
+    if (pointIndex === -1) {
+        return parseWhole(words);
+    }
 
-        if (Number.isFinite(value) && value <= 1000000000000) {
-            return String(value);
-        }
+    const wholeWords = words.slice(0, pointIndex);
+    const decimalWords = words.slice(pointIndex + 1);
 
-        return phrase;
-    });
+    const whole = parseWhole(wholeWords);
+
+    let decimal = String(parseWhole(decimalWords));
+
+    if (decimalWords[0] === "zero") {
+        decimal = "0" + decimal;
+    }
+
+    return Number(String(whole) + "." + decimal);
 }
 
     
