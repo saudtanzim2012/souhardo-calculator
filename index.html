@@ -9772,15 +9772,17 @@ function smartNumberWordEngine(text) {
         "twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety";
 
     const pattern = new RegExp(
-        "\\b(?:(?:" + numberWords +
-        "|hundred|thousand|million|billion|trillion)" +
-        "[\\s-]+)*(?:" + numberWords +
-        "|hundred|thousand|million|billion|trillion)" +
-        "(?:\\s+point\\s+(?:" + numberWords + "))?\\b",
-        "gi"
-    );
+    "\\b(?:negative\\s+)?(?:(?:" + numberWords +
+    "|hundred|thousand|million|billion|trillion)" +
+    "[\\s-]+)*(?:" + numberWords +
+    "|hundred|thousand|million|billion|trillion)" +
+    "(?:\\s+point\\s+(?:" + numberWords + "))?\\b",
+    "gi"
+);
 
     function parseNumber(phrase) {
+
+        const isNegative = phrase.toLowerCase().startsWith("negative ");
 
         const words = phrase.toLowerCase()
             .replace(/-/g, " ")
@@ -9814,30 +9816,34 @@ function smartNumberWordEngine(text) {
 
         const pointIndex = words.indexOf("point");
 
-        if (pointIndex === -1) {
-            return parseWhole(words);
-        }
+if (pointIndex === -1) {
+    const wholeValue = parseWhole(words);
+    return isNegative ? -wholeValue : wholeValue;
+}
 
-        const wholeWords = words.slice(0, pointIndex);
-        const decimalWords = words.slice(pointIndex + 1);
+const wholeWords = words.slice(0, pointIndex);
+const decimalWords = words.slice(pointIndex + 1);
 
-        const whole = parseWhole(wholeWords);
+const whole = parseWhole(wholeWords);
 
-        let decimal = "";
+let decimal = "";
 
-        for (const word of decimalWords) {
+for (const word of decimalWords) {
+    if (small[word] !== undefined) {
+        decimal += String(small[word]);
+    }
+    else if (tens[word] !== undefined) {
+        decimal += String(tens[word]);
+    }
+}
 
-            if (small[word] !== undefined) {
-                decimal += String(small[word]);
-            }
-            else if (tens[word] !== undefined) {
-                decimal += String(tens[word]);
-            }
-        }
+if (!decimal) {
+    return isNegative ? -whole : whole;
+}
 
-        if (!decimal) return whole;
+const finalValue = Number(String(whole) + "." + decimal);
 
-        return Number(String(whole) + "." + decimal);
+return isNegative ? -finalValue : finalValue;
     }
 
     const output = String(text).replace(
