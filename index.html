@@ -9757,13 +9757,15 @@ function smartNumberWordEngine(text) {
         eighty: 80, ninety: 90
     };
 
-    const scales = {
-        hundred: 100,
-        thousand: 1000,
-        million: 1000000,
-        billion: 1000000000,
-        trillion: 1000000000000
-    };
+const scales = {
+    hundred: 100,
+    thousand: 1000,
+    million: 1000000,
+    billion: 1000000000,
+    trillion: 1000000000000,
+    quadrillion: 1000000000000000,
+    quintillion: 1000000000000000000
+};
 
     const numberWords =
         "zero|one|two|three|four|five|six|seven|eight|nine|" +
@@ -9773,14 +9775,15 @@ function smartNumberWordEngine(text) {
 
     const pattern = new RegExp(
     "\\b(?:negative\\s+)?(?:(?:" + numberWords +
-    "|hundred|thousand|million|billion|trillion)" +
+    "|hundred|thousand|million|billion|trillion|quadrillion|quintillion)" +
     "[\\s-]+)*(?:" + numberWords +
-    "|hundred|thousand|million|billion|trillion)" +
+    "|hundred|thousand|million|billion|trillion|quadrillion|quintillion)" +
     "(?:\\s+and\\s+(?:a\\s+)?(?:half|third|quarter))?" +
     "(?:\\s+point\\s+(?:" + numberWords + "))?\\b",
     "gi"
 );
 
+    
     function parseNumber(phrase) {
 
         const isNegative = phrase.toLowerCase().startsWith("negative ");
@@ -9821,6 +9824,39 @@ function smartNumberWordEngine(text) {
 const fractionWord = words.find(word =>
     ["half", "third", "quarter"].includes(word)
 );
+
+if (fractionWord) {
+
+    const fractionMap = {
+        half: 2,
+        third: 3,
+        quarter: 4
+    };
+
+    const fractionIndex = words.indexOf(fractionWord);
+
+    const numeratorWords = words.slice(
+        fractionIndex - 1,
+        fractionIndex
+    );
+
+    const numerator = numeratorWords.length
+        ? parseWhole(numeratorWords)
+        : 1;
+
+    const wholeWords = words.slice(0, fractionIndex - 1)
+        .filter(word => word !== "and" && word !== "a");
+
+    const whole = parseWhole(wholeWords);
+
+    const denominator = fractionMap[fractionWord];
+
+    const mixedValue = whole + numerator / denominator;
+
+    return isNegative ? -mixedValue : mixedValue;
+}
+
+
 
 if (fractionWord) {
     const wholeWords = words.filter(word =>
@@ -9884,7 +9920,7 @@ return isNegative ? -finalValue : finalValue;
 
             if (
                 Number.isFinite(value) &&
-                value <= 1000000000000
+                value <= 1000000000000000000
             ) {
                 return String(value);
             }
