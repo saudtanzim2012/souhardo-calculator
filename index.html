@@ -4629,7 +4629,7 @@ function captureSmartPhoto() {
             { type: "image/png" }
         );
 
-        await processSmartImage(photoFile);
+        openSmartCropEditor(photoFile);
 
     }, "image/png");
 }
@@ -4640,6 +4640,11 @@ function captureSmartPhoto() {
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+
+<link rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css">
+
+<script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
     
 </head>
 
@@ -5730,6 +5735,77 @@ border-radius:20px;
     style="display:none;"
     onchange="handleSmartImage(this)"
 >
+
+
+    <!-- SMART IMAGE CROP EDITOR -->
+<div id="smartCropModal" style="
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:99999;
+    background:rgba(0,0,0,0.88);
+    padding:18px;
+    overflow:auto;
+    box-sizing:border-box;
+">
+    <div style="
+        max-width:720px;
+        margin:20px auto;
+        background:white;
+        color:#222;
+        border-radius:14px;
+        padding:16px;
+        box-sizing:border-box;
+    ">
+
+        <h3>✂️ Select Math Area</h3>
+
+        <p>Drag the selection box to select the math problem.</p>
+
+        <div style="
+            width:100%;
+            max-height:60vh;
+            overflow:hidden;
+            background:#111;
+        ">
+            <img
+                id="smartCropImage"
+                alt="Image to crop"
+                style="display:block; max-width:100%;"
+            >
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px;">
+
+            <button type="button" onclick="rotateSmartCrop(-90)">
+                ↶ Rotate
+            </button>
+
+            <button type="button" onclick="rotateSmartCrop(90)">
+                ↷ Rotate
+            </button>
+
+            <button type="button" onclick="resetSmartCrop()">
+                ↺ Reset
+            </button>
+
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px;">
+
+            <button type="button" onclick="closeSmartCropEditor()">
+                Cancel
+            </button>
+
+            <button type="button" onclick="useSmartCroppedImage()">
+                ✂️ Crop & Use
+            </button>
+
+        </div>
+
+    </div>
+</div>
+    
 
     <!-- SMART WEBCAM -->
 
@@ -14877,17 +14953,16 @@ function switchMode(mode) {
 
 // ===== SMART IMAGE PROCESSING =====
 
-async function handleSmartImage(input) {
+function handleSmartImage(input) {
 
     const file = input.files[0];
 
     if (!file) return;
 
-    await processSmartImage(file);
+    openSmartCropEditor(file);
 
     input.value = "";
 }
-
 
 async function processSmartImage(file) {
 
@@ -14934,6 +15009,133 @@ async function processSmartImage(file) {
     }
 }
     
+// ===== SMART IMAGE CROP EDITOR =====
+
+let smartCropper = null;
+let smartCropObjectUrl = null;
+
+
+function openSmartCropEditor(file) {
+
+    if (!file || !file.type.startsWith("image/")) {
+        alert("Please select a valid image.");
+        return;
+    }
+
+    const modal = document.getElementById("smartCropModal");
+    const image = document.getElementById("smartCropImage");
+
+    if (smartCropper) {
+        smartCropper.destroy();
+        smartCropper = null;
+    }
+
+    if (smartCropObjectUrl) {
+        URL.revokeObjectURL(smartCropObjectUrl);
+    }
+
+    smartCropObjectUrl = URL.createObjectURL(file);
+
+    image.onload = function () {
+
+        smartCropper = new Cropper(image, {
+            viewMode: 1,
+            dragMode: "crop",
+            autoCropArea: 0.85,
+            responsive: true,
+            background: false,
+            movable: true,
+            zoomable: true,
+            rotatable: true,
+            scalable: false,
+            guides: true,
+            center: true,
+            highlight: true
+        });
+
+    };
+
+    image.src = smartCropObjectUrl;
+    modal.style.display = "block";
+}
+
+
+function rotateSmartCrop(degree) {
+
+    if (smartCropper) {
+        smartCropper.rotate(degree);
+    }
+
+}
+
+
+function resetSmartCrop() {
+
+    if (smartCropper) {
+        smartCropper.reset();
+    }
+
+}
+
+
+function closeSmartCropEditor() {
+
+    document.getElementById("smartCropModal").style.display = "none";
+
+    if (smartCropper) {
+        smartCropper.destroy();
+        smartCropper = null;
+    }
+
+    if (smartCropObjectUrl) {
+        URL.revokeObjectURL(smartCropObjectUrl);
+        smartCropObjectUrl = null;
+    }
+
+    document.getElementById("smartCropImage").src = "";
+
+}
+
+
+function useSmartCroppedImage() {
+
+    if (!smartCropper) {
+        alert("Please wait for the image editor to load.");
+        return;
+    }
+
+    const croppedCanvas = smartCropper.getCroppedCanvas({
+        maxWidth: 2400,
+        maxHeight: 2400,
+        imageSmoothingEnabled: true,
+        imageSmoothingQuality: "high"
+    });
+
+    if (!croppedCanvas) {
+        alert("Could not crop this image.");
+        return;
+    }
+
+    croppedCanvas.toBlob(async function(blob) {
+
+        if (!blob) {
+            alert("Could not prepare the cropped image.");
+            return;
+        }
+
+        const croppedFile = new File(
+            [blob],
+            "smart-math-cropped.png",
+            { type: "image/png" }
+        );
+
+        closeSmartCropEditor();
+
+        await processSmartImage(croppedFile);
+
+    }, "image/png");
+
+}
     
 </script>
     
