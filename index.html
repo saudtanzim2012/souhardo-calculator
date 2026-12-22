@@ -9612,30 +9612,28 @@ function smartPowerEngine(input) {
     
 // ===== SOUHARDO FRACTION ENGINE =====
 
+
 function smartFractionEngine(input) {
 
     const text = String(input).toLowerCase();
 
-    // Half of a number
-    let match = text.match(/half of\s+(\d+(?:\.\d+)?)/);
+    // Half
+    let match = text.match(
+        /(?:half|one half|1 half) of\s*(\d+(?:\.\d+)?)/
+    );
+    if (match) return Number(match[1]) / 2;
 
-    if (match) {
-        return Number(match[1]) / 2;
-    }
+    // One third
+    match = text.match(
+        /(?:one third|1 third|a third) of\s*(\d+(?:\.\d+)?)/
+    );
+    if (match) return Number(match[1]) / 3;
 
-    // One third of a number
-    match = text.match(/one third of\s+(\d+(?:\.\d+)?)/);
-
-    if (match) {
-        return Number(match[1]) / 3;
-    }
-
-    // One quarter of a number
-    match = text.match(/one quarter of\s+(\d+(?:\.\d+)?)/);
-
-    if (match) {
-        return Number(match[1]) / 4;
-    }
+    // One quarter
+    match = text.match(
+        /(?:one quarter|1 quarter|a quarter) of\s*(\d+(?:\.\d+)?)/
+    );
+    if (match) return Number(match[1]) / 4;
 
     return null;
 }
