@@ -4645,6 +4645,40 @@ function captureSmartPhoto() {
 href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css">
 
 <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
+
+
+<style>
+#smartCameraMenu {
+    transform-origin: top right;
+    animation: smartMenuOpen 0.22s ease-out;
+}
+
+@keyframes smartMenuOpen {
+    from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+#smartCameraMenu button {
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+#smartCameraMenu button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px #168F8225;
+}
+
+#smartCameraMenu button:active {
+    transform: scale(0.97);
+}
+    
+</style>
+    
     
 </head>
 
@@ -5675,49 +5709,111 @@ border-radius:20px;
 
     <div style="position:relative;">
 
-        <button
-            type="button"
-            onclick="
-                const menu = document.getElementById('smartCameraMenu');
-                menu.style.display =
-                    menu.style.display === 'block' ? 'none' : 'block';
-            "
-            title="Scan Math"
-        >
-            📷
-        </button>
 
-        <div
-            id="smartCameraMenu"
-            style="
-                display:none;
-                position:absolute;
-                right:0;
-                top:100%;
-                z-index:100;
-                background:white;
-                border:1px solid #ccc;
-                border-radius:10px;
-                padding:8px;
-                min-width:140px;
-                box-shadow:0 4px 12px #0002;
-            "
-        >
+<button
+    type="button"
+    onclick="
+        const menu = document.getElementById('smartCameraMenu');
+        menu.style.display =
+            menu.style.display === 'block' ? 'none' : 'block';
+    "
+    title="Scan Math"
+    style="
+        width:44px;
+        height:44px;
+        border:none;
+        border-radius:14px;
+        background:#168F82;
+        color:white;
+        font-size:22px;
+        cursor:pointer;
+        box-shadow:0 4px 12px #168F8240;
+    "
+>
+    📷
+</button>
 
-            <button type="button" onclick="openSmartWebcam()">
-            📷 Camera
-             </button>
-            
-            <button type="button"
-                onclick="document.getElementById('smartGalleryInput').click()">
-                🖼️ Gallery
-            </button>
+<div
+    id="smartCameraMenu"
+    style="
+        display:none;
+        position:absolute;
+        right:0;
+        top:calc(100% + 10px);
+        z-index:1000;
+        width:270px;
+        background:#F5FAF6;
+        border:1px solid #CDE3D5;
+        border-radius:18px;
+        padding:16px;
+        box-shadow:0 12px 35px #164B3825;
+        box-sizing:border-box;
+    "
+>
+    <h3 style="margin:0 0 5px;color:#176B58;">
+        Choose Image Source
+    </h3>
 
-        </div>
+    <p style="margin:0 0 14px;color:#648174;font-size:12px;">
+        Select a way to scan your math
+    </p>
 
-    </div>
+    <button
+        type="button"
+        onclick="openSmartWebcam()"
+        style="
+            width:100%;
+            padding:14px;
+            display:flex;
+            align-items:center;
+            gap:13px;
+            border:1px solid #C8E3D4;
+            border-radius:13px;
+            background:white;
+            color:#176B58;
+            cursor:pointer;
+            text-align:left;
+            margin-bottom:10px;
+        "
+    >
+        <span style="font-size:27px;">📷</span>
+        <span>
+            <strong style="display:block;">Camera</strong>
+            <small style="color:#789184;">Take a new photo</small>
+        </span>
+    </button>
+
+    <button
+        type="button"
+        onclick="document.getElementById('smartCameraMenu').style.display='none'; document.getElementById('smartGalleryInput').click();"
+        style="
+            width:100%;
+            padding:14px;
+            display:flex;
+            align-items:center;
+            gap:13px;
+            border:1px solid #C8E3D4;
+            border-radius:13px;
+            background:white;
+            color:#176B58;
+            cursor:pointer;
+            text-align:left;
+        "
+    >
+        <span style="font-size:27px;">🖼️</span>
+        <span>
+            <strong style="display:block;">Gallery</strong>
+            <small style="color:#789184;">Choose an existing image</small>
+        </span>
+    </button>
+</div>
+        
+        
+</div>
 
 </div>
+    
+    
 
 <input
     type="file"
@@ -15136,6 +15232,31 @@ function useSmartCroppedImage() {
     }, "image/png");
 
 }
+
+
+
+// Close Smart Camera Menu when clicking outside
+
+document.addEventListener("click", function(event) {
+
+    const menu = document.getElementById("smartCameraMenu");
+
+    if (!menu) return;
+
+    const cameraButton = event.target.closest(
+        'button[title="Scan Math"]'
+    );
+
+    if (
+        !menu.contains(event.target) &&
+        !cameraButton
+    ) {
+        menu.style.display = "none";
+    }
+
+});
+    
+
     
 </script>
     
