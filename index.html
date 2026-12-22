@@ -10001,7 +10001,22 @@ function smartMultiStepEngine(rawInput) {
             if (Number.isFinite(n)) return currentValue - n;
         }
 
-        // Normal expression or natural language operation
+
+        // Follow-up: subtract 15
+let shortSubtract = value.match(
+    /^subtract\s+(.+)$/i
+);
+
+if (shortSubtract && currentValue !== null) {
+
+    let n = Number(shortSubtract[1]);
+
+    if (Number.isFinite(n)) {
+        return currentValue - n;
+    }
+}
+
+       // Normal expression or natural language operation
         let expression = convertToExpression(value);
 
         return evaluateExpression(expression);
