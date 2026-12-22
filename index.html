@@ -9776,6 +9776,7 @@ function smartNumberWordEngine(text) {
     "|hundred|thousand|million|billion|trillion)" +
     "[\\s-]+)*(?:" + numberWords +
     "|hundred|thousand|million|billion|trillion)" +
+    "(?:\\s+and\\s+(?:a\\s+)?(?:half|third|quarter))?" +
     "(?:\\s+point\\s+(?:" + numberWords + "))?\\b",
     "gi"
 );
@@ -9814,6 +9815,35 @@ function smartNumberWordEngine(text) {
             return total + current;
         }
 
+
+// ===== MIXED NUMBER SUPPORT =====
+
+const fractionWord = words.find(word =>
+    ["half", "third", "quarter"].includes(word)
+);
+
+if (fractionWord) {
+    const wholeWords = words.filter(word =>
+        word !== "a" &&
+        word !== "half" &&
+        word !== "third" &&
+        word !== "quarter"
+    );
+
+    const whole = parseWhole(wholeWords);
+
+    const fraction = {
+        half: 0.5,
+        third: 1 / 3,
+        quarter: 0.25
+    }[fractionWord];
+
+    const mixedValue = whole + fraction;
+
+    return isNegative ? -mixedValue : mixedValue;
+}
+
+        
         const pointIndex = words.indexOf("point");
 
 if (pointIndex === -1) {
