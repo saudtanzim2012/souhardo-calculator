@@ -5245,9 +5245,13 @@ border-radius:20px;
     <button onclick="calcKey('ln(')">ln</button>
     <button onclick="calcKey('π')">π</button>
 
+    <button onclick="calcKey('√(')">√</button>
+    <button onclick="calcKey('^')">xʸ</button>
+    <button onclick="calcKey('^2')">x²</button>
+    <button onclick="calcKey('root(')"><sup>&#x78;</sup>√</button>
+
 </div>
     
-
     <!-- নিচের keypad ও বাটন আগের মতোই থাকবে -->
 
 <div class="calculator-keypad">
@@ -7024,7 +7028,24 @@ if (
     return;
 }
 
+// Nth Root
+expression = expression.replace(
+    /\broot\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*\)/gi,
+    function(match, index, number) {
+        index = Number(index);
+        number = Number(number);
 
+        if (index === 0 || number < 0 && index % 2 === 0) {
+            throw new Error("Invalid root");
+        }
+
+        if (number < 0) {
+            return `(-Math.pow(-(${number}), 1/(${index})))`;
+        }
+
+        return `Math.pow(${number}, 1/(${index}))`;
+    }
+);
         
 // Validate expression
 const safeExpression = expression
@@ -10365,6 +10386,30 @@ function smartSquareEngine(input) {
 
     const text = String(input).toLowerCase();
 
+
+   // Nth Root: root(index, number)
+expression = expression.replace(
+    /\broot\(\s*(\d+)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)/gi,
+    function(match, index, number) {
+        index = Number(index);
+        number = Number(number);
+
+        if (
+            index <= 0 ||
+            (number < 0 && index % 2 === 0)
+        ) {
+            throw new Error("Invalid root");
+        }
+
+        if (number < 0) {
+            return `(-(${Math.abs(number)}**(1/${index})))`;
+        }
+
+        return `((${number})**(1/${index}))`;
+    }
+);
+    
+
     // Square root
     let match = text.match(
         /(?:square root of|sqrt)\s*(\d+(?:\.\d+)?)/
@@ -10373,6 +10418,29 @@ function smartSquareEngine(input) {
     if (match) {
         return Math.sqrt(Number(match[1]));
     }
+
+    // ===== NTH ROOT =====
+// Example: root(3,125) = 5
+
+expression = expression.replace(
+    /root\(\s*([^,()]+)\s*,\s*([^()]+)\)/gi,
+    function(match, index, number) {
+
+        index = Number(index);
+        number = Number(number);
+
+        if (
+            !Number.isFinite(index) ||
+            !Number.isFinite(number) ||
+            index === 0
+        ) {
+            throw new Error("Invalid root");
+        }
+
+        return "Math.pow(" + number + ",1/(" + index + "))";
+    }
+);
+    
 
     // Square of a number
     match = text.match(
