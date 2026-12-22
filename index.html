@@ -9307,6 +9307,11 @@ function smartCalculate() {
 
     const input = normalizeSmartInput(rawInput);
     const mathCore = extractMathCore(input);
+
+
+    // Convert English number words into digits
+const numberCore = smartNumberWordEngine(mathCore);
+const finalCore = smartMathLanguageEngine(numberCore);
     
 
     console.log("Original Input:", rawInput);
@@ -9366,7 +9371,99 @@ return;
     
     
     // First try existing commands
-    const answer = smartAI(mathCore);
+
+    
+// ===== TRY WORD ARITHMETIC ENGINE =====
+
+
+    // ===== TRY LOCAL COMPARISON ENGINE =====
+
+const comparisonAnswer = smartComparisonEngine(finalCore);
+
+if (comparisonAnswer !== null) {
+
+    result.innerHTML =
+        `<b>${comparisonAnswer}</b>`;
+
+    saveSmartHistory(rawInput, comparisonAnswer);
+
+    return;
+}
+    
+
+const wordAnswer = smartWordArithmeticEngine(finalCore);
+
+if (wordAnswer !== null) {
+
+    result.innerHTML =
+        `<b>Answer = ${wordAnswer}</b>`;
+
+    saveSmartHistory(rawInput, String(wordAnswer));
+
+    return;
+}
+
+    
+// ===== TRY LOCAL FRACTION ENGINE =====
+
+const fractionAnswer = smartFractionEngine(finalCore);
+
+if (fractionAnswer !== null) {
+
+    result.innerHTML =
+        `<b>Answer = ${fractionAnswer}</b>`;
+
+    saveSmartHistory(rawInput, String(fractionAnswer));
+
+    return;
+}
+
+    
+// ===== TRY LOCAL POWER ENGINE =====
+
+const powerAnswer = smartPowerEngine(finalCore);
+
+if (powerAnswer !== null) {
+
+    result.innerHTML =
+        `<b>Answer = ${powerAnswer}</b>`;
+
+    saveSmartHistory(rawInput, String(powerAnswer));
+
+    return;
+}
+
+    // ===== TRY LOCAL SQUARE ENGINE =====
+    
+const squareAnswer = smartSquareEngine(finalCore);
+
+if (squareAnswer !== null) {
+
+    result.innerHTML =
+        `<b>Answer = ${squareAnswer}</b>`;
+
+    saveSmartHistory(rawInput, String(squareAnswer));
+
+    return;
+}
+
+    // ===== TRY LOCAL PERCENTAGE ENGINE =====
+
+const percentageAnswer = smartPercentageEngine(finalCore);
+
+if (percentageAnswer !== null) {
+
+    result.innerHTML =
+        `<b>Answer = ${percentageAnswer}</b>`;
+
+    saveSmartHistory(rawInput, String(percentageAnswer));
+
+    return;
+}
+
+    
+    const answer = smartAI(numberCore);
+    console.log("Smart AI Answer:", answer);
     
 
     if (answer !== null) {
@@ -9383,13 +9480,13 @@ return;
     }
 
    // Try ordinary arithmetic
-if (/^[0-9+\-*/().%\s]+$/.test(mathCore)) {
+if (/^[0-9+\-*/().%\s]+$/.test(finalCore)) {
 
     try {
 
         const value = Function(
-            '"use strict"; return (' + mathCore + ')'
-        )();
+    '"use strict"; return (' + finalCore + ')'
+)();
 
         if (Number.isFinite(value)) {
 
@@ -9419,11 +9516,318 @@ saveSmartHistory(rawInput, "Question not understood yet.");
    🤖 SMART AI ENGINE
    ========================================================= */
 
+
+// ===== SOUHARDO PERCENTAGE ENGINE =====
+
+function smartPercentageEngine(input) {
+
+    const text = String(input).toLowerCase();
+
+    // Increase by percentage
+    let match = text.match(
+        /increase\s+(\d+(?:\.\d+)?)\s+by\s+(\d+(?:\.\d+)?)\s*%/
+    );
+
+    if (match) {
+        const number = Number(match[1]);
+        const percent = Number(match[2]);
+
+        return number + (number * percent / 100);
+    }
+
+    // Decrease by percentage
+    match = text.match(
+        /decrease\s+(\d+(?:\.\d+)?)\s+by\s+(\d+(?:\.\d+)?)\s*%/
+    );
+
+    if (match) {
+        const number = Number(match[1]);
+        const percent = Number(match[2]);
+
+        return number - (number * percent / 100);
+    }
+
+    // Percentage of a number
+    match = text.match(
+        /(\d+(?:\.\d+)?)\s*%\s*of\s*(\d+(?:\.\d+)?)/
+    );
+
+    if (match) {
+        return Number(match[1]) * Number(match[2]) / 100;
+    }
+
+    return null;
+}
+
+
+// ===== SOUHARDO SQUARE ENGINE =====
+
+function smartSquareEngine(input) {
+
+    const text = String(input).toLowerCase();
+
+    // Square root
+    let match = text.match(
+        /(?:square root of|sqrt)\s*(\d+(?:\.\d+)?)/
+    );
+
+    if (match) {
+        return Math.sqrt(Number(match[1]));
+    }
+
+    // Square of a number
+    match = text.match(
+        /(?:square of|square)\s*(\d+(?:\.\d+)?)/
+    );
+
+    if (match) {
+        const number = Number(match[1]);
+        return number * number;
+    }
+
+    return null;
+}
+
+
+// ===== SOUHARDO POWER ENGINE =====
+
+function smartPowerEngine(input) {
+
+    const text = String(input).toLowerCase();
+
+    const match = text.match(
+        /(\d+(?:\.\d+)?)\s*(?:power|raised to|to the power of)\s*(\d+(?:\.\d+)?)/
+    );
+
+    if (match) {
+
+        const base = Number(match[1]);
+        const exponent = Number(match[2]);
+
+        return Math.pow(base, exponent);
+    }
+
+    return null;
+}
+    
+// ===== SOUHARDO FRACTION ENGINE =====
+
+function smartFractionEngine(input) {
+
+    const text = String(input).toLowerCase();
+
+    // Half of a number
+    let match = text.match(/half of\s+(\d+(?:\.\d+)?)/);
+
+    if (match) {
+        return Number(match[1]) / 2;
+    }
+
+    // One third of a number
+    match = text.match(/one third of\s+(\d+(?:\.\d+)?)/);
+
+    if (match) {
+        return Number(match[1]) / 3;
+    }
+
+    // One quarter of a number
+    match = text.match(/one quarter of\s+(\d+(?:\.\d+)?)/);
+
+    if (match) {
+        return Number(match[1]) / 4;
+    }
+
+    return null;
+}
+
+
+// ===== SOUHARDO WORD ARITHMETIC ENGINE =====
+
+function smartWordArithmeticEngine(input) {
+
+    const text = String(input).toLowerCase();
+
+    let match;
+
+    // Add
+    match = text.match(
+        /add\s+(\d+(?:\.\d+)?)\s+and\s+(\d+(?:\.\d+)?)/
+    );
+
+    if (match) {
+        return Number(match[1]) + Number(match[2]);
+    }
+
+    // Subtract
+    match = text.match(
+        /subtract\s+(\d+(?:\.\d+)?)\s+from\s+(\d+(?:\.\d+)?)/
+    );
+
+    if (match) {
+        return Number(match[2]) - Number(match[1]);
+    }
+
+    // Multiply
+    match = text.match(
+        /multiply\s+(\d+(?:\.\d+)?)\s+by\s+(\d+(?:\.\d+)?)/
+    );
+
+    if (match) {
+        return Number(match[1]) * Number(match[2]);
+    }
+
+    // Divide
+    match = text.match(
+        /divide\s+(\d+(?:\.\d+)?)\s+by\s+(\d+(?:\.\d+)?)/
+    );
+
+    if (match && Number(match[2]) !== 0) {
+        return Number(match[1]) / Number(match[2]);
+    }
+
+    return null;
+}
+
+
+
+
+    // ===== SOUHARDO MATH LANGUAGE ENGINE =====
+
+function smartMathLanguageEngine(text) {
+
+    let cleaned = String(text).toLowerCase();
+
+    cleaned = cleaned.replace(/\bplus\b/g, "+");
+    cleaned = cleaned.replace(/\bminus\b/g, "-");
+    cleaned = cleaned.replace(/\b(times|multiplied by)\b/g, "*");
+    cleaned = cleaned.replace(/\b(divided by|over)\b/g, "/");
+
+    return cleaned;
+}
+
+
+    // ===== SOUHARDO COMPARISON ENGINE =====
+
+function smartComparisonEngine(input) {
+
+    const text = String(input).toLowerCase();
+
+    let match = text.match(
+        /(?:compare|which is bigger|which is greater)\s+(\d+(?:\.\d+)?)\s+(?:and|or|with)\s+(\d+(?:\.\d+)?)/
+    );
+
+    if (!match) {
+        match = text.match(
+            /is\s+(\d+(?:\.\d+)?)\s+equal to\s+(\d+(?:\.\d+)?)/
+        );
+    }
+
+    if (!match) return null;
+
+    const a = Number(match[1]);
+    const b = Number(match[2]);
+
+    if (a > b) return `${a} is greater than ${b}`;
+    if (a < b) return `${b} is greater than ${a}`;
+
+    return `${a} and ${b} are equal`;
+}
+    
+    
+// ===== SOUHARDO NUMBER WORD ENGINE =====
+    
+
+// ===== SOUHARDO NUMBER WORD ENGINE =====
+    
+
+
+function smartNumberWordEngine(text) {
+
+    const small = {
+        zero: 0, one: 1, two: 2, three: 3,
+        four: 4, five: 5, six: 6, seven: 7,
+        eight: 8, nine: 9, ten: 10,
+        eleven: 11, twelve: 12, thirteen: 13,
+        fourteen: 14, fifteen: 15, sixteen: 16,
+        seventeen: 17, eighteen: 18, nineteen: 19
+    };
+
+    const tens = {
+        twenty: 20, thirty: 30, forty: 40,
+        fifty: 50, sixty: 60, seventy: 70,
+        eighty: 80, ninety: 90
+    };
+
+    const scales = {
+        hundred: 100,
+        thousand: 1000,
+        million: 1000000,
+        billion: 1000000000,
+        trillion: 1000000000000
+    };
+
+    const numberWords =
+        "zero|one|two|three|four|five|six|seven|eight|nine|" +
+        "ten|eleven|twelve|thirteen|fourteen|fifteen|" +
+        "sixteen|seventeen|eighteen|nineteen|" +
+        "twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety";
+
+    const pattern = new RegExp(
+        "\\b(?:(?:" + numberWords +
+        "|hundred|thousand|million|billion|trillion)" +
+        "[\\s-]+)*(?:" + numberWords +
+        "|hundred|thousand|million|billion|trillion)\\b",
+        "gi"
+    );
+
+    function parseNumber(phrase) {
+
+        const words = phrase.toLowerCase()
+            .replace(/-/g, " ")
+            .split(/\s+/)
+            .filter(word => word !== "and");
+
+        let total = 0;
+        let current = 0;
+
+        for (const word of words) {
+
+            if (small[word] !== undefined) {
+                current += small[word];
+            }
+            else if (tens[word] !== undefined) {
+                current += tens[word];
+            }
+            else if (word === "hundred") {
+                current = Math.max(1, current) * 100;
+            }
+            else if (scales[word] > 100) {
+
+                total += Math.max(1, current) * scales[word];
+                current = 0;
+            }
+        }
+
+        return total + current;
+    }
+
+    return String(text).replace(pattern, phrase => {
+
+        const value = parseNumber(phrase);
+
+        if (Number.isFinite(value) && value <= 1000000000000) {
+            return String(value);
+        }
+
+        return phrase;
+    });
+}
+
+    
+    
 function smartAI(input){
 
     let text = smartClean(input);
-
-
 
         /* =========================================
        INCREASE BY PERCENTAGE
