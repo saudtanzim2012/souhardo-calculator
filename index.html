@@ -9281,6 +9281,11 @@ function extractMathCore(text) {
         " "
     );
 
+
+    // Remove punctuation except math operators
+cleaned = cleaned.replace(/[?!,;:]/g, " ");
+    
+
     // Clean extra spaces
     cleaned = cleaned.replace(/\s+/g, " ").trim();
 
