@@ -9266,6 +9266,28 @@ function askMathAI(question) {
 /* ===== SMART CALCULATOR ===== */
     
 let smartCalculationVersion = 0;
+
+
+
+// ===== SOUHARDO KEYWORD EXTRACTION ENGINE =====
+
+function extractMathCore(text) {
+
+    let cleaned = String(text || "").toLowerCase();
+
+    // Remove unnecessary conversational words
+    cleaned = cleaned.replace(
+        /\b(hey|bro|please|kindly|can you|could you|would you|tell me|give me|i want to know|what is|what's|calculate|compute|evaluate)\b/gi,
+        " "
+    );
+
+    // Clean extra spaces
+    cleaned = cleaned.replace(/\s+/g, " ").trim();
+
+    return cleaned;
+}
+
+    
     
 function smartCalculate() {
 
@@ -9280,6 +9302,7 @@ function smartCalculate() {
     const rawInput = inputBox.value.trim();
 
     const input = normalizeSmartInput(rawInput);
+    const mathCore = extractMathCore(input);
 
     showSmartDetails("", "");
 
@@ -9333,7 +9356,8 @@ return;
     
     
     // First try existing commands
-    const answer = smartAI(input);
+    const answer = smartAI(mathCore);
+    
 
     if (answer !== null) {
 
@@ -9348,26 +9372,26 @@ return;
         return;
     }
 
-    // Try ordinary arithmetic
-    if (/^[0-9+\-*/().%\s]+$/.test(input)) {
+   // Try ordinary arithmetic
+if (/^[0-9+\-*/().%\s]+$/.test(mathCore)) {
 
-        try {
+    try {
 
-            const value = Function(
-                '"use strict"; return (' + input + ')'
-            )();
+        const value = Function(
+            '"use strict"; return (' + mathCore + ')'
+        )();
 
-            if (Number.isFinite(value)) {
+        if (Number.isFinite(value)) {
 
-                result.innerHTML =
-                    `<b>Answer = ${value}</b>`;
+            result.innerHTML =
+                `<b>Answer = ${value}</b>`;
 
-                saveSmartHistory(rawInput, String(value));
-                return;
-            }
+            saveSmartHistory(rawInput, String(value));
+            return;
+        }
 
-        } catch (error) {}
-    }
+    } catch (error) {}
+}
 
     // Unknown question goes to AI
     result.textContent = "AI is solving your question...";
