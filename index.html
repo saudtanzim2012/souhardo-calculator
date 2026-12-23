@@ -9611,6 +9611,16 @@ const mathCore = extractMathCore(input);
     // Convert English number words into digits
 const numberCore = smartNumberWordEngine(mathCore);
 const finalCore = smartMathLanguageEngine(numberCore);
+
+
+    // ===== SMART UNIT CONVERTER =====
+const unitAnswer = smartUnitConverter(finalCore);
+
+if (unitAnswer !== null) {
+    result.innerHTML = `<b>Answer = ${unitAnswer}</b>`;
+    saveSmartHistory(rawInput, String(unitAnswer));
+    return;
+}
     
 
     console.log("Original Input:", rawInput);
@@ -10632,7 +10642,145 @@ if (match) {
     }
 }
 
+// ===== SMART UNIT CONVERTER ENGINE =====
+function smartUnitConverter(input) {
 
+    const text = String(input).toLowerCase().trim();
+
+    const match = text.match(
+        /^(?:convert\s+)?(-?\d+(?:\.\d+)?)\s*(?:degrees?\s+)?([a-z]+)\s+to\s+(?:degrees?\s+)?([a-z]+)$/
+    );
+
+    if (!match) return null;
+
+    const value = Number(match[1]);
+    const from = match[2];
+    const to = match[3];
+
+    // Unit aliases
+    const aliases = {
+        km: "km",
+        kilometer: "km",
+        kilometers: "km",
+        kilometre: "km",
+        kilometres: "km",
+
+        m: "m",
+        meter: "m",
+        meters: "m",
+        metre: "m",
+        metres: "m",
+
+        cm: "cm",
+        centimeter: "cm",
+        centimeters: "cm",
+        centimetre: "cm",
+        centimetres: "cm",
+
+        mm: "mm",
+        millimeter: "mm",
+        millimeters: "mm",
+
+        kg: "kg",
+        kilogram: "kg",
+        kilograms: "kg",
+
+        g: "g",
+        gram: "g",
+        grams: "g",
+
+        mg: "mg",
+        milligram: "mg",
+        milligrams: "mg",
+
+        h: "hour",
+        hr: "hour",
+        hour: "hour",
+        hours: "hour",
+
+        min: "minute",
+        minute: "minute",
+        minutes: "minute",
+
+        s: "second",
+        sec: "second",
+        second: "second",
+        seconds: "second",
+
+        c: "celsius",
+        celsius: "celsius",
+        f: "fahrenheit",
+        fahrenheit: "fahrenheit"
+    };
+
+    const fromUnit = aliases[from];
+    const toUnit = aliases[to];
+
+    if (!fromUnit || !toUnit) return null;
+
+    // Temperature conversion
+    if (
+        ["celsius", "fahrenheit"].includes(fromUnit) &&
+        ["celsius", "fahrenheit"].includes(toUnit)
+    ) {
+
+        let answer = value;
+
+        if (fromUnit === "celsius" && toUnit === "fahrenheit") {
+            answer = (value * 9 / 5) + 32;
+        }
+
+        if (fromUnit === "fahrenheit" && toUnit === "celsius") {
+            answer = (value - 32) * 5 / 9;
+        }
+
+        return `${Number(answer.toFixed(10))} ${toUnit}`;
+    }
+
+    // Conversion groups
+    const units = {
+
+        length: {
+            km: 1000,
+            m: 1,
+            cm: 0.01,
+            mm: 0.001
+        },
+
+        weight: {
+            kg: 1000,
+            g: 1,
+            mg: 0.001
+        },
+
+        time: {
+            hour: 3600,
+            minute: 60,
+            second: 1
+        }
+    };
+
+    let group = null;
+
+    for (const category of Object.values(units)) {
+        if (
+            category[fromUnit] !== undefined &&
+            category[toUnit] !== undefined
+        ) {
+            group = category;
+            break;
+        }
+    }
+
+    if (!group) return null;
+
+    const answer =
+        value * group[fromUnit] / group[toUnit];
+
+    return `${Number(answer.toFixed(10))} ${toUnit}`;
+}
+
+    
 // ===== SOUHARDO WORD ARITHMETIC ENGINE =====
 
 function smartWordArithmeticEngine(input) {
