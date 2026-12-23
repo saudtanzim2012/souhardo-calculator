@@ -7783,25 +7783,62 @@ function insertAns() {
     const text = result.innerText || result.textContent || "";
 
 
-    // Currency name to ISO code
-let normalizedText = text.toLowerCase();
-
+  // Currency name to ISO code
 const currencyAliases = {
     "dollar": "usd",
     "dollars": "usd",
     "us dollar": "usd",
+    "american dollar": "usd",
+    "usa": "usd",
+    "america": "usd",
+    "united states": "usd",
     "euro": "eur",
     "euros": "eur",
     "pound": "gbp",
     "pounds": "gbp",
+    "british pound": "gbp",
+    "uk": "gbp",
+    "britain": "gbp",
+    "united kingdom": "gbp",
     "yen": "jpy",
-    "taka": "bdt"
+    "japanese yen": "jpy",
+    "japan": "jpy",
+    "taka": "bdt",
+    "bangladeshi taka": "bdt",
+    "bangladesh": "bdt",
+    "argentina": "ars",
+    "argentine": "ars",
+    "argentine currency": "ars",
+    "argentine peso": "ars",
+    "india": "inr",
+    "indian": "inr",
+    "indian rupee": "inr",
+    "pakistan": "pkr",
+    "pakistani rupee": "pkr",
+    "canada": "cad",
+    "canadian dollar": "cad",
+    "australia": "aud",
+    "australian dollar": "aud",
+    "china": "cny",
+    "chinese yuan": "cny",
+    "south korea": "krw",
+    "korean won": "krw"
 };
 
-for (const [name, code] of Object.entries(currencyAliases)) {
+let normalizedText = text.toLowerCase();
+
+const aliasNames = Object.keys(currencyAliases)
+    .sort((a, b) => b.length - a.length);
+
+for (const name of aliasNames) {
+    const escapedName = name.replace(
+        /[.*+?^${}()|[\]\\]/g,
+        "\\$&"
+    );
+
     normalizedText = normalizedText.replace(
-        new RegExp("\\b" + name + "\\b", "gi"),
-        code
+        new RegExp("\\b" + escapedName + "\\b", "gi"),
+        currencyAliases[name]
     );
 }
     
@@ -11044,16 +11081,52 @@ async function smartCurrencyConverter(input) {
         "vanuatu vatu": "vuv"
     };
 
-    // Replace currency names with codes
-    for (const [name, code] of Object.entries(aliases)) {
-        text = text.replace(
-            new RegExp("\\b" + name + "\\b", "gi"),
-            code
-        );
-    }
+   // Replace currency names and country names with codes
+const countryAliases = {
+    "argentina": "ars",
+    "argentine": "ars",
+    "argentine currency": "ars",
+    "japan": "jpy",
+    "india": "inr",
+    "bangladesh": "bdt",
+    "pakistan": "pkr",
+    "united states": "usd",
+    "america": "usd",
+    "usa": "usd",
+    "united kingdom": "gbp",
+    "britain": "gbp",
+    "uk": "gbp",
+    "canada": "cad",
+    "australia": "aud",
+    "china": "cny",
+    "south korea": "krw"
+};
+
+const allAliases = {
+    ...aliases,
+    ...countryAliases
+};
+
+const aliasNames = Object.keys(allAliases)
+    .sort((a, b) => b.length - a.length);
+
+for (const name of aliasNames) {
+    const escapedName = name.replace(
+        /[.*+?^${}()|[\]\\]/g,
+        "\\$&"
+    );
+
+    text = text.replace(
+        new RegExp("\\b" + escapedName + "\\b", "gi"),
+        allAliases[name]
+    );
+}
+
+const normalizedText = text;
+    
     
 
-   // Currency code format
+// Currency code format
 const match = text.match(
     /^(?:convert\s+)?(\d+(?:\.\d+)?)\s+([a-z]{3})\s+(?:to|in)\s+([a-z]{3})$/i
 );
@@ -11115,11 +11188,15 @@ const symbolAliases = {
 
 let amount, from, to;
 
-if (match) {
+const currencyMatch = normalizedText.match(
+    /^(?:convert\s+)?(\d+(?:\.\d+)?)\s+([a-z]{3})\s+(?:to|in)\s+([a-z]{3})$/i
+);
 
-    amount = Number(match[1]);
-    from = match[2].toUpperCase();
-    to = match[3].toUpperCase();
+if (currencyMatch) {
+
+    amount = Number(currencyMatch[1]);
+    from = currencyMatch[2].toUpperCase();
+    to = currencyMatch[3].toUpperCase();
 
 } else if (symbolMatch) {
 
@@ -11141,16 +11218,15 @@ if (match) {
     return null;
 }
 
-if (!from) return null;
+if (!from || !to) return null;
 
-
-    if (!Number.isFinite(amount) || amount < 0) {
+if (!Number.isFinite(amount) || amount < 0) {
     return {
         error: "Please enter a valid amount."
     };
 }
-
     
+
 // Same currency
 if (from === to) {
     return {
