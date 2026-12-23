@@ -7098,10 +7098,11 @@ const safeExpression = expression
     .replace(/Math\.(sqrt|cbrt|sin|cos|tan|log10|log|pow|abs|sign)/g, "")
     .replace(/Math\.PI/g, "");
 
+console.log("SAFE DEBUG:", safeExpression);
+
 if (!/^[0-9+\-*/().\s%]*$/.test(safeExpression)) {
     throw new Error("Invalid characters");
 }
-
         
         const answer = Function(
             '"use strict"; return (' +
