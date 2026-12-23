@@ -10558,25 +10558,22 @@ function smartFractionEngine(input) {
     if (match) {
         expression = `(${match[1]})+(${match[2]})`;
     }
+    
 
-    // Subtract: Subtract 1/4 from 3/4
-    match = expression.match(
-        new RegExp("^subtract\\s+" + fraction + "\\s+from\\s+" + fraction + "$", "i")
-    );
+  // Subtract fractions
+match = expression.match(
+    new RegExp(
+        "^subtract\\s+" + fraction +
+        "\\s+from\\s+" + fraction + "$",
+        "i"
+    )
+);
 
-    if (match) {
-        expression = `(${match[2]})-(${match[1]})`;
-    }
-
-    // Multiply: Multiply 3/4 by 1/2
-    match = expression.match(
-        new RegExp("^multiply\\s+" + fraction + "\\s+by\\s+" + fraction + "$", "i")
-    );
-
-    if (match) {
-        expression = `(${match[1]})*(${match[2]})`;
-    }
-
+if (match) {
+    expression = `(${match[2]})-(${match[1]})`;
+}
+    
+    
     // Divide: Divide 3/4 by 1/2
     match = expression.match(
         new RegExp("^divide\\s+" + fraction + "\\s+by\\s+" + fraction + "$", "i")
