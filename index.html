@@ -14995,7 +14995,27 @@ window.root = root;
 window.startVoice = startVoiceNew;
 
 window.calcKey = calcKey;
-window.clearCalc = clearCalc;
+    
+window.clearCalc = function clearCalc() {
+
+    const input = getCalcInput();
+    const result = document.getElementById("result");
+
+    if (!input) return;
+
+    input.value = "";
+
+    if (typeof nthRootPending !== "undefined") {
+        nthRootPending = false;
+    }
+
+    if (result) {
+        result.textContent = "Answer =";
+    }
+
+    input.focus();
+};
+    
 window.backspaceCalc = backspaceCalc;
    
     
