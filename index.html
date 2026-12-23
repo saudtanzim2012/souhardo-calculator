@@ -10513,6 +10513,9 @@ function smartPowerEngine(input) {
 
 // ===== SOUHARDO ADVANCED FRACTION ENGINE =====
 
+
+// ===== SMART FRACTION ENGINE =====
+
 function smartFractionEngine(input) {
 
     const text = String(input).toLowerCase().trim();
@@ -10535,7 +10538,7 @@ function smartFractionEngine(input) {
     );
     if (match) return Number(match[1]) / 4;
 
-    // Keep the existing Simplify engine working
+    // Preserve simplify engine
     if (/^(?:simplify|reduce)\b/.test(text)) {
         return null;
     }
@@ -10545,39 +10548,38 @@ function smartFractionEngine(input) {
         .replace(/[?]+$/g, "")
         .trim();
 
-    const numberToken =
-        "[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:\\s*\\/\\s*[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+))?";
+    const fraction = "(-?\\d+(?:\\.\\d+)?\\s*\\/\\s*-?\\d+(?:\\.\\d+)?)";
 
-    // Add fractions
+    // Add: Add 3/4 and 1/4
     match = expression.match(
-        new RegExp("^add\\s+(" + numberToken + ")\\s+and\\s+(" + numberToken + ")$")
+        new RegExp("^add\\s+" + fraction + "\\s+and\\s+" + fraction + "$", "i")
     );
 
     if (match) {
         expression = `(${match[1]})+(${match[2]})`;
     }
 
-    // Subtract fractions
+    // Subtract: Subtract 1/4 from 3/4
     match = expression.match(
-        new RegExp("^subtract\\s+(" + numberToken + ")\\s+from\\s+(" + numberToken + ")$")
+        new RegExp("^subtract\\s+" + fraction + "\\s+from\\s+" + fraction + "$", "i")
     );
 
     if (match) {
         expression = `(${match[2]})-(${match[1]})`;
     }
 
-    // Multiply fractions
+    // Multiply: Multiply 3/4 by 1/2
     match = expression.match(
-        new RegExp("^multiply\\s+(" + numberToken + ")\\s+by\\s+(" + numberToken + ")$")
+        new RegExp("^multiply\\s+" + fraction + "\\s+by\\s+" + fraction + "$", "i")
     );
 
     if (match) {
         expression = `(${match[1]})*(${match[2]})`;
     }
 
-    // Divide fractions
+    // Divide: Divide 3/4 by 1/2
     match = expression.match(
-        new RegExp("^divide\\s+(" + numberToken + ")\\s+by\\s+(" + numberToken + ")$")
+        new RegExp("^divide\\s+" + fraction + "\\s+by\\s+" + fraction + "$", "i")
     );
 
     if (match) {
@@ -10589,22 +10591,21 @@ function smartFractionEngine(input) {
         .replace(/\bplus\b/g, "+")
         .replace(/\bminus\b/g, "-")
         .replace(/\b(times|multiplied by)\b/g, "*")
-        .replace(/\b(divided by)\b/g, "/")
+        .replace(/\bdivided by\b/g, "/")
         .replace(/×/g, "*")
         .replace(/÷/g, "/");
 
-    // Only process expressions containing fractions
+    // Only process fractions
     if (!expression.includes("/")) {
         return null;
     }
 
-    // Validate mathematical expression
+    // Validate
     if (!/^[0-9+\-*/().\s]+$/.test(expression)) {
         return null;
     }
 
     try {
-
         const answer = Function(
             '"use strict"; return (' + expression + ')'
         )();
