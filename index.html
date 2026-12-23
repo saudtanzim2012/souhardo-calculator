@@ -10258,7 +10258,7 @@ if (shortSubtract && currentValue !== null) {
 
     
 
-function smartCalculate() {
+async function smartCalculate() {
 
     const inputBox = document.getElementById("smartInput");
 
@@ -10327,6 +10327,55 @@ function smartCalculate() {
         );
     }
 
+
+
+
+    // ===== SMART CURRENCY CONVERTER =====
+
+const currencyResult = await smartCurrencyConverter(contextInput);
+
+if (currencyResult !== null) {
+
+    const resultBox = document.getElementById("smartResult");
+
+    if (currencyResult.error) {
+        resultBox.textContent = currencyResult.error;
+        return;
+    }
+
+    const formattedAnswer =
+        Number(currencyResult.answer.toFixed(4)).toLocaleString();
+
+    resultBox.innerHTML = `
+        <b>Answer = ${formattedAnswer} ${currencyResult.to}</b>
+        <br>
+        <small>
+            Exchange Rate: 1 ${currencyResult.from}
+            = ${currencyResult.rate} ${currencyResult.to}
+        </small>
+        <br>
+        <small>Updated: ${currencyResult.updated}</small>
+        <br>
+        <small>
+            Rates by
+            <a href="https://www.exchangerate-api.com/docs/free"
+               target="_blank" rel="noopener">
+               ExchangeRate-API
+            </a>
+        </small>
+    `;
+
+    saveSmartHistory(
+        originalInput,
+        `${formattedAnswer} ${currencyResult.to}`
+    );
+
+    smartContextLastAnswer = null;
+
+    return;
+}
+
+    
     // ==================================
     // RUN THE EXISTING CALCULATOR
     // ==================================
@@ -10841,6 +10890,91 @@ function smartUnitConverter(input) {
     }
 
     return null;
+}
+
+
+ 
+// ===== SOUHARDO SMART CURRENCY ENGINE =====
+async function smartCurrencyConverter(input) {
+
+    const text = String(input).trim();
+
+    const match = text.match(
+        /^(?:convert\s+)?(\d+(?:\.\d+)?)\s+([a-z]{3})\s+to\s+([a-z]{3})$/i
+    );
+
+    if (!match) return null;
+
+    const amount = Number(match[1]);
+    const from = match[2].toUpperCase();
+    const to = match[3].toUpperCase();
+
+    if (from === to) {
+        return {
+            answer: amount,
+            from,
+            to,
+            rate: 1,
+            updated: "No conversion needed"
+        };
+    }
+
+    try {
+
+        // Cache rates for 24 hours
+        const cache =
+            smartCurrencyConverter.rateCache ||
+            (smartCurrencyConverter.rateCache = {});
+
+        let data = cache[from];
+
+        if (
+            !data ||
+            Date.now() - data.fetchedAt > 24 * 60 * 60 * 1000
+        ) {
+
+            const response = await fetch(
+                `https://open.er-api.com/v6/latest/${from}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Currency service unavailable.");
+            }
+
+            data = await response.json();
+
+            if (data.result !== "success") {
+                throw new Error("Unsupported currency code.");
+            }
+
+            cache[from] = {
+                ...data,
+                fetchedAt: Date.now()
+            };
+
+            data = cache[from];
+        }
+
+        const rate = data.rates[to];
+
+        if (typeof rate !== "number") {
+            throw new Error("This currency is not supported.");
+        }
+
+        return {
+            answer: amount * rate,
+            from,
+            to,
+            rate,
+            updated: data.time_last_update_utc
+        };
+
+    } catch (error) {
+
+        return {
+            error: "Currency conversion failed: " + error.message
+        };
+    }
 }
 
 
