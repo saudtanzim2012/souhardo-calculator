@@ -9651,6 +9651,12 @@ function smartUnderstandingEngine(rawInput) {
     
 function smartCalculateCore() {
 
+    const randomResult = smartRandomNumber(input);
+
+if (randomResult !== null) {
+    return randomResult;
+}
+
     const currentVersion = ++smartCalculationVersion;
 
     const inputBox =
@@ -9666,6 +9672,17 @@ const understoodInput = smartUnderstandingEngine(rawInput);
 
 const input = normalizeSmartInput(understoodInput);
 const mathCore = extractMathCore(input);
+
+
+
+    // ===== RANDOM NUMBER GENERATOR =====
+const randomResult = smartRandomNumber(input);
+
+if (randomResult !== null) {
+    result.innerHTML = `<b>Answer = ${randomResult}</b>`;
+    saveSmartHistory(rawInput, String(randomResult));
+    return;
+}
 
 
 
@@ -11504,6 +11521,90 @@ function smartWordArithmeticEngine(input) {
 
     // ===== SOUHARDO MATH LANGUAGE ENGINE =====
 
+
+    // Random Number Generator
+
+// ===== ADVANCED RANDOM NUMBER GENERATOR =====
+
+function smartRandomNumber(input) {
+
+    const text = String(input).toLowerCase().trim();
+
+    const scales = {
+        thousand: 1000n,
+        k: 1000n,
+        million: 1000000n,
+        m: 1000000n,
+        billion: 1000000000n,
+        b: 1000000000n,
+        trillion: 1000000000000n,
+        quadrillion: 1000000000000000n
+    };
+
+    function parseBigAmount(value) {
+
+        value = value.replace(/,/g, "").trim();
+
+        const match = value.match(
+            /^(\d+)\s*(thousand|million|billion|trillion|quadrillion|k|m|b)?$/i
+        );
+
+        if (!match) return null;
+
+        const number = BigInt(match[1]);
+        const unit = (match[2] || "").toLowerCase();
+
+        return number * (scales[unit] || 1n);
+    }
+
+    // Generate a secure random BigInt
+    function randomBigInt(min, max) {
+
+        const range = max - min + 1n;
+
+        if (range <= 1n) return min;
+
+        const bits = range.toString(2).length;
+        const bytes = Math.ceil(bits / 8);
+        const excessBits = bytes * 8 - bits;
+
+        let randomValue;
+
+        do {
+            const array = new Uint8Array(bytes);
+            crypto.getRandomValues(array);
+
+            array[0] &= (255 >> excessBits);
+
+            randomValue = 0n;
+
+            for (const byte of array) {
+                randomValue = (randomValue << 8n) | BigInt(byte);
+            }
+
+        } while (randomValue >= range);
+
+        return min + randomValue;
+    }
+
+    const match = text.match(
+        /^(?:generate\s+|give me\s+|pick\s+)?(?:a\s+)?random(?:\s+integer)?\s+between\s+(.+?)\s+and\s+(.+)$/i
+    );
+
+    if (!match) return null;
+
+    const min = parseBigAmount(match[1]);
+    const max = parseBigAmount(match[2]);
+
+    if (min === null || max === null || min > max) {
+        return null;
+    }
+
+    return randomBigInt(min, max).toString();
+}
+
+
+    
 function smartMathLanguageEngine(text) {
 
     let cleaned = String(text).toLowerCase();
