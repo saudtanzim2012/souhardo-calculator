@@ -6871,22 +6871,30 @@ expression = expression.replace(/π/g, "Math.PI");
 // ===== NTH ROOT CALCULATION =====
 
 expression = expression.replace(
-    /(\d+(?:\.\d+)?)\s*√\s*(\([^()]*\)|-?\d+(?:\.\d+)?)/g,
+    /(\d+(?:\.\d+)?)\s*√\s*(\([^()]*\)|-?(?:\d+(?:\.\d*)?|\.\d+))/g,
     function(match, index, number) {
 
         index = Number(index);
+        number = number.trim();
 
-        if (!Number.isFinite(index) || index <= 0) {
+        if (!Number.isInteger(index) || index <= 0) {
             throw new Error("Invalid root index");
         }
 
-        return `((${number}) < 0 && ${index} % 2 === 0
-            ? NaN
-            : Math.sign(${number}) * Math.pow(Math.abs(${number}), 1/${index}))`;
+        const numericValue = Number(number);
+
+        if (numericValue < 0 && index % 2 === 0) {
+            throw new Error("Invalid root");
+        }
+
+        return numericValue < 0
+            ? `(-Math.pow(Math.abs(${numericValue}), 1/${index}))`
+            : `(Math.pow(${numericValue}, 1/${index}))`;
     }
 );
 
-                
+// Nth root is converted before ordinary square/cube roots.
+        
 // ===== ADVANCED ROOT ENGINE =====
 
 
@@ -6898,6 +6906,18 @@ function convertRootSymbols(source) {
     for (let i = 0; i < source.length; i++) {
 
         const symbol = source[i];
+
+
+        // Skip nth-root symbols already handled by the nth-root engine
+if (
+    symbol === "√" &&
+    i > 0 &&
+    /\d/.test(source[i - 1])
+) {
+    output += symbol;
+    continue;
+}
+        
 
         if (symbol !== "√" && symbol !== "∛") {
             output += symbol;
