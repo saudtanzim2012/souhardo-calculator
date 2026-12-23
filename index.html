@@ -10574,7 +10574,17 @@ match = expression.match(
 if (match) {
     expression = `(${match[2]})-(${match[1]})`;
 }
+
     
+    // Multiply: Multiply 3/4 by 1/2
+match = expression.match(
+    new RegExp("^multiply\\s+" + fraction + "\\s+by\\s+" + fraction + "$", "i")
+);
+
+if (match) {
+    expression = `(${match[1]})*(${match[2]})`;
+}
+
     
     // Divide: Divide 3/4 by 1/2
     match = expression.match(
