@@ -10972,6 +10972,14 @@ async function smartCurrencyConverter(input) {
 
     let text = String(input).trim().toLowerCase();
 
+
+    // Convert shorthand amounts: 2k = 2000, 1.5k = 1500
+text = text.replace(
+    /^(\d+(?:\.\d+)?)k(?=\s)/i,
+    (_, number) => String(Number(number) * 1000)
+);
+    
+
     // Currency aliases
     const aliases = {
         "us dollar": "usd",
