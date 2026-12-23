@@ -6706,6 +6706,8 @@ function getCalcInput() {
 /* ===== INSERT KEY ===== */
 
 
+let nthRootPending = false;
+
 function calcKey(value) {
 
     const input = getCalcInput();
@@ -6713,6 +6715,50 @@ function calcKey(value) {
     if (!input) return;
 
     input.focus();
+
+    // ===== NTH ROOT BUTTON =====
+    if (value === "root(") {
+
+        const start = input.selectionStart ?? input.value.length;
+        const end = input.selectionEnd ?? input.value.length;
+
+        input.value =
+            input.value.substring(0, start) +
+            "x√" +
+            input.value.substring(end);
+
+        // Select only x
+        input.setSelectionRange(start, start + 1);
+
+        nthRootPending = true;
+
+        return;
+    }
+
+    // ===== REPLACE X WITH FIRST NUMBER =====
+    if (nthRootPending && /^\d$/.test(value)) {
+
+        const start = input.selectionStart ?? 0;
+        const end = input.selectionEnd ?? start;
+
+        input.value =
+            input.value.substring(0, start) +
+            value +
+            input.value.substring(end);
+
+        const rootPosition = input.value.indexOf("√", start);
+
+        input.setSelectionRange(
+            rootPosition + 1,
+            rootPosition + 1
+        );
+
+        nthRootPending = false;
+
+        calculateExpression(false, true);
+
+        return;
+    }
 
     const start = input.selectionStart ?? input.value.length;
     const end = input.selectionEnd ?? input.value.length;
@@ -6724,36 +6770,13 @@ function calcKey(value) {
 
     const newPosition = start + value.length;
 
-    input.setSelectionRange(
-        newPosition,
-        newPosition
-    );
+    input.setSelectionRange(newPosition, newPosition);
 
-    // ===== AUTO CALCULATE =====
     calculateExpression(false, true);
-
 }
-    
+
 window.calcKey = calcKey;
-
-/* ===== CLEAR ===== */
-
-function clearCalc() {
-
-    const input = getCalcInput();
-    const result = document.getElementById("result");
-
-    if (!input) return;
-
-    input.value = "";
-
-    if (result) {
-        result.textContent = "Answer =";
-    }
-
-    input.focus();
-}
-
+    
 
 /* ===== BACKSPACE ===== */
 
@@ -6866,7 +6889,26 @@ if (/[+\-*/]$/.test(expression)) {
 expression = expression.replace(/π/g, "Math.PI");
         
         
-       
+// ===== NTH ROOT CALCULATION =====
+
+expression = expression.replace(
+    /(\d+(?:\.\d+)?)\s*√\s*(\([^()]*\)|-?\d+(?:\.\d+)?)/g,
+    function(match, index, number) {
+
+        index = Number(index);
+
+        if (!Number.isFinite(index) || index <= 0) {
+            throw new Error("Invalid root index");
+        }
+
+        return `((${number}) < 0 && ${index} % 2 === 0
+            ? NaN
+            : Math.sign(${number}) * Math.pow(Math.abs(${number}), 1/${index}))`;
+    }
+);
+
+        
+        
 // ===== ADVANCED ROOT ENGINE =====
 
 function convertRootSymbols(source) {
@@ -17041,6 +17083,7 @@ function handleSmartImage(input) {
     openSmartCropEditor(file);
 
     input.value = "";
+    nthRootPending = false;
 }
 
 
