@@ -6708,39 +6708,29 @@ function getCalcInput() {
 
 let nthRootPending = false;
 
+let nthRootPending = false;
+
 function calcKey(value) {
-
     const input = getCalcInput();
-
     if (!input) return;
 
     input.focus();
 
-    // ===== NTH ROOT BUTTON =====
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? start;
+
     if (value === "root(") {
-
-        const start = input.selectionStart ?? input.value.length;
-        const end = input.selectionEnd ?? input.value.length;
-
         input.value =
             input.value.substring(0, start) +
             "x√" +
             input.value.substring(end);
 
-        // Select only x
         input.setSelectionRange(start, start + 1);
-
         nthRootPending = true;
-
         return;
     }
 
-    // ===== REPLACE X WITH FIRST NUMBER =====
     if (nthRootPending && /^\d$/.test(value)) {
-
-        const start = input.selectionStart ?? 0;
-        const end = input.selectionEnd ?? start;
-
         input.value =
             input.value.substring(0, start) +
             value +
@@ -6748,20 +6738,10 @@ function calcKey(value) {
 
         const rootPosition = input.value.indexOf("√", start);
 
-        input.setSelectionRange(
-            rootPosition + 1,
-            rootPosition + 1
-        );
-
+        input.setSelectionRange(rootPosition + 1, rootPosition + 1);
         nthRootPending = false;
-
-        calculateExpression(false, true);
-
         return;
     }
-
-    const start = input.selectionStart ?? input.value.length;
-    const end = input.selectionEnd ?? input.value.length;
 
     input.value =
         input.value.substring(0, start) +
@@ -6769,7 +6749,6 @@ function calcKey(value) {
         input.value.substring(end);
 
     const newPosition = start + value.length;
-
     input.setSelectionRange(newPosition, newPosition);
 
     calculateExpression(false, true);
@@ -6907,9 +6886,9 @@ expression = expression.replace(
     }
 );
 
-        
-        
+                
 // ===== ADVANCED ROOT ENGINE =====
+
 
 function convertRootSymbols(source) {
 
@@ -7091,7 +7070,7 @@ expression = expression.replace(
         
 // Validate expression
 const safeExpression = expression
-    .replace(/Math\.(sqrt|cbrt|sin|cos|tan|log10|log)/g, "")
+    .replace(/Math\.(sqrt|cbrt|sin|cos|tan|log10|log|pow|abs|sign)/g, "")
     .replace(/Math\.PI/g, "");
 
 if (!/^[0-9+\-*/().\s%]*$/.test(safeExpression)) {
@@ -15004,6 +14983,7 @@ window.clearCalc = function clearCalc() {
     if (!input) return;
 
     input.value = "";
+    nthRootPending = false;
 
     if (typeof nthRootPending !== "undefined") {
         nthRootPending = false;
