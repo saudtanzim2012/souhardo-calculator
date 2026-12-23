@@ -10973,11 +10973,39 @@ async function smartCurrencyConverter(input) {
     let text = String(input).trim().toLowerCase();
 
 
-    // Convert shorthand amounts: 2k = 2000, 1.5k = 1500
+   
+// Convert shorthand amounts into full numbers
+// K = Thousand, M = Million, B = Billion
+// Lakh = 100,000, Crore = 10,000,000
+
+const amountMultipliers = {
+    k: 1e3,
+    thousand: 1e3,
+
+    m: 1e6,
+    mn: 1e6,
+    million: 1e6,
+
+    b: 1e9,
+    bn: 1e9,
+    billion: 1e9,
+
+    lakh: 1e5,
+    lac: 1e5,
+
+    crore: 1e7,
+    cr: 1e7
+};
+
 text = text.replace(
-    /^(\d+(?:\.\d+)?)k(?=\s)/i,
-    (_, number) => String(Number(number) * 1000)
+    /^(\d+(?:\.\d+)?)\s*(billion|million|thousand|crore|lakh|lac|bn|mn|cr|k|m|b)(?=\s)/i,
+    (fullMatch, number, unit) => {
+        return String(
+            Number(number) * amountMultipliers[unit.toLowerCase()]
+        );
+    }
 );
+
     
 
     // Currency aliases
