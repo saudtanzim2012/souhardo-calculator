@@ -10643,142 +10643,195 @@ if (match) {
 }
 
 // ===== SMART UNIT CONVERTER ENGINE =====
+
+// ===== SOUHARDO SMART UNIT CONVERTER PRO =====
 function smartUnitConverter(input) {
 
-    const text = String(input).toLowerCase().trim();
+    const text = String(input)
+        .toLowerCase()
+        .trim()
+        .replace(/,/g, "");
 
     const match = text.match(
-        /^(?:convert\s+)?(-?\d+(?:\.\d+)?)\s*(?:degrees?\s+)?([a-z]+)\s+to\s+(?:degrees?\s+)?([a-z]+)$/
+        /^(?:convert\s+)?(-?\d+(?:\.\d+)?)\s*([a-z°²³/]+)\s+to\s+([a-z°²³/]+)$/i
     );
 
     if (!match) return null;
 
     const value = Number(match[1]);
-    const from = match[2];
-    const to = match[3];
+    const from = match[2].replace(/°/g, "").replace(/²/g, "2").replace(/³/g, "3");
+    const to = match[3].replace(/°/g, "").replace(/²/g, "2").replace(/³/g, "3");
 
-    // Unit aliases
     const aliases = {
-        km: "km",
-        kilometer: "km",
-        kilometers: "km",
-        kilometre: "km",
-        kilometres: "km",
+        kilometer: "km", kilometers: "km", kilometre: "km", kilometres: "km",
+        meter: "m", meters: "m", metre: "m", metres: "m",
+        centimeter: "cm", centimeters: "cm", centimetre: "cm",
+        millimeter: "mm", millimeters: "mm",
+        mile: "mi", miles: "mi",
+        inch: "in", inches: "in",
+        foot: "ft", feet: "ft",
+        yard: "yd", yards: "yd",
 
-        m: "m",
-        meter: "m",
-        meters: "m",
-        metre: "m",
-        metres: "m",
+        kilogram: "kg", kilograms: "kg",
+        gram: "g", grams: "g",
+        milligram: "mg", milligrams: "mg",
+        tonne: "tonne", ton: "tonne",
+        pound: "lb", pounds: "lb",
+        ounce: "oz", ounces: "oz",
 
-        cm: "cm",
-        centimeter: "cm",
-        centimeters: "cm",
-        centimetre: "cm",
-        centimetres: "cm",
+        liter: "l", liters: "l", litre: "l", litres: "l",
+        milliliter: "ml", milliliters: "ml", millilitre: "ml",
+        gallon: "gal", gallons: "gal",
 
-        mm: "mm",
-        millimeter: "mm",
-        millimeters: "mm",
+        hour: "h", hours: "h", hr: "h",
+        minute: "min", minutes: "min",
+        second: "s", seconds: "s", sec: "s",
+        day: "day", days: "day",
+        week: "week", weeks: "week",
+        millisecond: "ms", milliseconds: "ms",
 
-        kg: "kg",
-        kilogram: "kg",
-        kilograms: "kg",
+        "kmh": "km/h", "kph": "km/h",
+        "km/h": "km/h",
+        "mph": "mph",
+        "mps": "m/s", "m/s": "m/s",
+        knot: "knot", knots: "knot",
 
-        g: "g",
-        gram: "g",
-        grams: "g",
+        bit: "bit", bits: "bit",
+        byte: "byte", bytes: "byte",
+        kb: "kb", mb: "mb", gb: "gb", tb: "tb",
+        kib: "kib", mib: "mib", gib: "gib", tib: "tib",
 
-        mg: "mg",
-        milligram: "mg",
-        milligrams: "mg",
+        "squaremeter": "m2", "squaremeters": "m2",
+        "m2": "m2", "cm2": "cm2", "km2": "km2",
+        hectare: "ha", hectares: "ha",
+        acre: "acre", acres: "acre",
 
-        h: "hour",
-        hr: "hour",
-        hour: "hour",
-        hours: "hour",
+        pa: "pa", kpa: "kpa", mpa: "mpa",
+        bar: "bar", atm: "atm", psi: "psi",
 
-        min: "minute",
-        minute: "minute",
-        minutes: "minute",
+        joule: "j", joules: "j",
+        kj: "kj", calorie: "cal", calories: "cal",
+        kcal: "kcal", kwh: "kwh",
 
-        s: "second",
-        sec: "second",
-        second: "second",
-        seconds: "second",
+        watt: "w", watts: "w", kw: "kw",
+        mw: "mw", hp: "hp",
 
-        c: "celsius",
-        celsius: "celsius",
-        f: "fahrenheit",
-        fahrenheit: "fahrenheit"
+        degree: "deg", degrees: "deg",
+        radian: "rad", radians: "rad",
+
+        c: "c", celsius: "c",
+        f: "f", fahrenheit: "f",
+        k: "kelvin", kelvin: "kelvin"
     };
 
-    const fromUnit = aliases[from];
-    const toUnit = aliases[to];
+    const a = aliases[from] || from;
+    const b = aliases[to] || to;
 
-    if (!fromUnit || !toUnit) return null;
+    if (a === b) return `${value} ${b}`;
 
-    // Temperature conversion
-    if (
-        ["celsius", "fahrenheit"].includes(fromUnit) &&
-        ["celsius", "fahrenheit"].includes(toUnit)
-    ) {
+    // Temperature
+    if (["c", "f", "kelvin"].includes(a) &&
+        ["c", "f", "kelvin"].includes(b)) {
 
-        let answer = value;
+        let celsius;
 
-        if (fromUnit === "celsius" && toUnit === "fahrenheit") {
-            answer = (value * 9 / 5) + 32;
-        }
+        if (a === "c") celsius = value;
+        else if (a === "f") celsius = (value - 32) * 5 / 9;
+        else celsius = value - 273.15;
 
-        if (fromUnit === "fahrenheit" && toUnit === "celsius") {
-            answer = (value - 32) * 5 / 9;
-        }
+        let answer;
 
-        return `${Number(answer.toFixed(10))} ${toUnit}`;
+        if (b === "c") answer = celsius;
+        else if (b === "f") answer = celsius * 9 / 5 + 32;
+        else answer = celsius + 273.15;
+
+        return `${Number(answer.toFixed(10))} ${b}`;
     }
 
-    // Conversion groups
-    const units = {
+    // All other units use a common base unit.
+    const categories = {
 
         length: {
-            km: 1000,
-            m: 1,
-            cm: 0.01,
-            mm: 0.001
+            km: 1000, m: 1, cm: 0.01, mm: 0.001,
+            mi: 1609.344, in: 0.0254,
+            ft: 0.3048, yd: 0.9144
         },
 
         weight: {
-            kg: 1000,
-            g: 1,
-            mg: 0.001
+            tonne: 1000000, kg: 1000, g: 1,
+            mg: 0.001, lb: 453.59237, oz: 28.349523125
+        },
+
+        volume: {
+            m3: 1000, l: 1, ml: 0.001,
+            gal: 3.785411784
         },
 
         time: {
-            hour: 3600,
-            minute: 60,
-            second: 1
+            week: 604800, day: 86400,
+            h: 3600, min: 60, s: 1, ms: 0.001
+        },
+
+        speed: {
+            "km/h": 1 / 3.6,
+            "m/s": 1,
+            mph: 0.44704,
+            knot: 0.514444444444
+        },
+
+        data: {
+            bit: 1,
+            byte: 8,
+            kb: 8000,
+            mb: 8000000,
+            gb: 8000000000,
+            tb: 8000000000000,
+            kib: 8192,
+            mib: 8388608,
+            gib: 8589934592,
+            tib: 8796093022208
+        },
+
+        area: {
+            km2: 1000000, m2: 1, cm2: 0.0001,
+            ha: 10000, acre: 4046.8564224
+        },
+
+        pressure: {
+            pa: 1, kpa: 1000, mpa: 1000000,
+            bar: 100000, atm: 101325, psi: 6894.757293
+        },
+
+        energy: {
+            j: 1, kj: 1000, cal: 4.184,
+            kcal: 4184, kwh: 3600000
+        },
+
+        power: {
+            w: 1, kw: 1000, mw: 1000000,
+            hp: 745.699872
+        },
+
+        angle: {
+            deg: 1, rad: 180 / Math.PI
         }
     };
 
-    let group = null;
+    for (const category of Object.values(categories)) {
 
-    for (const category of Object.values(units)) {
         if (
-            category[fromUnit] !== undefined &&
-            category[toUnit] !== undefined
+            category[a] !== undefined &&
+            category[b] !== undefined
         ) {
-            group = category;
-            break;
+            const answer = value * category[a] / category[b];
+
+            return `${Number(answer.toFixed(10))} ${b}`;
         }
     }
 
-    if (!group) return null;
-
-    const answer =
-        value * group[fromUnit] / group[toUnit];
-
-    return `${Number(answer.toFixed(10))} ${toUnit}`;
+    return null;
 }
+
 
     
 // ===== SOUHARDO WORD ARITHMETIC ENGINE =====
