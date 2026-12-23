@@ -10430,38 +10430,41 @@ function smartPercentageEngine(input) {
 }
 
 
+
 // ===== SOUHARDO SQUARE ENGINE =====
 
 function smartSquareEngine(input) {
 
-    const text = String(input).toLowerCase();
+    let text = String(input).toLowerCase();
 
+    // ===== NTH ROOT =====
+    // Example: root(3,125) = 5
 
-   // Nth Root: root(index, number)
-expression = expression.replace(
-    /\broot\(\s*(\d+)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)/gi,
-    function(match, index, number) {
-        index = Number(index);
-        number = Number(number);
+    let match = text.match(
+        /root\(\s*(\d+)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)/i
+    );
+
+    if (match) {
+        const index = Number(match[1]);
+        const number = Number(match[2]);
 
         if (
             index <= 0 ||
             (number < 0 && index % 2 === 0)
         ) {
-            throw new Error("Invalid root");
+            return null;
         }
 
         if (number < 0) {
-            return `(-(${Math.abs(number)}**(1/${index})))`;
+            return -Math.pow(Math.abs(number), 1 / index);
         }
 
-        return `((${number})**(1/${index}))`;
+        return Math.pow(number, 1 / index);
     }
-);
-    
 
-    // Square root
-    let match = text.match(
+    // ===== SQUARE ROOT =====
+
+    match = text.match(
         /(?:square root of|sqrt)\s*(\d+(?:\.\d+)?)/
     );
 
@@ -10469,30 +10472,8 @@ expression = expression.replace(
         return Math.sqrt(Number(match[1]));
     }
 
-    // ===== NTH ROOT =====
-// Example: root(3,125) = 5
+    // ===== SQUARE OF A NUMBER =====
 
-expression = expression.replace(
-    /root\(\s*([^,()]+)\s*,\s*([^()]+)\)/gi,
-    function(match, index, number) {
-
-        index = Number(index);
-        number = Number(number);
-
-        if (
-            !Number.isFinite(index) ||
-            !Number.isFinite(number) ||
-            index === 0
-        ) {
-            throw new Error("Invalid root");
-        }
-
-        return "Math.pow(" + number + ",1/(" + index + "))";
-    }
-);
-    
-
-    // Square of a number
     match = text.match(
         /(?:square of|square)\s*(\d+(?:\.\d+)?)/
     );
@@ -10505,7 +10486,7 @@ expression = expression.replace(
     return null;
 }
 
-
+    
 // ===== SOUHARDO POWER ENGINE =====
 
 function smartPowerEngine(input) {
