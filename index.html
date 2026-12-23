@@ -10653,9 +10653,8 @@ function smartUnitConverter(input) {
         .replace(/,/g, "");
 
     const match = text.match(
-        /^(?:convert\s+)?(-?\d+(?:\.\d+)?)\s*([a-z°²³/]+)\s+to\s+([a-z°²³/]+)$/i
-    );
-
+    /^(?:convert\s+)?(-?\d+(?:\.\d+)?)\s*([a-z°²³/]+)\s+to\s+([a-z°²³/²³]+)$/i
+);
     if (!match) return null;
 
     const value = Number(match[1]);
@@ -10663,6 +10662,18 @@ function smartUnitConverter(input) {
     const to = match[3].replace(/°/g, "").replace(/²/g, "2").replace(/³/g, "3");
 
     const aliases = {
+
+        // Area aliases
+"m²": "m2",
+"squaremeter": "m2",
+"squaremeters": "m2",
+"sqmeter": "m2",
+"sqmeters": "m2",
+
+// Power aliases
+"horsepower": "hp",
+"horsepowers": "hp",
+        
         kilometer: "km", kilometers: "km", kilometre: "km", kilometres: "km",
         meter: "m", meters: "m", metre: "m", metres: "m",
         centimeter: "cm", centimeters: "cm", centimetre: "cm",
