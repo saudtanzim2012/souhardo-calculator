@@ -7782,7 +7782,31 @@ function insertAns() {
 
     const text = result.innerText || result.textContent || "";
 
-    const match = text.match(/[-+]?\d*\.?\d+(?:e[-+]?\d+)?/i);
+
+    // Currency name to ISO code
+let normalizedText = text.toLowerCase();
+
+const currencyAliases = {
+    "dollar": "usd",
+    "dollars": "usd",
+    "us dollar": "usd",
+    "euro": "eur",
+    "euros": "eur",
+    "pound": "gbp",
+    "pounds": "gbp",
+    "yen": "jpy",
+    "taka": "bdt"
+};
+
+for (const [name, code] of Object.entries(currencyAliases)) {
+    normalizedText = normalizedText.replace(
+        new RegExp("\\b" + name + "\\b", "gi"),
+        code
+    );
+}
+    
+
+    const match = normalizedText.match(/[-+]?\d*\.?\d+(?:e[-+]?\d+)?/i);
 
     if (!match) return;
 
@@ -10344,14 +10368,23 @@ if (currencyResult !== null) {
     }
 
     const formattedAnswer =
-        Number(currencyResult.answer.toFixed(4)).toLocaleString();
+        Number(currencyResult.answer.toFixed(6)).toLocaleString(
+            "en-US",
+            { maximumFractionDigits: 6 }
+        );
+
+    const formattedRate =
+        Number(currencyResult.rate.toFixed(6)).toLocaleString(
+            "en-US",
+            { maximumFractionDigits: 6 }
+        );
 
     resultBox.innerHTML = `
         <b>Answer = ${formattedAnswer} ${currencyResult.to}</b>
         <br>
         <small>
             Exchange Rate: 1 ${currencyResult.from}
-            = ${currencyResult.rate} ${currencyResult.to}
+            = ${formattedRate} ${currencyResult.to}
         </small>
         <br>
         <small>Updated: ${currencyResult.updated}</small>
@@ -10374,6 +10407,7 @@ if (currencyResult !== null) {
 
     return;
 }
+    
 
     
     // ==================================
@@ -10895,89 +10929,329 @@ function smartUnitConverter(input) {
 
  
 // ===== SOUHARDO SMART CURRENCY ENGINE =====
+
+
 async function smartCurrencyConverter(input) {
 
-    const text = String(input).trim();
+    let text = String(input).trim().toLowerCase();
 
-    const match = text.match(
-        /^(?:convert\s+)?(\d+(?:\.\d+)?)\s+([a-z]{3})\s+to\s+([a-z]{3})$/i
-    );
+    // Currency aliases
+    const aliases = {
+        "us dollar": "usd",
+        "dollar": "usd",
+        "dollars": "usd",
+        "canadian dollar": "cad",
+        "canadian dollars": "cad",
+        "mexican peso": "mxn",
+        "brazilian real": "brl",
+        "argentine peso": "ars",
+        "chilean peso": "clp",
+        "colombian peso": "cop",
+        "peruvian sol": "pen",
 
-    if (!match) return null;
+        "euro": "eur",
+        "euros": "eur",
+        "british pound": "gbp",
+        "pound": "gbp",
+        "pounds": "gbp",
+        "swiss franc": "chf",
+        "swedish krona": "sek",
+        "norwegian krone": "nok",
+        "danish krone": "dkk",
+        "polish zloty": "pln",
+        "czech koruna": "czk",
+        "hungarian forint": "huf",
+        "romanian leu": "ron",
+        "bulgarian lev": "bgn",
+        "turkish lira": "try",
+        "russian ruble": "rub",
+        "ukrainian hryvnia": "uah",
+        "serbian dinar": "rsd",
+        "icelandic krona": "isk",
 
-    const amount = Number(match[1]);
-    const from = match[2].toUpperCase();
-    const to = match[3].toUpperCase();
+        "bangladeshi taka": "bdt",
+        "taka": "bdt",
+        "indian rupee": "inr",
+        "rupee": "inr",
+        "rupees": "inr",
+        "pakistani rupee": "pkr",
+        "nepalese rupee": "npr",
+        "sri lankan rupee": "lkr",
+        "chinese yuan": "cny",
+        "yuan": "cny",
+        "japanese yen": "jpy",
+        "yen": "jpy",
+        "south korean won": "krw",
+        "korean won": "krw",
+        "singapore dollar": "sgd",
+        "hong kong dollar": "hkd",
+        "taiwan dollar": "twd",
+        "thai baht": "thb",
+        "baht": "thb",
+        "malaysian ringgit": "myr",
+        "ringgit": "myr",
+        "indonesian rupiah": "idr",
+        "rupiah": "idr",
+        "philippine peso": "php",
+        "vietnamese dong": "vnd",
+        "cambodian riel": "khr",
+        "lao kip": "lak",
+        "myanmar kyat": "mmk",
+        "brunei dollar": "bnd",
+        "macanese pataca": "mop",
+        "mongolian tugrik": "mnt",
+        "kazakhstani tenge": "kzt",
+        "uzbekistani som": "uzs",
+        "afghan afghani": "afn",
+        "iranian rial": "irr",
+        "iraqi dinar": "iqd",
+        "israeli shekel": "ils",
+        "saudi riyal": "sar",
+        "uae dirham": "aed",
+        "qatari riyal": "qar",
+        "kuwaiti dinar": "kwd",
+        "bahraini dinar": "bhd",
+        "omani rial": "omr",
+        "jordanian dinar": "jod",
 
-    if (from === to) {
-        return {
-            answer: amount,
-            from,
-            to,
-            rate: 1,
-            updated: "No conversion needed"
-        };
+        "south african rand": "zar",
+        "rand": "zar",
+        "nigerian naira": "ngn",
+        "naira": "ngn",
+        "kenyan shilling": "kes",
+        "ugandan shilling": "ugx",
+        "tanzanian shilling": "tzs",
+        "ghanaian cedi": "ghs",
+        "egyptian pound": "egp",
+        "moroccan dirham": "mad",
+        "tunisian dinar": "tnd",
+        "algerian dinar": "dzd",
+        "ethiopian birr": "etb",
+        "rwandan franc": "rwf",
+        "senegalese franc": "xof",
+        "west african cfa franc": "xof",
+        "central african cfa franc": "xaf",
+        "botswana pula": "bwp",
+        "zambian kwacha": "zmw",
+        "mauritian rupee": "mur",
+
+        "australian dollar": "aud",
+        "new zealand dollar": "nzd",
+        "fiji dollar": "fjd",
+        "papua new guinean kina": "pgk",
+        "samoan tala": "wst",
+        "tongan paanga": "top",
+        "vanuatu vatu": "vuv"
+    };
+
+    // Replace currency names with codes
+    for (const [name, code] of Object.entries(aliases)) {
+        text = text.replace(
+            new RegExp("\\b" + name + "\\b", "gi"),
+            code
+        );
     }
+    
 
-    try {
+   // Currency code format
+const match = text.match(
+    /^(?:convert\s+)?(\d+(?:\.\d+)?)\s+([a-z]{3})\s+(?:to|in)\s+([a-z]{3})$/i
+);
 
-        // Cache rates for 24 hours
-        const cache =
-            smartCurrencyConverter.rateCache ||
-            (smartCurrencyConverter.rateCache = {});
+// Currency symbol format
+const symbolMatch = text.match(
+    /^(\$|c\$|mex\$|r\$|ar\$|€|£|zł|kč|ft|₺|₽|₴|৳|₹|₨|¥|元|₩|s\$|hk\$|nt\$|฿|rm|rp|₱|₫|₪|﷼|₦|ksh|gh₵|a\$|nz\$|fij\$|s\/|៛|₭|₮|₸|؋|₵)\s*(\d+(?:\.\d+)?)\s+(?:to|in)\s+([a-z]{3})$/i
+);
 
-        let data = cache[from];
+// Amount-first symbol format
+const reverseSymbolMatch = text.match(
+    /^(\d+(?:\.\d+)?)\s*(\$|c\$|mex\$|r\$|ar\$|€|£|zł|kč|ft|₺|₽|₴|৳|₹|₨|¥|元|₩|s\$|hk\$|nt\$|฿|rm|rp|₱|₫|₪|﷼|₦|ksh|gh₵|a\$|nz\$|fij\$|s\/|៛|₭|₮|₸|؋|₵)\s+(?:to|in)\s+([a-z]{3})$/i
+);
 
-        if (
-            !data ||
-            Date.now() - data.fetchedAt > 24 * 60 * 60 * 1000
-        ) {
+const symbolAliases = {
+    "$": "USD",
+    "c$": "CAD",
+    "mex$": "MXN",
+    "r$": "BRL",
+    "ar$": "ARS",
+    "€": "EUR",
+    "£": "GBP",
+    "zł": "PLN",
+    "kč": "CZK",
+    "ft": "HUF",
+    "₺": "TRY",
+    "₽": "RUB",
+    "₴": "UAH",
+    "৳": "BDT",
+    "₹": "INR",
+    "₨": "PKR",
+    "¥": "JPY",
+    "元": "CNY",
+    "₩": "KRW",
+    "s$": "SGD",
+    "hk$": "HKD",
+    "nt$": "TWD",
+    "฿": "THB",
+    "rm": "MYR",
+    "rp": "IDR",
+    "₱": "PHP",
+    "₫": "VND",
+    "₪": "ILS",
+    "﷼": "IRR",
+    "₦": "NGN",
+    "ksh": "KES",
+    "gh₵": "GHS",
+    "a$": "AUD",
+    "nz$": "NZD",
+    "fij$": "FJD",
+    "s/": "PEN",
+    "៛": "KHR",
+    "₭": "LAK",
+    "₮": "MNT",
+    "₸": "KZT",
+    "؋": "AFN",
+    "₵": "GHS"
+};
 
-            const response = await fetch(
-                `https://open.er-api.com/v6/latest/${from}`
+let amount, from, to;
+
+if (match) {
+
+    amount = Number(match[1]);
+    from = match[2].toUpperCase();
+    to = match[3].toUpperCase();
+
+} else if (symbolMatch) {
+
+    const symbol = symbolMatch[1].toLowerCase();
+
+    amount = Number(symbolMatch[2]);
+    from = symbolAliases[symbol];
+    to = symbolMatch[3].toUpperCase();
+
+} else if (reverseSymbolMatch) {
+
+    const symbol = reverseSymbolMatch[2].toLowerCase();
+
+    amount = Number(reverseSymbolMatch[1]);
+    from = symbolAliases[symbol];
+    to = reverseSymbolMatch[3].toUpperCase();
+
+} else {
+    return null;
+}
+
+if (!from) return null;
+
+
+    if (!Number.isFinite(amount) || amount < 0) {
+    return {
+        error: "Please enter a valid amount."
+    };
+}
+
+    
+// Same currency
+if (from === to) {
+    return {
+        answer: amount,
+        from,
+        to,
+        rate: 1,
+        updated: "No conversion needed"
+    };
+}
+
+    
+// Currency rate cache
+const cache =
+    smartCurrencyConverter.rateCache ||
+    (smartCurrencyConverter.rateCache = {});
+
+let data = cache[from];
+
+    
+try {
+
+    const isCacheFresh =
+        data &&
+        Date.now() - data.fetchedAt <= 12 * 60 * 60 * 1000;
+
+    if (!isCacheFresh) {
+
+        const controller = new AbortController();
+
+        const timeoutId = setTimeout(() => {
+            controller.abort();
+        }, 10000);
+
+        let response;
+
+        try {
+            response = await fetch(
+                `https://open.er-api.com/v6/latest/${from}`,
+                {
+                    signal: controller.signal
+                }
             );
 
             if (!response.ok) {
                 throw new Error("Currency service unavailable.");
             }
 
-            data = await response.json();
+            const apiData = await response.json();
 
-            if (data.result !== "success") {
-                throw new Error("Unsupported currency code.");
+            if (
+                !apiData ||
+                apiData.result !== "success" ||
+                !apiData.rates
+            ) {
+                throw new Error("Invalid currency API response.");
             }
 
-            cache[from] = {
-                ...data,
+            data = {
+                ...apiData,
                 fetchedAt: Date.now()
             };
 
-            data = cache[from];
+            cache[from] = data;
+
+        } catch (error) {
+
+            if (!data) {
+                if (error.name === "AbortError") {
+                    throw new Error("Currency API timed out.");
+                }
+                throw error;
+            }
+
+        } finally {
+            clearTimeout(timeoutId);
         }
-
-        const rate = data.rates[to];
-
-        if (typeof rate !== "number") {
-            throw new Error("This currency is not supported.");
-        }
-
-        return {
-            answer: amount * rate,
-            from,
-            to,
-            rate,
-            updated: data.time_last_update_utc
-        };
-
-    } catch (error) {
-
-        return {
-            error: "Currency conversion failed: " + error.message
-        };
     }
+    
+       const rate = data.rates[to];
+
+    if (typeof rate !== "number") {
+        throw new Error("Unsupported target currency: " + to);
+    }
+
+    return {
+        answer: amount * rate,
+        from,
+        to,
+        rate,
+        updated: data.time_last_update_utc
+    };
+
+} catch (error) {
+    return {
+        error: "Currency conversion failed: " + error.message
+    };
 }
+    
 
-
+    
     
 // ===== SOUHARDO WORD ARITHMETIC ENGINE =====
 
