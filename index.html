@@ -11199,6 +11199,9 @@ text = text.replace(/\bcurrency\b/gi, "").trim();
 const normalizedText = text;
     
     
+const currencyMatch = normalizedText.match(
+    /^(?:convert\s+)?(\d+(?:\.\d+)?)\s+([a-z]{3})\s+(?:to|in)\s+([a-z]{3})$/i
+);
 
 
 // Reverse currency code format
@@ -11263,13 +11266,8 @@ const symbolAliases = {
 
 let amount, from, to;
 
-const currencyMatch = normalizedText.match(
-    /^(?:convert\s+)?(\d+(?:\.\d+)?)\s+([a-z]{3})\s+(?:to|in)\s+([a-z]{3})$/i
-);
 
-const reverseCurrencyMatch = normalizedText.match(
-    /^(?:convert\s+)?([a-z]{3})\s+(\d+(?:\.\d+)?)\s+(?:to|in)\s+([a-z]{3})$/i
-);
+
     
 
 if (currencyMatch) {
