@@ -11090,23 +11090,93 @@ const countryAliases = {
     "india": "inr",
     "bangladesh": "bdt",
     "pakistan": "pkr",
+    "nepal": "npr",
+    "sri lanka": "lkr",
+    "china": "cny",
+    "south korea": "krw",
+    "north korea": "kpw",
+    "singapore": "sgd",
+    "hong kong": "hkd",
+    "taiwan": "twd",
+    "thailand": "thb",
+    "malaysia": "myr",
+    "indonesia": "idr",
+    "philippines": "php",
+    "vietnam": "vnd",
+    "cambodia": "khr",
+    "laos": "lak",
+    "myanmar": "mmk",
+    "brunei": "bnd",
+    "mongolia": "mnt",
+    "kazakhstan": "kzt",
+    "uzbekistan": "uzs",
+
     "united states": "usd",
     "america": "usd",
     "usa": "usd",
+    "canada": "cad",
+    "mexico": "mxn",
+    "brazil": "brl",
+    "chile": "clp",
+    "colombia": "cop",
+    "peru": "pen",
+
     "united kingdom": "gbp",
     "britain": "gbp",
     "uk": "gbp",
-    "canada": "cad",
+    "switzerland": "chf",
+    "sweden": "sek",
+    "norway": "nok",
+    "denmark": "dkk",
+    "poland": "pln",
+    "czech republic": "czk",
+    "hungary": "huf",
+    "romania": "ron",
+    "bulgaria": "bgn",
+    "turkey": "try",
+    "russia": "rub",
+    "ukraine": "uah",
+
     "australia": "aud",
-    "china": "cny",
-    "south korea": "krw"
+    "new zealand": "nzd",
+    "fiji": "fjd",
+
+    "south africa": "zar",
+    "nigeria": "ngn",
+    "kenya": "kes",
+    "uganda": "ugx",
+    "tanzania": "tzs",
+    "ghana": "ghs",
+    "egypt": "egp",
+    "morocco": "mad",
+    "tunisia": "tnd",
+    "algeria": "dzd",
+    "ethiopia": "etb",
+    "rwanda": "rwf",
+    "botswana": "bwp",
+    "zambia": "zmw",
+    "mauritius": "mur",
+
+    "saudi arabia": "sar",
+    "united arab emirates": "aed",
+    "uae": "aed",
+    "qatar": "qar",
+    "kuwait": "kwd",
+    "bahrain": "bhd",
+    "oman": "omr",
+    "jordan": "jod",
+    "israel": "ils",
+    "iran": "irr",
+    "iraq": "iqd"
 };
 
+    
 const allAliases = {
     ...aliases,
     ...countryAliases
 };
 
+// Replace longer names first
 const aliasNames = Object.keys(allAliases)
     .sort((a, b) => b.length - a.length);
 
@@ -11122,22 +11192,31 @@ for (const name of aliasNames) {
     );
 }
 
+// Remove optional currency words
+text = text.replace(/\bcurrency\b/gi, "").trim();
+
+
 const normalizedText = text;
     
     
 
 // Currency code format
-const match = text.match(
+const currencyMatch = normalizedText.match(
     /^(?:convert\s+)?(\d+(?:\.\d+)?)\s+([a-z]{3})\s+(?:to|in)\s+([a-z]{3})$/i
 );
 
+// Reverse currency code format
+const reverseCurrencyMatch = normalizedText.match(
+    /^(?:convert\s+)?([a-z]{3})\s+(\d+(?:\.\d+)?)\s+(?:to|in)\s+([a-z]{3})$/i
+);
+    
 // Currency symbol format
-const symbolMatch = text.match(
+const symbolMatch = normalizedText.match(
     /^(\$|c\$|mex\$|r\$|ar\$|€|£|zł|kč|ft|₺|₽|₴|৳|₹|₨|¥|元|₩|s\$|hk\$|nt\$|฿|rm|rp|₱|₫|₪|﷼|₦|ksh|gh₵|a\$|nz\$|fij\$|s\/|៛|₭|₮|₸|؋|₵)\s*(\d+(?:\.\d+)?)\s+(?:to|in)\s+([a-z]{3})$/i
 );
 
 // Amount-first symbol format
-const reverseSymbolMatch = text.match(
+const reverseSymbolMatch = normalizedText.match(
     /^(\d+(?:\.\d+)?)\s*(\$|c\$|mex\$|r\$|ar\$|€|£|zł|kč|ft|₺|₽|₴|৳|₹|₨|¥|元|₩|s\$|hk\$|nt\$|฿|rm|rp|₱|₫|₪|﷼|₦|ksh|gh₵|a\$|nz\$|fij\$|s\/|៛|₭|₮|₸|؋|₵)\s+(?:to|in)\s+([a-z]{3})$/i
 );
 
@@ -11192,11 +11271,22 @@ const currencyMatch = normalizedText.match(
     /^(?:convert\s+)?(\d+(?:\.\d+)?)\s+([a-z]{3})\s+(?:to|in)\s+([a-z]{3})$/i
 );
 
+const reverseCurrencyMatch = normalizedText.match(
+    /^(?:convert\s+)?([a-z]{3})\s+(\d+(?:\.\d+)?)\s+(?:to|in)\s+([a-z]{3})$/i
+);
+    
+
 if (currencyMatch) {
 
     amount = Number(currencyMatch[1]);
     from = currencyMatch[2].toUpperCase();
     to = currencyMatch[3].toUpperCase();
+
+} else if (reverseCurrencyMatch) {
+
+    amount = Number(reverseCurrencyMatch[2]);
+    from = reverseCurrencyMatch[1].toUpperCase();
+    to = reverseCurrencyMatch[3].toUpperCase();
 
 } else if (symbolMatch) {
 
@@ -11217,6 +11307,7 @@ if (currencyMatch) {
 } else {
     return null;
 }
+    
 
 if (!from || !to) return null;
 
