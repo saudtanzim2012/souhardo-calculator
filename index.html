@@ -7096,10 +7096,8 @@ console.log("ROOT DEBUG:", expression);
 // Validate expression
 const safeExpression = expression
     .replace(/Math\.(sqrt|cbrt|sin|cos|tan|log10|log|pow|abs|sign)/g, "")
-    .replace(/Math\.PI/g, "");
-        .replace(/,/g, "");
-
-
+    .replace(/Math\.PI/g, "")
+    .replace(/,/g, "");
 
 if (!/^[0-9+\-*/().\s%]*$/.test(safeExpression)) {
     throw new Error("Invalid characters");
