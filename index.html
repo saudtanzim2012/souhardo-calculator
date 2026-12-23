@@ -10653,7 +10653,7 @@ function smartUnitConverter(input) {
         .replace(/,/g, "");
 
     const match = text.match(
-    /^(?:convert\s+)?(-?\d+(?:\.\d+)?)\s*([a-z°²³/]+)\s+to\s+([a-z°²³/²³]+)$/i
+    /^(?:convert\s+)?(-?\d+(?:\.\d+)?)\s*([a-z0-9°²³/]+)\s+to\s+([a-z0-9°²³/]+)$/i
 );
     if (!match) return null;
 
