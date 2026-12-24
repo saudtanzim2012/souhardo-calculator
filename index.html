@@ -6013,7 +6013,7 @@ flex-shrink:0;
     </button>
 
    <button type="button" onclick="setSmartExample('random number between 1 and 100')">
-    🎲 Generate a Random Number
+    🎲 Random Number
 </button>
 
     <button onclick="setSmartExample('is 97 prime')">
@@ -9651,11 +9651,7 @@ function smartUnderstandingEngine(rawInput) {
     
 function smartCalculateCore() {
 
-    const randomResult = smartRandomNumber(input);
 
-if (randomResult !== null) {
-    return randomResult;
-}
 
     const currentVersion = ++smartCalculationVersion;
 
@@ -9674,15 +9670,19 @@ const input = normalizeSmartInput(understoodInput);
 const mathCore = extractMathCore(input);
 
 
-
     // ===== RANDOM NUMBER GENERATOR =====
-const randomResult2 = smartRandomNumber(input);
+const randomResult = smartRandomNumber(input);
 
 if (randomResult !== null) {
     result.innerHTML = `<b>Answer = ${randomResult}</b>`;
     saveSmartHistory(rawInput, String(randomResult));
     return;
 }
+
+
+
+    // ===== RANDOM NUMBER GENERATOR =====
+
 
 
 
