@@ -44,7 +44,7 @@ function renderBoard(){
   if(r===7){const x=document.createElement("span");x.className="sc-coord file";x.textContent="abcdefgh"[c];btn.appendChild(x);}
   btn.addEventListener("click",()=>squareClick(sq));
   btn.draggable=!!piece&&piece.color===game.turn()&&!gameFinished;
-  btn.addEventListener("dragstart",e=>{if(!btn.draggable){e.preventDefault();return;}selected=sq;e.dataTransfer.setData("text/plain",sq);renderBoard();});
+  btn.addEventListener("dragstart",e=>{if(!btn.draggable){e.preventDefault();return;}selected=sq;btn.classList.add("selected");e.dataTransfer.setData("text/plain",sq);});
   btn.addEventListener("dragover",e=>e.preventDefault());
   btn.addEventListener("drop",e=>{e.preventDefault();const from=e.dataTransfer.getData("text/plain");if(from)tryMove(from,sq);});
   board.appendChild(btn);
