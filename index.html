@@ -18822,12 +18822,16 @@ function closeSmartCropEditor() {
 // SOUHARDO PHOTO MATH - LASSO ENGINE
 // ==========================================
 
-let smartLassoBaseCanvas = null;
-let smartLassoPaths = [];
-let smartLassoRedoStack = [];
-let smartLassoCurrentPath = null;
-let smartLassoIsDrawing = false;
+let smartLassoImage = null;
+let smartLassoObjectUrl = null;
 
+let smartLassoSelections = [];
+let smartLassoRedoStack = [];
+
+let smartLassoMode = "freehand";
+let smartLassoDrawing = false;
+let smartLassoCurrentPath = [];
+let smartLassoStartPoint = null;
 
 // ==========================================
 // CROP IMAGE AND OPEN LASSO
