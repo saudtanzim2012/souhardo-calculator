@@ -9669,6 +9669,13 @@ const input = normalizeSmartInput(understoodInput);
 const mathCore = extractMathCore(input);
 
 
+    const factorResult = smartFactorEngine(input);
+
+if (factorResult !== null) {
+    return factorResult;
+}
+
+
     // ===== RANDOM NUMBER GENERATOR =====
 const randomResult = smartRandomNumber(input);
 
@@ -9928,7 +9935,37 @@ saveSmartHistory(rawInput, "Question not understood yet.");
 
 }
 
+function smartFactorEngine(input) {
+    const text = String(input).toLowerCase().trim();
 
+    const match = text.match(
+        /^(?:find\s+)?factors\s+of\s+(\d+)$/i
+    );
+
+    if (!match) return null;
+
+    const number = Number(match[1]);
+
+    if (!Number.isSafeInteger(number) || number < 1) {
+        return null;
+    }
+
+    const factors = [];
+
+    for (let i = 1; i <= Math.sqrt(number); i++) {
+        if (number % i === 0) {
+            factors.push(i);
+
+            if (i !== number / i) {
+                factors.push(number / i);
+            }
+        }
+    }
+
+    return factors.sort((a, b) => a - b).join(", ");
+}
+
+    
 // ==========================================
 // SOUHARDO CONTEXT UNDERSTANDING ENGINE 4.0
 // ==========================================
