@@ -9506,15 +9506,14 @@ function extractMathCore(text) {
     );
 
 
-    // Remove punctuation except math operators
-cleaned = cleaned.replace(/[?!,;:]/g, " ");
-    
+   // Remove punctuation but preserve commas for statistics
+cleaned = cleaned.replace(/[?!;:]/g, " ");
 
-    // Clean extra spaces
-    cleaned = cleaned.replace(/\s+/g, " ").trim();
+// Clean extra spaces
+cleaned = cleaned.replace(/\s+/g, " ").trim();
 
-    return cleaned;
-}
+return cleaned;
+
     
 
 // ==========================================
@@ -11588,7 +11587,7 @@ function smartRandomNumber(input) {
     }
 
     const match = text.match(
-        /^(?:generate\s+|give me\s+|pick\s+)?(?:a\s+)?random(?:\s+integer)?\s+between\s+(.+?)\s+and\s+(.+)$/i
+        /^(?:generate\s+|give me\s+|pick\s+)?(?:a\s+)?random(?:\s+number)?(?:\s+integer)?\s+between\s+(.+?)\s+and\s+(.+)$/i
     );
 
     if (!match) return null;
