@@ -12320,6 +12320,99 @@ function smartAdvancedEngine(rawInput, finalCore) {
         }
     }
 
+
+
+    // ==================================
+// 7. MEDIAN ENGINE
+// ==================================
+
+let medianMatch = cleaned.match(
+    /^median(?:\s+of)?\s+(.+)$/
+);
+
+if (medianMatch) {
+
+    const values = medianMatch[1]
+        .split(/[\s,]+/)
+        .map(Number);
+
+    if (
+        values.length > 0 &&
+        values.every(Number.isFinite)
+    ) {
+
+        const sorted = [...values].sort(
+            (a, b) => a - b
+        );
+
+        const middle = Math.floor(sorted.length / 2);
+
+        const median = sorted.length % 2 === 0
+            ? (sorted[middle - 1] + sorted[middle]) / 2
+            : sorted[middle];
+
+        return {
+            result: `<b>Median = ${median}</b>`,
+            steps: `Sorted values: ${sorted.join(", ")}<br>Median = ${median}`,
+            explanation: "Median is the middle value after sorting the numbers."
+        };
+    }
+}
+
+
+// ==================================
+// 8. SIMPLIFY RATIO ENGINE
+// ==================================
+
+let ratioMatch = cleaned.match(
+    /^simplify\s+(?:the\s+)?ratio\s+(-?\d+(?:\.\d+)?)\s*:\s*(-?\d+(?:\.\d+)?)$/
+);
+
+if (ratioMatch) {
+
+    const a = Number(ratioMatch[1]);
+    const b = Number(ratioMatch[2]);
+
+    if (a === 0 && b === 0) {
+        return {
+            result: "❌ Ratio 0:0 cannot be simplified.",
+            steps: "",
+            explanation: "Both sides of a ratio cannot be zero."
+        };
+    }
+
+    const decimalPlaces = Math.max(
+        (ratioMatch[1].split(".")[1] || "").length,
+        (ratioMatch[2].split(".")[1] || "").length
+    );
+
+    const multiplier = Math.pow(10, decimalPlaces);
+
+    let x = Math.round(Math.abs(a) * multiplier);
+    let y = Math.round(Math.abs(b) * multiplier);
+
+    function gcd(x, y) {
+        while (y !== 0) {
+            const temp = y;
+            y = x % y;
+            x = temp;
+        }
+        return x;
+    }
+
+    const divisor = gcd(x, y);
+
+    const simpleA = Math.round(a * multiplier) / divisor;
+    const simpleB = Math.round(b * multiplier) / divisor;
+
+    return {
+        result: `<b>Ratio = ${simpleA}:${simpleB}</b>`,
+        steps: `Original Ratio = ${a}:${b}<br>GCD = ${divisor}<br>Simplified Ratio = ${simpleA}:${simpleB}`,
+        explanation: "Divide both sides of the ratio by their greatest common divisor."
+    };
+}
+    
+
     // Already-normalized numeric expression
     if (/^-?\d+(?:\.\d+)?$/.test(core)) {
 
