@@ -4680,6 +4680,7 @@ href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css">
 </style>
     
     
+<link rel="stylesheet" href="./chess.css">
 </head>
 
 <body>
@@ -4919,6 +4920,12 @@ border-radius:20px;
 </div>
 
     
+
+<div class="game-card">
+<h3>♟️ Chess</h3>
+<p>Play a friend or challenge Stockfish AI.</p>
+<button onclick="openSouhardoChess()">Play Now</button>
+</div>
 </div>
     
 <div id="ticTacToeGame" style="display:none;">
@@ -5093,6 +5100,31 @@ border-radius:20px;
 
 </div>
 
+
+<section id="souhardoChess">
+<div class="sc-top"><div><h2 class="sc-brand">♟ Souhardo Chess</h2><p class="sc-sub">Classic chess · Play a friend or challenge Stockfish</p></div><span class="sc-pill">SOUHARDO GAMES</span></div>
+<div id="scModeScreen">
+<h3 style="text-align:center">Choose your game</h3>
+<div class="sc-mode">
+<div class="sc-mode-card"><div style="font-size:42px">♟ ♙</div><h3>Two Players</h3><p>Play on the same device, taking turns.</p><button class="sc-btn" onclick="startSouhardoChess('pvp')">Play 2 Players</button></div>
+<div class="sc-mode-card"><div style="font-size:42px">🤖</div><h3>Vs Computer</h3><p>Challenge the Stockfish chess engine.</p><label for="scDifficulty">AI strength</label><br><select id="scDifficulty" class="sc-select" style="margin:8px 0"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option><option value="maximum">Maximum</option></select><br><button class="sc-btn" onclick="startSouhardoChess('ai')">Play vs AI</button></div>
+</div>
+<p class="sc-footer" style="text-align:center">Internet connection is required to load chess rules and Stockfish AI.</p>
+<div style="text-align:center"><button class="sc-btn secondary" onclick="backFromSouhardoChess()">← Back to Games</button></div>
+</div>
+<div id="scPlayScreen" class="sc-game" style="display:none">
+<div>
+<div class="sc-player" id="scBlackPlayer"><span><span class="sc-player-name" id="scBlackName">Black</span><br><small id="scCapturedWhite" class="sc-captured"></small></span><span class="sc-clock" id="scBlackClock">05:00</span></div>
+<div class="sc-board-wrap"><div id="scBoard" class="sc-board" aria-label="Chess board"></div></div>
+<div class="sc-player" id="scWhitePlayer"><span><span class="sc-player-name" id="scWhiteName">White</span><br><small id="scCapturedBlack" class="sc-captured"></small></span><span class="sc-clock" id="scWhiteClock">05:00</span></div>
+</div>
+<aside class="sc-panel"><div id="scStatus" class="sc-status">White to move</div><div class="sc-load" id="scLoad">Ready</div><div><strong>Move history</strong><div id="scHistory" class="sc-history"></div></div>
+<div class="sc-controls"><button class="sc-btn secondary" onclick="undoSouhardoChess()">↶ Undo</button><button class="sc-btn secondary" onclick="restartSouhardoChess()">↻ New Game</button><button class="sc-btn danger" onclick="resignSouhardoChess()">Resign</button></div>
+<button class="sc-btn secondary" onclick="backFromSouhardoChess()">← Back to Games</button>
+<p class="sc-footer">Standard chess rules include castling, en passant and pawn promotion. The computer engine runs separately from the page.</p></aside>
+</div>
+<div id="scPromotion" class="sc-promo"><div class="sc-promo-box"><h3>Promote your pawn</h3><p>Choose a piece:</p><div class="sc-promo-pieces"><button data-promotion="q" aria-label="Queen"></button><button data-promotion="r" aria-label="Rook"></button><button data-promotion="b" aria-label="Bishop"></button><button data-promotion="n" aria-label="Knight"></button></div></div></div>
+</section>
 </div> <!-- gamesSection ends -->
 
     
@@ -20012,5 +20044,6 @@ async function solveSmartLasso() {
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
     
+<script type="module" src="./chess.js"></script>
 </body>
 </html>
