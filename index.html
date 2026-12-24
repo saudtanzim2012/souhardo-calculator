@@ -5917,6 +5917,14 @@ flex-shrink:0;
                 ↷ Rotate
             </button>
 
+            <button type="button" onclick="zoomSmartCrop(0.15)">
+    ＋ Zoom
+</button>
+
+<button type="button" onclick="zoomSmartCrop(-0.15)">
+    － Zoom
+</button>
+
             <button type="button" onclick="resetSmartCrop()">
                 ↺ Reset
             </button>
@@ -5937,6 +5945,256 @@ flex-shrink:0;
 
     </div>
 </div>
+
+
+    <!-- SMART FREEHAND SELECTION EDITOR -->
+<div id="smartLassoModal" style="
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:100000;
+    background:rgba(0,0,0,.9);
+    padding:15px;
+    overflow:auto;
+">
+
+    <div style="
+        max-width:750px;
+        margin:15px auto;
+        background:white;
+        color:#176B58;
+        border-radius:16px;
+        padding:16px;
+    ">
+
+        <h3>✍️ Select Your Math Problem</h3>
+
+        <p style="font-size:14px;">
+            Draw around the math problem using your finger or mouse.
+            You can select multiple areas.
+        </p>
+
+        <div style="
+            background:#F5FAF6;
+            border:1px solid #C8E3D4;
+            border-radius:12px;
+            padding:8px;
+            overflow:auto;
+            touch-action:none;
+        ">
+
+            <canvas id="smartLassoCanvas" style="
+                display:block;
+                max-width:100%;
+                height:auto;
+                margin:auto;
+                touch-action:none;
+                cursor:crosshair;
+            "></canvas>
+
+        </div>
+
+        <p style="font-size:13px;">
+            Green areas indicate your selections.
+        </p>
+
+        <div style="
+            display:flex;
+            flex-wrap:wrap;
+            justify-content:center;
+            gap:8px;
+            margin-top:15px;
+        ">
+
+            <button onclick="undoSmartLasso()">
+                ↶ Undo
+            </button>
+
+            <button onclick="clearSmartLasso()">
+                🗑️ Clear
+            </button>
+
+            <button onclick="closeSmartLasso()">
+                Cancel
+            </button>
+
+            <button
+                onclick="solveSmartLasso()"
+                style="
+                    background:#168F82;
+                    color:white;
+                "
+            >
+                ✨ Read & Solve
+            </button>
+
+        </div>
+
+    </div>
+</div>
+
+
+
+    <!-- SOUHARDO LASSO EDITOR -->
+<div id="smartLassoModal" style="
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:100001;
+    background:rgba(0,0,0,.92);
+    padding:12px;
+    overflow:auto;
+">
+    <div style="
+        max-width:760px;
+        margin:12px auto;
+        padding:16px;
+        background:white;
+        color:#176B58;
+        border-radius:16px;
+    ">
+
+        <h3>✍️ Select Math Problems</h3>
+
+        <p style="font-size:14px;">
+            Draw around each problem with your finger or mouse.
+            You can select multiple areas.
+        </p>
+
+        <div style="
+            width:100%;
+            max-height:60vh;
+            overflow:auto;
+            background:#F5FAF6;
+            border:1px solid #C8E3D4;
+            border-radius:12px;
+            padding:5px;
+        ">
+            <canvas id="smartLassoCanvas" style="
+                display:block;
+                width:100%;
+                height:auto;
+                max-height:55vh;
+                object-fit:contain;
+                touch-action:none;
+                cursor:crosshair;
+            "></canvas>
+        </div>
+
+        <p id="smartLassoStatus" style="font-size:13px;">
+            No selection yet.
+        </p>
+
+        <div style="
+            display:flex;
+            flex-wrap:wrap;
+            justify-content:center;
+            gap:7px;
+        ">
+            <button type="button" onclick="undoSmartLasso()">↶ Undo</button>
+            <button type="button" onclick="redoSmartLasso()">↷ Redo</button>
+            <button type="button" onclick="clearSmartLasso()">Clear</button>
+        </div>
+
+        <div style="
+            display:flex;
+            flex-wrap:wrap;
+            justify-content:center;
+            gap:7px;
+            margin-top:12px;
+        ">
+            <button type="button" onclick="closeSmartLasso()">Cancel</button>
+
+            <button type="button" onclick="useFullSmartCrop()">
+                Use Full Crop
+            </button>
+
+            <button type="button"
+                onclick="solveSmartLasso()"
+                style="background:#168F82;color:white;">
+                ✨ Read Selected & Solve
+            </button>
+        </div>
+    </div>
+</div>
+
+
+
+    <!-- SOUHARDO SMART LASSO EDITOR -->
+<div id="smartLassoModal" style="
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:100000;
+    background:rgba(0,0,0,.90);
+    padding:12px;
+    overflow:auto;
+">
+    <div style="
+        max-width:760px;
+        margin:15px auto;
+        padding:16px;
+        border-radius:18px;
+        background:#F5FAF6;
+        color:#174C40;
+    ">
+        <h2 style="margin-top:0;">Select Your Math Problem</h2>
+
+        <p>ছবির যে অংশগুলো দরকার, সেগুলোর চারপাশে আঁকো। একাধিক অংশও নির্বাচন করতে পারবে।</p>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <button type="button" onclick="setSmartLassoMode('freehand')">
+                ✏️ Freehand
+            </button>
+            <button type="button" onclick="setSmartLassoMode('rectangle')">
+                ▭ Rectangle
+            </button>
+            <button type="button" onclick="undoSmartLasso()">
+                ↶ Undo
+            </button>
+            <button type="button" onclick="redoSmartLasso()">
+                ↷ Redo
+            </button>
+            <button type="button" onclick="clearSmartLasso()">
+                Clear
+            </button>
+        </div>
+
+        <div style="
+            margin-top:14px;
+            max-height:58vh;
+            overflow:auto;
+            background:#202020;
+            border-radius:12px;
+            touch-action:none;
+        ">
+            <canvas id="smartLassoCanvas" style="
+                display:block;
+                width:100%;
+                height:auto;
+                touch-action:none;
+                cursor:crosshair;
+            "></canvas>
+        </div>
+
+        <p id="smartLassoStatus" style="text-align:center;">
+            Draw around the math areas you want to solve.
+        </p>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <button type="button" onclick="closeSmartLassoEditor()">
+                Cancel
+            </button>
+            <button type="button"
+                onclick="solveSmartLasso()"
+                style="background:#16804F;color:white;">
+                ✨ Select & Solve
+            </button>
+        </div>
+    </div>
+</div>
+    
+    
     
 
     <!-- SMART WEBCAM -->
@@ -18395,19 +18653,54 @@ async function processSmartImage(file) {
             return;
         }
 
-        smartInput.value = recognizedText;
-        smartInput.focus();
+// ==================================
+// OCR RESULT
+// ==================================
 
-    } catch (error) {
 
-        smartInput.value = "";
+smartInput.value = recognizedText.trim();
+smartInput.focus();
 
-        alert("Could not read the image. Please try again.");
+console.log("Photo Math OCR:", recognizedText);
 
-        console.error(error);
-    }
+// Automatically solve only once
+try {
+
+    await smartCalculate();
+
+} catch (solveError) {
+
+    console.error(
+        "Photo Math Auto Solve Error:",
+        solveError
+    );
+
+    alert(
+        "The image was read, but automatic solving failed. " +
+        "You can edit the equation and press Smart Calculate."
+    );
 }
 
+
+console.log("Photo Math OCR:", recognizedText);
+
+// Automatically solve recognized math once
+try {
+
+    await smartCalculate();
+
+} catch (solveError) {
+
+    console.error(
+        "Photo Math Auto Solve Error:",
+        solveError
+    );
+
+    alert(
+        "The image was read, but automatic solving failed. " +
+        "You can edit the recognized equation and press Smart Calculate."
+    );
+}
 
     
     
@@ -18490,6 +18783,12 @@ function rotateSmartCrop(degree) {
 
 }
 
+    function zoomSmartCrop(amount) {
+    if (smartCropper) {
+        smartCropper.zoom(amount);
+    }
+}
+
 
 function resetSmartCrop() {
 
@@ -18519,6 +18818,22 @@ function closeSmartCropEditor() {
 }
 
 
+// ==========================================
+// SOUHARDO PHOTO MATH - LASSO ENGINE
+// ==========================================
+
+let smartLassoBaseCanvas = null;
+let smartLassoPaths = [];
+let smartLassoRedoStack = [];
+let smartLassoCurrentPath = null;
+let smartLassoIsDrawing = false;
+
+
+// ==========================================
+// CROP IMAGE AND OPEN LASSO
+// ==========================================
+
+
 function useSmartCroppedImage() {
 
     if (!smartCropper) {
@@ -18538,26 +18853,27 @@ function useSmartCroppedImage() {
         return;
     }
 
-const brightness =
-    document.getElementById("smartImageBrightness").value;
+    const brightness = Number(
+        document.getElementById("smartImageBrightness").value
+    );
 
-const contrast =
-    document.getElementById("smartImageContrast").value;
+    const contrast = Number(
+        document.getElementById("smartImageContrast").value
+    );
 
-const enhancedCanvas = document.createElement("canvas");
+    const enhancedCanvas = document.createElement("canvas");
 
-enhancedCanvas.width = croppedCanvas.width;
-enhancedCanvas.height = croppedCanvas.height;
+    enhancedCanvas.width = croppedCanvas.width;
+    enhancedCanvas.height = croppedCanvas.height;
 
-const enhancedContext = enhancedCanvas.getContext("2d");
+    const ctx = enhancedCanvas.getContext("2d");
 
-enhancedContext.filter =
-    `brightness(${brightness}%) contrast(${contrast}%)`;
+    ctx.filter =
+        `brightness(${brightness}%) contrast(${contrast}%)`;
 
-enhancedContext.drawImage(croppedCanvas, 0, 0);
-    
+    ctx.drawImage(croppedCanvas, 0, 0);
 
-  enhancedCanvas.toBlob(async function(blob) {
+    enhancedCanvas.toBlob(function(blob) {
 
         if (!blob) {
             alert("Could not prepare the cropped image.");
@@ -18572,34 +18888,1117 @@ enhancedContext.drawImage(croppedCanvas, 0, 0);
 
         closeSmartCropEditor();
 
-        await processSmartImage(croppedFile);
+        openSmartLassoEditor(croppedFile);
 
     }, "image/png");
-
 }
 
 
 
-// Close Smart Camera Menu when clicking outside
 
-document.addEventListener("click", function(event) {
+    // ==========================================
+// SOUHARDO SMART FREEHAND LASSO ENGINE
+// ==========================================
 
-    const menu = document.getElementById("smartCameraMenu");
+let smartLassoImage = null;
+let smartLassoObjectUrl = null;
 
-    if (!menu) return;
+let smartLassoSelections = [];
+let smartLassoRedoStack = [];
 
-    const cameraButton = event.target.closest(
-        'button[title="Scan Math"]'
-    );
+let smartLassoMode = "freehand";
+let smartLassoDrawing = false;
+let smartLassoCurrentPath = [];
+let smartLassoStartPoint = null;
 
-    if (
-        !menu.contains(event.target) &&
-        !cameraButton
-    ) {
-        menu.style.display = "none";
+
+// Open Lasso Editor
+function openSmartLassoEditor(file) {
+
+    if (!file || !file.type.startsWith("image/")) {
+        alert("Invalid image.");
+        return;
     }
 
-});
+    const modal = document.getElementById("smartLassoModal");
+    const canvas = document.getElementById("smartLassoCanvas");
+    const ctx = canvas.getContext("2d");
+
+    if (smartLassoObjectUrl) {
+        URL.revokeObjectURL(smartLassoObjectUrl);
+    }
+
+    smartLassoObjectUrl = URL.createObjectURL(file);
+
+    smartLassoImage = new Image();
+
+    smartLassoImage.onload = function() {
+
+        canvas.width = smartLassoImage.naturalWidth;
+        canvas.height = smartLassoImage.naturalHeight;
+
+        smartLassoSelections = [];
+        smartLassoRedoStack = [];
+        smartLassoCurrentPath = [];
+
+        modal.style.display = "block";
+
+        renderSmartLassoCanvas();
+    };
+
+    smartLassoImage.onerror = function() {
+        alert("Could not load the selected image.");
+    };
+
+    smartLassoImage.src = smartLassoObjectUrl;
+
+
+    // Pointer Events
+    canvas.onpointerdown = function(event) {
+
+        if (!smartLassoImage) return;
+
+        event.preventDefault();
+
+        const point = getSmartLassoPoint(event);
+
+        smartLassoDrawing = true;
+        smartLassoStartPoint = point;
+        smartLassoCurrentPath = [point];
+
+        canvas.setPointerCapture(event.pointerId);
+    };
+
+
+    canvas.onpointermove = function(event) {
+
+        if (!smartLassoDrawing) return;
+
+        event.preventDefault();
+
+        const point = getSmartLassoPoint(event);
+
+        if (smartLassoMode === "freehand") {
+            smartLassoCurrentPath.push(point);
+        } else {
+            smartLassoCurrentPath = [
+                smartLassoStartPoint,
+                point
+            ];
+        }
+
+        renderSmartLassoCanvas();
+    };
+
+
+    canvas.onpointerup = finishSmartLasso;
+    canvas.onpointercancel = finishSmartLasso;
+}
+
+
+// Convert screen position to original image coordinates
+function getSmartLassoPoint(event) {
+
+    const canvas = document.getElementById("smartLassoCanvas");
+    const rect = canvas.getBoundingClientRect();
+
+    return {
+        x: (event.clientX - rect.left) * canvas.width / rect.width,
+        y: (event.clientY - rect.top) * canvas.height / rect.height
+    };
+}
+
+
+// Finish selection
+function finishSmartLasso(event) {
+
+    if (!smartLassoDrawing) return;
+
+    smartLassoDrawing = false;
+
+    if (smartLassoMode === "rectangle") {
+
+        const start = smartLassoStartPoint;
+        const end = smartLassoCurrentPath[
+            smartLassoCurrentPath.length - 1
+        ];
+
+        if (start && end) {
+            smartLassoCurrentPath = [
+                start,
+                { x: end.x, y: start.y },
+                end,
+                { x: start.x, y: end.y }
+            ];
+        }
+    }
+
+    if (smartLassoCurrentPath.length >= 3) {
+
+        smartLassoSelections.push(
+            smartLassoCurrentPath.map(point => ({
+                x: point.x,
+                y: point.y
+            }))
+        );
+
+        smartLassoRedoStack = [];
+
+    }
+
+    smartLassoCurrentPath = [];
+    smartLassoStartPoint = null;
+
+    renderSmartLassoCanvas();
+
+    const status = document.getElementById("smartLassoStatus");
+
+    status.textContent =
+        smartLassoSelections.length +
+        " selection area(s) selected.";
+}
+
+
+// Draw image and selection overlays
+function renderSmartLassoCanvas() {
+
+    const canvas = document.getElementById("smartLassoCanvas");
+
+    if (!canvas || !smartLassoImage) return;
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.drawImage(
+        smartLassoImage,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    function drawSelection(path, active = false) {
+
+        if (!path || path.length < 2) return;
+
+        ctx.beginPath();
+        ctx.moveTo(path[0].x, path[0].y);
+
+        for (let i = 1; i < path.length; i++) {
+            ctx.lineTo(path[i].x, path[i].y);
+        }
+
+        if (!active) {
+            ctx.closePath();
+            ctx.fillStyle = "rgba(22,143,130,0.25)";
+            ctx.fill();
+        }
+
+        ctx.strokeStyle = "#168F82";
+        ctx.lineWidth = Math.max(3, canvas.width / 400);
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.stroke();
+    }
+
+    smartLassoSelections.forEach(path => {
+        drawSelection(path);
+    });
+
+    if (smartLassoCurrentPath.length > 1) {
+        drawSelection(smartLassoCurrentPath, true);
+    }
+}
+
+
+// Change selection mode
+function setSmartLassoMode(mode) {
+
+    if (mode !== "freehand" && mode !== "rectangle") return;
+
+    smartLassoMode = mode;
+
+    document.getElementById("smartLassoStatus").textContent =
+        mode === "freehand"
+            ? "Freehand mode: draw around the problem."
+            : "Rectangle mode: drag to create a box.";
+}
+
+
+// Undo
+function undoSmartLasso() {
+
+    if (smartLassoSelections.length === 0) return;
+
+    smartLassoRedoStack.push(
+        smartLassoSelections.pop()
+    );
+
+    renderSmartLassoCanvas();
+
+    document.getElementById("smartLassoStatus").textContent =
+        "Selection undone.";
+}
+
+
+// Redo
+function redoSmartLasso() {
+
+    if (smartLassoRedoStack.length === 0) return;
+
+    smartLassoSelections.push(
+        smartLassoRedoStack.pop()
+    );
+
+    renderSmartLassoCanvas();
+
+    document.getElementById("smartLassoStatus").textContent =
+        "Selection restored.";
+}
+
+
+// Clear all selections
+function clearSmartLasso() {
+
+    smartLassoSelections = [];
+    smartLassoRedoStack = [];
+    smartLassoCurrentPath = [];
+
+    renderSmartLassoCanvas();
+
+    document.getElementById("smartLassoStatus").textContent =
+        "All selections cleared.";
+}
+
+
+// Close editor
+function closeSmartLassoEditor() {
+
+    document.getElementById("smartLassoModal").style.display = "none";
+
+    if (smartLassoObjectUrl) {
+        URL.revokeObjectURL(smartLassoObjectUrl);
+        smartLassoObjectUrl = null;
+    }
+
+    smartLassoImage = null;
+    smartLassoSelections = [];
+    smartLassoRedoStack = [];
+    smartLassoCurrentPath = [];
+    smartLassoDrawing = false;
+}
+
+
+// Create image containing only selected regions
+async function solveSmartLasso() {
+
+    if (!smartLassoImage) {
+        alert("Image is not ready.");
+        return;
+    }
+
+    if (smartLassoSelections.length === 0) {
+        alert("Please select at least one math area.");
+        return;
+    }
+
+    const outputCanvas = document.createElement("canvas");
+
+    outputCanvas.width = smartLassoImage.naturalWidth;
+    outputCanvas.height = smartLassoImage.naturalHeight;
+
+    const ctx = outputCanvas.getContext("2d");
+
+    // White background
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, outputCanvas.width, outputCanvas.height);
+
+    // Build combined selection path
+    ctx.beginPath();
+
+    smartLassoSelections.forEach(path => {
+
+        if (path.length < 3) return;
+
+        ctx.moveTo(path[0].x, path[0].y);
+
+        for (let i = 1; i < path.length; i++) {
+            ctx.lineTo(path[i].x, path[i].y);
+        }
+
+        ctx.closePath();
+    });
+
+    // Keep only selected regions
+    ctx.clip();
+
+    ctx.drawImage(
+        smartLassoImage,
+        0,
+        0,
+        outputCanvas.width,
+        outputCanvas.height
+    );
+
+    outputCanvas.toBlob(async function(blob) {
+
+        if (!blob) {
+            alert("Could not prepare selected areas.");
+            return;
+        }
+
+        const selectedFile = new File(
+            [blob],
+            "souhardo-selected-math.png",
+            { type: "image/png" }
+        );
+
+        closeSmartLassoEditor();
+
+        await processSmartImage(selectedFile);
+
+    }, "image/png");
+}
+    
+// ==========================================
+// OPEN LASSO EDITOR
+// ==========================================
+
+function openSmartLassoEditor(sourceCanvas) {
+
+    smartLassoBaseCanvas = sourceCanvas;
+
+    smartLassoPaths = [];
+    smartLassoRedoStack = [];
+    smartLassoCurrentPath = null;
+    smartLassoIsDrawing = false;
+
+    const canvas =
+        document.getElementById("smartLassoCanvas");
+
+    canvas.width = sourceCanvas.width;
+    canvas.height = sourceCanvas.height;
+
+    document.getElementById("smartLassoModal")
+        .style.display = "block";
+
+    updateSmartLassoStatus();
+    drawSmartLassoPreview();
+}
+
+
+// ==========================================
+// DRAW PREVIEW
+// ==========================================
+
+function drawSmartLassoPreview() {
+
+    const canvas =
+        document.getElementById("smartLassoCanvas");
+
+    if (!canvas || !smartLassoBaseCanvas) return;
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.drawImage(smartLassoBaseCanvas, 0, 0);
+
+    function drawPath(points) {
+
+        if (!points || points.length < 3) return;
+
+        ctx.beginPath();
+
+        ctx.moveTo(points[0].x, points[0].y);
+
+        for (let i = 1; i < points.length; i++) {
+            ctx.lineTo(points[i].x, points[i].y);
+        }
+
+        ctx.closePath();
+
+        ctx.fillStyle = "rgba(22,143,130,0.24)";
+        ctx.strokeStyle = "#168F82";
+        ctx.lineWidth = Math.max(3, canvas.width / 450);
+
+        ctx.fill();
+        ctx.stroke();
+    }
+
+    smartLassoPaths.forEach(drawPath);
+
+    if (smartLassoCurrentPath) {
+        drawPath(smartLassoCurrentPath);
+    }
+}
+
+
+// ==========================================
+// POINTER POSITION
+// ==========================================
+
+function getSmartLassoPosition(event) {
+
+    const canvas =
+        document.getElementById("smartLassoCanvas");
+
+    const rect = canvas.getBoundingClientRect();
+
+    return {
+        x: (event.clientX - rect.left) *
+            (canvas.width / rect.width),
+
+        y: (event.clientY - rect.top) *
+            (canvas.height / rect.height)
+    };
+}
+
+
+// ==========================================
+// START DRAWING
+// ==========================================
+
+function startSmartLasso(event) {
+
+    if (!smartLassoBaseCanvas) return;
+
+    event.preventDefault();
+
+    const canvas =
+        document.getElementById("smartLassoCanvas");
+
+    smartLassoIsDrawing = true;
+
+    canvas.setPointerCapture(event.pointerId);
+
+    smartLassoCurrentPath = [
+        getSmartLassoPosition(event)
+    ];
+}
+
+
+// ==========================================
+// DRAW
+// ==========================================
+
+function moveSmartLasso(event) {
+
+    if (!smartLassoIsDrawing) return;
+
+    event.preventDefault();
+
+    smartLassoCurrentPath.push(
+        getSmartLassoPosition(event)
+    );
+
+    drawSmartLassoPreview();
+}
+
+
+// ==========================================
+// FINISH DRAWING
+// ==========================================
+
+function finishSmartLasso(event) {
+
+    if (!smartLassoIsDrawing) return;
+
+    smartLassoIsDrawing = false;
+
+    if (
+        smartLassoCurrentPath &&
+        smartLassoCurrentPath.length >= 3
+    ) {
+
+        smartLassoPaths.push(
+            smartLassoCurrentPath
+        );
+
+        smartLassoRedoStack = [];
+    }
+
+    smartLassoCurrentPath = null;
+
+    updateSmartLassoStatus();
+    drawSmartLassoPreview();
+}
+
+
+// ==========================================
+// POINTER EVENTS
+// ==========================================
+
+(function setupSmartLassoEvents() {
+
+    const canvas =
+        document.getElementById("smartLassoCanvas");
+
+    if (!canvas || canvas.dataset.lassoReady) return;
+
+    canvas.dataset.lassoReady = "true";
+
+    canvas.addEventListener(
+        "pointerdown",
+        startSmartLasso
+    );
+
+    canvas.addEventListener(
+        "pointermove",
+        moveSmartLasso
+    );
+
+    canvas.addEventListener(
+        "pointerup",
+        finishSmartLasso
+    );
+
+    canvas.addEventListener(
+        "pointercancel",
+        finishSmartLasso
+    );
+
+})();
+
+
+// ==========================================
+// UNDO
+// ==========================================
+
+function undoSmartLasso() {
+
+    if (smartLassoPaths.length === 0) return;
+
+    smartLassoRedoStack.push(
+        smartLassoPaths.pop()
+    );
+
+    updateSmartLassoStatus();
+    drawSmartLassoPreview();
+}
+
+
+// ==========================================
+// REDO
+// ==========================================
+
+function redoSmartLasso() {
+
+    if (smartLassoRedoStack.length === 0) return;
+
+    smartLassoPaths.push(
+        smartLassoRedoStack.pop()
+    );
+
+    updateSmartLassoStatus();
+    drawSmartLassoPreview();
+}
+
+
+// ==========================================
+// CLEAR
+// ==========================================
+
+function clearSmartLasso() {
+
+    smartLassoPaths = [];
+    smartLassoRedoStack = [];
+    smartLassoCurrentPath = null;
+
+    updateSmartLassoStatus();
+    drawSmartLassoPreview();
+}
+
+
+// ==========================================
+// STATUS
+// ==========================================
+
+function updateSmartLassoStatus() {
+
+    const status =
+        document.getElementById("smartLassoStatus");
+
+    if (!status) return;
+
+    status.textContent =
+        smartLassoPaths.length +
+        " area(s) selected.";
+}
+
+
+// ==========================================
+// CLOSE
+// ==========================================
+
+function closeSmartLasso() {
+
+    document.getElementById("smartLassoModal")
+        .style.display = "none";
+
+    smartLassoBaseCanvas = null;
+    smartLassoPaths = [];
+    smartLassoRedoStack = [];
+    smartLassoCurrentPath = null;
+    smartLassoIsDrawing = false;
+}
+
+
+// ==========================================
+// PREPARE OCR IMAGE
+// ==========================================
+
+async function prepareSmartLassoImage(useFull = false) {
+
+    if (!smartLassoBaseCanvas) {
+        throw new Error("Image is not available.");
+    }
+
+    if (!useFull && smartLassoPaths.length === 0) {
+        throw new Error("Please select at least one area.");
+    }
+
+    const outputCanvas =
+        document.createElement("canvas");
+
+    outputCanvas.width = smartLassoBaseCanvas.width;
+    outputCanvas.height = smartLassoBaseCanvas.height;
+
+    const ctx = outputCanvas.getContext("2d");
+
+    ctx.fillStyle = "#FFFFFF";
+
+    ctx.fillRect(
+        0,
+        0,
+        outputCanvas.width,
+        outputCanvas.height
+    );
+
+    if (useFull) {
+
+        ctx.drawImage(smartLassoBaseCanvas, 0, 0);
+
+    } else {
+
+        smartLassoPaths.forEach(points => {
+
+            if (points.length < 3) return;
+
+            ctx.save();
+
+            ctx.beginPath();
+
+            ctx.moveTo(points[0].x, points[0].y);
+
+            for (let i = 1; i < points.length; i++) {
+                ctx.lineTo(points[i].x, points[i].y);
+            }
+
+            ctx.closePath();
+
+            ctx.clip();
+
+            ctx.drawImage(
+                smartLassoBaseCanvas,
+                0,
+                0
+            );
+
+            ctx.restore();
+        });
+    }
+
+    const blob = await new Promise(resolve => {
+
+        outputCanvas.toBlob(
+            resolve,
+            "image/png"
+        );
+
+    });
+
+    if (!blob) {
+        throw new Error("Could not prepare selected image.");
+    }
+
+    return new File(
+        [blob],
+        "souhardo-selected-math.png",
+        { type: "image/png" }
+    );
+}
+
+
+// ==========================================
+// READ SELECTED AREAS
+// ==========================================
+
+async function solveSmartLasso() {
+
+    try {
+
+        const file =
+            await prepareSmartLassoImage(false);
+
+        closeSmartLasso();
+
+        await processSmartImage(file);
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+}
+
+
+// ==========================================
+// USE FULL CROP
+// ==========================================
+
+async function useFullSmartCrop() {
+
+    try {
+
+        const file =
+            await prepareSmartLassoImage(true);
+
+        closeSmartLasso();
+
+        await processSmartImage(file);
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+}
+    
+
+    // ==========================================
+// SOUHARDO FREEHAND LASSO ENGINE
+// ==========================================
+
+let smartLassoBaseCanvas = null;
+let smartLassoPaths = [];
+let smartLassoCurrentPath = null;
+let smartLassoIsDrawing = false;
+
+
+// Open Lasso Editor
+
+function openSmartLassoEditor(sourceCanvas) {
+
+    smartLassoBaseCanvas = sourceCanvas;
+
+    smartLassoPaths = [];
+    smartLassoCurrentPath = null;
+    smartLassoIsDrawing = false;
+
+    const canvas =
+        document.getElementById("smartLassoCanvas");
+
+    canvas.width = sourceCanvas.width;
+    canvas.height = sourceCanvas.height;
+
+    drawSmartLassoPreview();
+
+    document.getElementById("smartLassoModal")
+        .style.display = "block";
+
+}
+
+
+// Draw Preview
+
+function drawSmartLassoPreview() {
+
+    const canvas =
+        document.getElementById("smartLassoCanvas");
+
+    if (!canvas || !smartLassoBaseCanvas) return;
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.drawImage(smartLassoBaseCanvas, 0, 0);
+
+    function drawPath(points) {
+
+        if (!points || points.length < 2) return;
+
+        ctx.beginPath();
+
+        ctx.moveTo(points[0].x, points[0].y);
+
+        for (let i = 1; i < points.length; i++) {
+            ctx.lineTo(points[i].x, points[i].y);
+        }
+
+        ctx.closePath();
+
+        ctx.fillStyle = "rgba(22,143,130,0.22)";
+        ctx.strokeStyle = "#168F82";
+        ctx.lineWidth = Math.max(3, canvas.width / 350);
+
+        ctx.fill();
+        ctx.stroke();
+
+    }
+
+    smartLassoPaths.forEach(drawPath);
+
+    if (smartLassoCurrentPath) {
+        drawPath(smartLassoCurrentPath);
+    }
+
+}
+
+
+// Pointer Position
+
+function getSmartLassoPosition(event) {
+
+    const canvas =
+        document.getElementById("smartLassoCanvas");
+
+    const rect = canvas.getBoundingClientRect();
+
+    return {
+        x: (event.clientX - rect.left) *
+            (canvas.width / rect.width),
+
+        y: (event.clientY - rect.top) *
+            (canvas.height / rect.height)
+    };
+
+}
+
+
+// Start Drawing
+
+function startSmartLasso(event) {
+
+    if (!smartLassoBaseCanvas) return;
+
+    event.preventDefault();
+
+    const canvas =
+        document.getElementById("smartLassoCanvas");
+
+    smartLassoIsDrawing = true;
+
+    canvas.setPointerCapture(event.pointerId);
+
+    smartLassoCurrentPath = [
+        getSmartLassoPosition(event)
+    ];
+
+    drawSmartLassoPreview();
+
+}
+
+
+// Continue Drawing
+
+function moveSmartLasso(event) {
+
+    if (!smartLassoIsDrawing) return;
+
+    event.preventDefault();
+
+    smartLassoCurrentPath.push(
+        getSmartLassoPosition(event)
+    );
+
+    drawSmartLassoPreview();
+
+}
+
+
+// Finish Drawing
+
+function finishSmartLasso(event) {
+
+    if (!smartLassoIsDrawing) return;
+
+    smartLassoIsDrawing = false;
+
+    if (
+        smartLassoCurrentPath &&
+        smartLassoCurrentPath.length >= 3
+    ) {
+
+        smartLassoPaths.push(
+            smartLassoCurrentPath
+        );
+
+    }
+
+    smartLassoCurrentPath = null;
+
+    drawSmartLassoPreview();
+
+}
+
+
+// Attach Pointer Events
+
+(function setupSmartLassoEvents() {
+
+    const canvas =
+        document.getElementById("smartLassoCanvas");
+
+    canvas.addEventListener(
+        "pointerdown",
+        startSmartLasso
+    );
+
+    canvas.addEventListener(
+        "pointermove",
+        moveSmartLasso
+    );
+
+    canvas.addEventListener(
+        "pointerup",
+        finishSmartLasso
+    );
+
+    canvas.addEventListener(
+        "pointercancel",
+        finishSmartLasso
+    );
+
+})();
+
+
+// Undo Last Selection
+
+function undoSmartLasso() {
+
+    smartLassoPaths.pop();
+
+    drawSmartLassoPreview();
+
+}
+
+
+// Clear All Selections
+
+function clearSmartLasso() {
+
+    smartLassoPaths = [];
+
+    smartLassoCurrentPath = null;
+
+    drawSmartLassoPreview();
+
+}
+
+
+// Close Editor
+
+function closeSmartLasso() {
+
+    document.getElementById("smartLassoModal")
+        .style.display = "none";
+
+    smartLassoBaseCanvas = null;
+
+    smartLassoPaths = [];
+
+}
+
+
+// Export Selected Areas
+
+async function solveSmartLasso() {
+
+    if (!smartLassoBaseCanvas) return;
+
+    if (smartLassoPaths.length === 0) {
+
+        alert("Please draw around at least one math problem.");
+
+        return;
+    }
+
+    const outputCanvas =
+        document.createElement("canvas");
+
+    outputCanvas.width = smartLassoBaseCanvas.width;
+    outputCanvas.height = smartLassoBaseCanvas.height;
+
+    const ctx = outputCanvas.getContext("2d");
+
+    // White background
+
+    ctx.fillStyle = "#FFFFFF";
+
+    ctx.fillRect(
+        0,
+        0,
+        outputCanvas.width,
+        outputCanvas.height
+    );
+
+    // Draw only selected areas
+
+    smartLassoPaths.forEach(points => {
+
+        if (points.length < 3) return;
+
+        ctx.save();
+
+        ctx.beginPath();
+
+        ctx.moveTo(points[0].x, points[0].y);
+
+        for (let i = 1; i < points.length; i++) {
+            ctx.lineTo(points[i].x, points[i].y);
+        }
+
+        ctx.closePath();
+
+        ctx.clip();
+
+        ctx.drawImage(
+            smartLassoBaseCanvas,
+            0,
+            0
+        );
+
+        ctx.restore();
+
+    });
+
+    const blob = await new Promise(resolve => {
+
+        outputCanvas.toBlob(resolve, "image/png");
+
+    });
+
+    if (!blob) {
+
+        alert("Could not prepare selected image.");
+
+        return;
+    }
+
+    const selectedFile = new File(
+        [blob],
+        "selected-math-problem.png",
+        { type: "image/png" }
+    );
+
+    closeSmartLasso();
+
+    await processSmartImage(selectedFile);
+
+}
     
 
     
