@@ -1,0 +1,63 @@
+/* Souhardo Chess — Chess.com-inspired board and controls */
+#souhardoChess{display:none;width:min(100%,980px);margin:18px auto;padding:clamp(12px,2.5vw,24px);box-sizing:border-box;color:#173f36;background:#f5faf6;border:1px solid #d5e7dc;border-radius:20px;text-align:left;box-shadow:0 12px 35px #123c2a16}
+#souhardoChess *{box-sizing:border-box}
+#souhardoChess .sc-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+#souhardoChess .sc-brand{margin:0;font-size:clamp(22px,4vw,30px);font-weight:800}
+#souhardoChess .sc-sub{margin:4px 0 0;color:#5c766c;font-size:13px}
+#souhardoChess .sc-pill{background:#e2f1e8;color:#17614c;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:800}
+#souhardoChess .sc-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:620px;margin:24px auto}
+#souhardoChess .sc-mode-card{padding:20px 14px;background:white;border:1px solid #d8e7de;border-radius:16px;text-align:center}
+#souhardoChess .sc-mode-card h3{margin:5px 0 8px}
+#souhardoChess .sc-mode-card p{color:#62796f;font-size:13px;min-height:36px}
+#souhardoChess button,#souhardoChess select{font:inherit}
+#souhardoChess .sc-btn{border:0;border-radius:10px;padding:10px 14px;background:#168f82;color:white;font-weight:750;cursor:pointer;transition:.15s}
+#souhardoChess .sc-btn:hover{filter:brightness(.96);transform:translateY(-1px)}
+#souhardoChess .sc-btn.secondary{background:#e3eee7;color:#245b49}
+#souhardoChess .sc-btn.danger{background:#a63d3d;color:white}
+#souhardoChess .sc-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+#souhardoChess .sc-select{padding:10px 12px;border:1px solid #cadbd0;border-radius:10px;background:white;color:#174c40}
+#souhardoChess .sc-game{display:grid;grid-template-columns:minmax(0, min(66%,620px)) minmax(220px,1fr);gap:18px;align-items:start}
+#souhardoChess .sc-board-wrap{width:100%;max-width:620px;margin:auto;background:#315b49;padding:7px;border-radius:12px;box-shadow:0 8px 22px #173f3625}
+#souhardoChess .sc-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1}
+#souhardoChess .sc-square{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;aspect-ratio:1;padding:0;border:0;border-radius:0;margin:0;cursor:pointer;touch-action:manipulation}
+#souhardoChess .sc-light{background:#eeeed2}
+#souhardoChess .sc-dark{background:#769656}
+#souhardoChess .sc-square.selected{background:#f6f669}
+#souhardoChess .sc-square.last{background:#baca44}
+#souhardoChess .sc-square.check{background:#e46b64}
+#souhardoChess .sc-piece{font-family:"Segoe UI Symbol","Noto Sans Symbols 2",serif;font-size:clamp(24px,6.3vw,62px);line-height:1;user-select:none;pointer-events:none}
+#souhardoChess .sc-piece.white{color:#fffdf4;text-shadow:0 1px 1px #222,1px 2px 3px #333}
+#souhardoChess .sc-piece.black{color:#171717;text-shadow:0 1px 1px #fff}
+#souhardoChess .sc-dot{position:absolute;width:23%;height:23%;border-radius:50%;background:#245a37a8;pointer-events:none}
+#souhardoChess .sc-capture{position:absolute;inset:4%;border:4px solid #245a3780;border-radius:50%;pointer-events:none}
+#souhardoChess .sc-coord{position:absolute;font:700 10px Arial,sans-serif;opacity:.75;pointer-events:none}
+#souhardoChess .sc-coord.file{right:4px;bottom:2px}
+#souhardoChess .sc-coord.rank{left:4px;top:2px}
+#souhardoChess .sc-panel{display:flex;flex-direction:column;gap:12px;min-width:0}
+#souhardoChess .sc-player{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;background:white;border:1px solid #dce9e1;border-radius:12px}
+#souhardoChess .sc-player.active{border-color:#168f82;box-shadow:0 0 0 2px #168f8220}
+#souhardoChess .sc-player-name{font-weight:800}
+#souhardoChess .sc-clock{font:800 23px ui-monospace,monospace;padding:5px 9px;border-radius:7px;background:#edf2ee;color:#1d4034}
+#souhardoChess .sc-clock.running{background:#173f36;color:white}
+#souhardoChess .sc-status{padding:11px 13px;background:#e3f0e8;border-radius:10px;font-weight:750;color:#195843;min-height:42px}
+#souhardoChess .sc-captured{min-height:25px;color:#60756b;font-size:19px;letter-spacing:1px;word-break:break-word}
+#souhardoChess .sc-history{height:220px;overflow:auto;padding:10px;background:white;border:1px solid #dce9e1;border-radius:10px;font:14px ui-monospace,monospace}
+#souhardoChess .sc-history-row{display:grid;grid-template-columns:28px 1fr 1fr;gap:8px;padding:5px;border-bottom:1px solid #edf2ee}
+#souhardoChess .sc-history-row:nth-child(even){background:#f5faf6}
+#souhardoChess .sc-controls{display:flex;gap:7px;flex-wrap:wrap}
+#souhardoChess .sc-controls .sc-btn{flex:1 1 auto}
+#souhardoChess .sc-promo{display:none;position:fixed;inset:0;z-index:10020;background:#0b1b17a8;align-items:center;justify-content:center;padding:18px}
+#souhardoChess .sc-promo-box{background:white;border-radius:16px;padding:20px;max-width:340px;width:100%;text-align:center}
+#souhardoChess .sc-promo-pieces{display:flex;justify-content:center;gap:8px;margin-top:14px}
+#souhardoChess .sc-promo-pieces button{font-size:36px;padding:8px 12px;background:#e8f1eb;border:0;border-radius:10px;cursor:pointer}
+#souhardoChess .sc-footer{margin-top:14px;color:#71847a;font-size:11px;line-height:1.5}
+#souhardoChess .sc-load{font-size:12px;color:#537267}
+@media(max-width:760px){#souhardoChess .sc-game{grid-template-columns:1fr}#souhardoChess .sc-board-wrap{max-width:560px}#souhardoChess .sc-panel{max-width:560px;width:100%;margin:auto}#souhardoChess .sc-history{height:130px}}
+@media(max-width:430px){#souhardoChess .sc-mode{grid-template-columns:1fr}#souhardoChess .sc-board-wrap{padding:4px}#souhardoChess .sc-piece{font-size:clamp(22px,9vw,42px)}#souhardoChess .sc-clock{font-size:19px}}
+body.dark #souhardoChess{background:#1f302b;color:#e7f2eb;border-color:#345247}
+body.dark #souhardoChess .sc-mode-card,body.dark #souhardoChess .sc-player,body.dark #souhardoChess .sc-history,body.dark #souhardoChess .sc-promo-box{background:#293e36;color:#e7f2eb;border-color:#3d5b4d}
+body.dark #souhardoChess .sc-select{background:#293e36;color:#e7f2eb;border-color:#456456}
+body.dark #souhardoChess .sc-sub,body.dark #souhardoChess .sc-mode-card p,body.dark #souhardoChess .sc-footer{color:#afc5b8}
+body.dark #souhardoChess .sc-history-row:nth-child(even){background:#32483f}
+body.dark #souhardoChess .sc-clock{background:#40564b;color:white}
+body.dark #souhardoChess .sc-clock.running{background:#168f82}
