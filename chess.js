@@ -16,7 +16,7 @@ function openChess(){
  if(typeof window.stopTicMusic==="function")window.stopTicMusic();
 }
 function closeChess(){
- stopClock();stopSearch();$("souhardoChess").style.display="none";
+ stopClock();stopSearch();activeGame=false;$("souhardoChess").style.display="none";
  ["ticTacToeGame","circleGame","flappyBirdGame","mathChallengeGame","brickBreakerGame"].forEach(id=>{const el=$(id);if(el)el.style.display="none";});
  const menu=$("gameMenu");if(menu)menu.style.display="grid";
 }
@@ -95,7 +95,7 @@ function initEngine(){
  if(worker&&engineReady){setText("scLoad","Stockfish ready · "+difficulty.toUpperCase());return;}
  if(engineBooting)return;engineBooting=true;
  try{
-  worker=new Worker("./chess-engine-worker.js");
+  worker=new Worker(difficulty==="maximum"?"./chess-engine-full-worker.js":"./chess-engine-worker.js");
   worker.onmessage=e=>{
    const line=String(e.data||"").trim();
    if(line==="uciok"){worker.postMessage("setoption name Hash value 128");worker.postMessage("isready");}
@@ -116,7 +116,7 @@ function requestAI(){
  worker.postMessage("go movetime "+opts.ms);
  setText("scLoad",difficulty==="maximum"?"Stockfish maximum strength is thinking…":"Stockfish is thinking…");
 }
-function stopSearch(){if(worker&&engineBusy)worker.postMessage("stop");engineBusy=false;}
+function stopSearch(){if(worker){worker.terminate();worker=null;}engineReady=false;engineBooting=false;engineBusy=false;}
 function undo(){
  if(!activeGame||engineBusy)return;game.undo();if(mode==="ai"&&game.turn()==="b")game.undo();
  lastMove=null;const h=game.history({verbose:true});if(h.length)lastMove={from:h[h.length-1].from,to:h[h.length-1].to};
