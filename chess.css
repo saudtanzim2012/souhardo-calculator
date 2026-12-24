@@ -25,9 +25,9 @@
 #souhardoChess .sc-square.selected{background:#f6f669}
 #souhardoChess .sc-square.last{background:#baca44}
 #souhardoChess .sc-square.check{background:#e46b64}
-#souhardoChess .sc-piece{font-family:"Segoe UI Symbol","Noto Sans Symbols 2",serif;font-size:clamp(24px,6.3vw,62px);line-height:1;user-select:none;pointer-events:none}
-#souhardoChess .sc-piece.white{color:#fffdf4;text-shadow:0 1px 1px #222,1px 2px 3px #333}
-#souhardoChess .sc-piece.black{color:#171717;text-shadow:0 1px 1px #fff}
+#souhardoChess .sc-piece{font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif;font-size:clamp(27px,6.8vw,66px);font-weight:700;line-height:1;user-select:none;pointer-events:none;filter:drop-shadow(0 2px 1px #172b2480)}
+#souhardoChess .sc-piece.white{color:#fff;text-shadow:-1px -1px 0 #35483d,1px -1px 0 #35483d,-1px 1px 0 #35483d,1px 1px 0 #35483d,0 3px 2px #172b2480;-webkit-text-stroke:.65px #35483d}
+#souhardoChess .sc-piece.black{color:#17251e;text-shadow:0 1px 0 #f5f7e8,0 2px 2px #172b2480;-webkit-text-stroke:.35px #f5f7e8}
 #souhardoChess .sc-dot{position:absolute;width:23%;height:23%;border-radius:50%;background:#245a37a8;pointer-events:none}
 #souhardoChess .sc-capture{position:absolute;inset:4%;border:4px solid #245a3780;border-radius:50%;pointer-events:none}
 #souhardoChess .sc-coord{position:absolute;font:700 10px Arial,sans-serif;opacity:.75;pointer-events:none}
