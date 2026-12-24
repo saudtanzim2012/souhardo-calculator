@@ -9672,9 +9672,11 @@ const mathCore = extractMathCore(input);
     const factorResult = smartFactorEngine(input);
 
 if (factorResult !== null) {
-    return factorResult;
+    result.innerHTML = `<b>Answer = ${factorResult}</b>`;
+    saveSmartHistory(rawInput, String(factorResult));
+    return;
 }
-
+    
 
     // ===== RANDOM NUMBER GENERATOR =====
 const randomResult = smartRandomNumber(input);
@@ -9754,13 +9756,7 @@ solver.scrollIntoView({
 });
 
 return;
-
-        solver.scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-        });
-
-        return;
+        
     }
 }
     
