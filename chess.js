@@ -38,7 +38,7 @@ function renderBoard(){
   btn.setAttribute("aria-label",sq+(piece?", "+piece.color+" "+piece.type:""));
   if(lastMove&&(lastMove.from===sq||lastMove.to===sq))btn.classList.add("last");
   if(selected===sq)btn.classList.add("selected");if(checked===sq)btn.classList.add("check");
-  if(piece){const span=document.createElement("span");span.className="sc-piece "+(piece.color==="w"?"white":"black");span.textContent=glyph[piece.color][piece.type];btn.appendChild(span);}
+  if(piece){const span=document.createElement("span");span.className="sc-piece "+(piece.color==="w"?"white":"black");span.dataset.piece=piece.type;span.dataset.color=piece.color;span.textContent=glyph[piece.color][piece.type];btn.appendChild(span);}
   if(legal.some(m=>m.to===sq)){const marker=document.createElement("span");marker.className=piece?"sc-capture":"sc-dot";btn.appendChild(marker);}
   if(c===0){const x=document.createElement("span");x.className="sc-coord rank";x.textContent=8-r;btn.appendChild(x);}
   if(r===7){const x=document.createElement("span");x.className="sc-coord file";x.textContent="abcdefgh"[c];btn.appendChild(x);}
