@@ -103,7 +103,13 @@ function initEngine(){
    else if(line.startsWith("bestmove ")){const uci=line.split(/\s+/)[1];engineBusy=false;if(uci&&uci!=="(none)"&&mode==="ai"&&game.turn()==="b"&&!gameFinished){try{const m=game.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||"q"});if(m){lastMove={from:m.from,to:m.to};render();if(game.isGameOver())finish();}}catch(err){console.error("Engine move rejected",err);setText("scLoad","Engine returned an invalid move. Restart the game.");}}}
    else if(line.startsWith("info depth")){const d=line.match(/\bdepth (\d+)/);if(d)setText("scLoad","Stockfish thinking · depth "+d[1]);}
   };
-  worker.onerror=e=>{engineBooting=false;engineReady=false;setText("scLoad","Engine failed to load. Check your internet connection.");console.error(e);};
+  worker.onerror=e=>{
+   engineBooting=false;
+   engineReady=false;
+   engineBusy=false;
+   setText("scLoad","Stockfish could not load. Refresh the page and check your internet connection.");
+   console.error("Souhardo Chess engine error:",e);
+  };
   worker.postMessage("uci");
  }catch(e){engineBooting=false;setText("scLoad","Could not start Stockfish.");console.error(e);}
 }
@@ -118,9 +124,30 @@ function requestAI(){
 }
 function stopSearch(){if(worker){worker.terminate();worker=null;}engineReady=false;engineBooting=false;engineBusy=false;}
 function undo(){
- if(!activeGame||engineBusy)return;game.undo();if(mode==="ai"&&game.turn()==="b")game.undo();
- lastMove=null;const h=game.history({verbose:true});if(h.length)lastMove={from:h[h.length-1].from,to:h[h.length-1].to};
- gameFinished=false;activeGame=true;render();
+ const history=game.history({verbose:true});
+ if(!history.length||engineBusy)return;
+
+ // In AI mode, undo the computer reply and the player's previous move together.
+ if(mode==="ai"&&history.length>=2){
+  game.undo();
+  game.undo();
+ }else{
+  game.undo();
+ }
+
+ pendingPromotion=null;
+ $("scPromotion").style.display="none";
+ lastMove=null;
+ const remaining=game.history({verbose:true});
+ if(remaining.length){
+  const previous=remaining[remaining.length-1];
+  lastMove={from:previous.from,to:previous.to};
+ }
+ gameFinished=false;
+ activeGame=true;
+ render();
+ if(!clockTimer)startClock();
+ if(mode==="ai"&&game.turn()==="b"&&engineReady)requestAI();
 }
 function restart(){stopSearch();startChess(mode);}
 function resign(){if(activeGame&&!gameFinished)finish((game.turn()==="w"?"White":"Black")+" resigned.");}
