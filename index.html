@@ -5107,7 +5107,7 @@ border-radius:20px;
 <h3 style="text-align:center">Choose your game</h3>
 <div class="sc-mode">
 <div class="sc-mode-card"><div style="font-size:42px">♟ ♙</div><h3>Two Players</h3><p>Play on the same device, taking turns.</p><button class="sc-btn" onclick="startSouhardoChess('pvp')">Play 2 Players</button></div>
-<div class="sc-mode-card"><div style="font-size:42px">🤖</div><h3>Vs Computer</h3><p>Challenge the Stockfish chess engine.</p><label for="scDifficulty">AI strength</label><br><select id="scDifficulty" class="sc-select" style="margin:8px 0"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option><option value="maximum">Maximum</option></select><br><button class="sc-btn" onclick="startSouhardoChess('ai')">Play vs AI</button></div>
+<div class="sc-mode-card"><div style="font-size:42px">🤖</div><h3>Vs Computer</h3><p>Challenge the Stockfish chess engine.</p><label for="scDifficulty">AI strength</label><br><small style="color:#657b70">Maximum downloads the full engine (~94 MB); other levels use the compact engine.</small><br><select id="scDifficulty" class="sc-select" style="margin:8px 0"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option><option value="maximum">Maximum</option></select><br><button class="sc-btn" onclick="startSouhardoChess('ai')">Play vs AI</button></div>
 </div>
 <p class="sc-footer" style="text-align:center">Internet connection is required to load chess rules and Stockfish AI.</p>
 <div style="text-align:center"><button class="sc-btn secondary" onclick="backFromSouhardoChess()">← Back to Games</button></div>
