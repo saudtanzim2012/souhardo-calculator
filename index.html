@@ -4768,15 +4768,17 @@ body.dark #quizBox:hover {
     }
 }
 
-/* ===== SOUHARDO CAR RACING ===== */
-#carRacingGame{display:none;text-align:center;width:100%}
-.car-racing-shell{width:min(100%,460px);margin:14px auto;padding:14px;border-radius:22px;background:linear-gradient(160deg,#102B35,#071820);color:#F4FFF9;box-shadow:0 14px 35px rgba(0,0,0,.24);border:1px solid rgba(139,201,165,.35)}
-.car-racing-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.car-racing-top h2{margin:4px 0 10px;color:#D9FFE8;font-size:22px}.car-racing-top button{margin:0;padding:7px 11px;font-size:14px}
-.car-racing-hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px}.car-hud-box{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:7px 3px}.car-hud-box span{display:block;color:#A9C8C0;font-size:10px;letter-spacing:1px}.car-hud-box strong{display:block;font-size:18px;color:#fff;margin-top:3px;font-variant-numeric:tabular-nums}
-#carRacingCanvas{display:block;width:100%;max-width:400px;height:auto;aspect-ratio:400/620;margin:0 auto;border-radius:16px;background:#244C3D;border:2px solid rgba(255,255,255,.2);box-shadow:0 8px 22px rgba(0,0,0,.35);touch-action:none}
-.car-racing-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.car-racing-actions button{background:#168F82;color:white;font-weight:bold;min-width:112px}.car-racing-actions button.secondary{background:#294650}
-.car-racing-touch{display:flex;justify-content:center;gap:28px;margin:10px auto 0}.car-racing-touch button{width:76px;height:52px;border-radius:15px;background:#D8F5E4;color:#0B493E;font-size:25px;font-weight:bold;touch-action:none;user-select:none}.car-racing-help{color:#B7D4CA;font-size:12px;margin:8px 0 2px}
-@media(max-width:480px){.car-racing-shell{padding:10px;border-radius:16px}.car-racing-top h2{font-size:19px}.car-hud-box strong{font-size:16px}.car-racing-touch button{width:86px;height:55px}}
+/* ===== SOUHARDO CAR RACING: COMPACT FULL-VIEW LAYOUT ===== */
+#carRacingGame{display:none;text-align:center;width:100%;min-height:0}
+.car-racing-shell{width:min(100% - 16px,430px);margin:6px auto;padding:9px;border-radius:18px;background:linear-gradient(160deg,#102B35,#071820);color:#F4FFF9;box-shadow:0 10px 25px rgba(0,0,0,.22);border:1px solid rgba(139,201,165,.35)}
+.car-racing-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.car-racing-top h2{margin:2px 0 5px;color:#D9FFE8;font-size:19px}.car-racing-top button{margin:0;padding:6px 9px;font-size:13px}
+.car-racing-hud{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:5px 0 7px}.car-hud-box{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:5px 3px}.car-hud-box span{display:block;color:#A9C8C0;font-size:9px;letter-spacing:1px}.car-hud-box strong{display:block;font-size:16px;color:#fff;margin-top:2px;font-variant-numeric:tabular-nums}
+#carRacingCanvas{display:block;width:auto;height:min(43vh,390px);max-height:390px;max-width:100%;aspect-ratio:400/620;margin:0 auto;border-radius:13px;background:#244C3D;border:2px solid rgba(255,255,255,.2);box-shadow:0 6px 16px rgba(0,0,0,.3);touch-action:none;cursor:grab}
+.car-racing-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:7px 0 2px}.car-racing-actions button{background:#168F82;color:white;font-weight:bold;min-width:100px;padding:8px 11px;font-size:14px}.car-racing-actions button.secondary{background:#294650}
+.car-racing-touch{display:flex;justify-content:center;gap:18px;margin:5px auto 0}.car-racing-touch button{width:68px;height:42px;border-radius:12px;background:#D8F5E4;color:#0B493E;font-size:23px;font-weight:bold;touch-action:none;user-select:none;padding:4px}
+.car-racing-help{color:#B7D4CA;font-size:11px;margin:4px 0 0}
+@media(max-height:720px){#carRacingCanvas{height:min(38vh,310px)}.car-racing-shell{margin:3px auto;padding:7px}.car-racing-hud{margin:3px 0 5px}.car-racing-actions{margin:5px 0 1px}.car-racing-touch{margin-top:3px}.car-racing-help{display:none}}
+@media(max-width:480px){.car-racing-shell{width:calc(100% - 10px);padding:7px;border-radius:14px}.car-racing-top h2{font-size:17px}.car-hud-box strong{font-size:14px}#carRacingCanvas{height:min(43vh,350px)}.car-racing-touch button{width:76px;height:43px}}
 
 </style>
 
@@ -5472,10 +5474,10 @@ border-radius:20px;
    <div class="car-hud-box"><span>SPEED</span><strong id="carRaceSpeed">0 km/h</strong></div>
    <div class="car-hud-box"><span>BEST</span><strong id="carRaceBest">0</strong></div>
   </div>
-  <canvas id="carRacingCanvas" width="400" height="620" aria-label="2D top-down car racing game"></canvas>
-  <div class="car-racing-actions"><button onclick="startCarRacing()">▶ START / RESTART</button><button class="secondary" onclick="toggleCarRacingPause()" id="carRacePauseBtn">Ⅱ PAUSE</button></div>
+  <canvas id="carRacingCanvas" width="400" height="620" aria-label="2D top-down car racing game. Drag left or right to steer."></canvas>
+  <div class="car-racing-actions"><button onclick="startCarRacing()">▶ START / RESTART</button><button class="secondary" onclick="toggleCarRacingPause()" id="carRacePauseBtn">Ⅱ PAUSE</button><button class="secondary" onclick="toggleCarRaceMusic()" id="carRaceMusicBtn">♫ MUSIC ON</button></div>
   <div class="car-racing-touch"><button id="carRaceLeft" aria-label="Steer left">◀</button><button id="carRaceRight" aria-label="Steer right">▶</button></div>
-  <p class="car-racing-help">Use ← → or A / D keys. On mobile, hold the steering buttons.</p>
+  <p class="car-racing-help">Drag on the road or hold ◀ ▶ · Keyboard: ← → / A D</p>
  </div>
 </div>
 
@@ -21178,6 +21180,21 @@ function replayRecap() {
  let running=false,paused=false,frame=0,last=0,roadOffset=0,score=0,speed=260,spawn=0,playerX=200,traffic=[];
  let best=Number(localStorage.getItem("souhardoCarRaceBest"))||0;
  const keys={left:false,right:false},clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ let raceAudio=null,raceMusicTimer=null,musicEnabled=true,musicStep=0;
+ const raceNotes=[392,494,587,494,440,523,659,523,392,494,587,659,523,494,440,330];
+ function playRaceNote(){
+  if(!musicEnabled||!raceAudio)return;
+  const now=raceAudio.currentTime,osc=raceAudio.createOscillator(),gain=raceAudio.createGain();
+  osc.type="triangle";osc.frequency.value=raceNotes[musicStep++%raceNotes.length];
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.045,now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+.19);
+  osc.connect(gain);gain.connect(raceAudio.destination);osc.start(now);osc.stop(now+.21);
+ }
+ function startRaceMusic(){
+  if(!musicEnabled)return;
+  try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!raceAudio)raceAudio=new AC();if(raceAudio.state==="suspended")raceAudio.resume();if(raceMusicTimer===null){playRaceNote();raceMusicTimer=setInterval(playRaceNote,220)}}catch(e){console.warn("Racing music unavailable",e)}
+ }
+ function stopRaceMusic(){if(raceMusicTimer!==null){clearInterval(raceMusicTimer);raceMusicTimer=null}}
+ window.toggleCarRaceMusic=()=>{musicEnabled=!musicEnabled;const b=document.getElementById("carRaceMusicBtn");if(musicEnabled&&running)startRaceMusic();else stopRaceMusic();if(b)b.textContent=musicEnabled?"♫ MUSIC ON":"♫ MUSIC OFF"};
  function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
  function car(x,y,color,player=false){
   ctx.save();ctx.translate(x,y);
@@ -21205,7 +21222,7 @@ function replayRecap() {
   if(!running){ctx.fillStyle="rgba(4,17,23,.66)";ctx.fillRect(64,0,272,H);ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="bold 28px Arial";ctx.fillText(paused?"PAUSED":frame===0?"READY TO RACE":"RACE OVER",200,270);ctx.font="15px Arial";ctx.fillStyle="#D8F5E4";ctx.fillText(paused?"Press RESUME to continue":frame===0?"Press START to begin":"Press START to race again",200,302)}
  }
  function hud(){document.getElementById("carRaceScore").textContent=Math.floor(score);document.getElementById("carRaceSpeed").textContent=Math.round(speed/2.2)+" km/h";document.getElementById("carRaceBest").textContent=best;document.getElementById("carRacePauseBtn").textContent=paused?"▶ RESUME":"Ⅱ PAUSE"}
- function end(){running=false;paused=false;if(Math.floor(score)>best){best=Math.floor(score);localStorage.setItem("souhardoCarRaceBest",best)}hud();scene()}
+ function end(){running=false;paused=false;stopRaceMusic();if(Math.floor(score)>best){best=Math.floor(score);localStorage.setItem("souhardoCarRaceBest",best)}hud();scene()}
  function loop(t){if(!running)return;let dt=Math.min((t-last)/1000||0,.035);last=t;frame++;speed=Math.min(560,260+score*1.25);roadOffset=(roadOffset+speed*dt)%1000;score+=dt*speed/34;
   let dir=(keys.left?-1:0)+(keys.right?1:0);playerX=clamp(playerX+dir*300*dt,91,309);spawn+=dt;
   if(spawn>Math.max(.48,1.15-score/800)){spawn=0;let lane=lanes[Math.floor(Math.random()*3)],colors=["#E85D5D","#4F9FE8","#F4C542","#B58AE8","#E8E8E8"];traffic.push({x:lane,y:-60,color:colors[Math.floor(Math.random()*colors.length)]})}
@@ -21213,10 +21230,16 @@ function replayRecap() {
   if(traffic.some(v=>Math.abs(v.x-playerX)<31&&Math.abs(v.y-520)<48)){end();return}
   scene();hud();if(running)requestAnimationFrame(loop)
  }
- window.startCarRacing=()=>{traffic=[];playerX=200;score=0;speed=260;spawn=.7;roadOffset=0;frame=1;paused=false;running=true;last=performance.now();hud();scene();requestAnimationFrame(loop)};
- window.toggleCarRacingPause=()=>{if(running){running=false;paused=true;scene();hud()}else if(paused){paused=false;running=true;last=performance.now();hud();requestAnimationFrame(loop)}};
+ window.startCarRacing=()=>{traffic=[];playerX=200;score=0;speed=260;spawn=.7;roadOffset=0;frame=1;paused=false;running=true;last=performance.now();startRaceMusic();hud();scene();requestAnimationFrame(loop)};
+ window.toggleCarRacingPause=()=>{if(running){running=false;paused=true;stopRaceMusic();scene();hud()}else if(paused){paused=false;running=true;last=performance.now();startRaceMusic();hud();requestAnimationFrame(loop)}};
  window.openCarRacing=()=>{document.getElementById("gameMenu").style.display="none";["ticTacToeGame","circleGame","flappyBirdGame","brickBreakerGame","mathChallengeGame","souhardoChess"].forEach(id=>{let e=document.getElementById(id);if(e)e.style.display="none"});document.getElementById("carRacingGame").style.display="block";traffic=[];score=0;speed=260;frame=0;paused=false;running=false;hud();scene()};
- window.stopCarRacing=()=>{running=false;paused=false;keys.left=keys.right=false};
+ window.stopCarRacing=()=>{running=false;paused=false;keys.left=keys.right=false;stopRaceMusic()};
+ // Drag/touch directly on the playfield to position the player's car.
+ let dragging=false;
+ function steerFromPointer(ev){const r=canvas.getBoundingClientRect();const px=(ev.clientX-r.left)/r.width*W;playerX=clamp(px,91,309);if(!running)scene()}
+ canvas.addEventListener("pointerdown",ev=>{dragging=true;canvas.setPointerCapture?.(ev.pointerId);steerFromPointer(ev)});
+ canvas.addEventListener("pointermove",ev=>{if(dragging)steerFromPointer(ev)});
+ ["pointerup","pointercancel","lostpointercapture"].forEach(type=>canvas.addEventListener(type,()=>dragging=false));
  [["left",document.getElementById("carRaceLeft")],["right",document.getElementById("carRaceRight")]].forEach(([d,e])=>{e.addEventListener("pointerdown",v=>{v.preventDefault();keys[d]=true});["pointerup","pointerleave","pointercancel"].forEach(n=>e.addEventListener(n,()=>keys[d]=false))});
  document.addEventListener("keydown",e=>{if(document.getElementById("carRacingGame").style.display==="none")return;if(["ArrowLeft","a","A"].includes(e.key)){keys.left=true;e.preventDefault()}if(["ArrowRight","d","D"].includes(e.key)){keys.right=true;e.preventDefault()}});
  document.addEventListener("keyup",e=>{if(["ArrowLeft","a","A"].includes(e.key))keys.left=false;if(["ArrowRight","d","D"].includes(e.key))keys.right=false});
