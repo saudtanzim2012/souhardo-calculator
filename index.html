@@ -20864,7 +20864,20 @@ function closeNewYear2027() {
 
 <div id="souhardoYearRecap">
 
-    <div class="recap-slide active">
+    <!-- PERSONAL RECAP: ALWAYS SHOWN BEFORE SOUHARDO'S RECAP -->
+    <div class="recap-slide active" id="personalRecapSlide">
+        <h1>✨ YOUR 2026</h1>
+        <h2 id="personalRecapName">YOUR JOURNEY</h2>
+        <p>Here are the stats saved in this browser.</p>
+        <p>🧮 Saved calculations: <strong id="personalCalcCount">0</strong></p>
+        <p>📝 Quizzes completed: <strong id="personalQuizCount">0</strong></p>
+        <p>⚡ XP earned: <strong id="personalXP">0</strong></p>
+        <p>⭐ Current level: <strong id="personalLevel">1</strong></p>
+        <p>🐦 Flappy Bird best: <strong id="personalFlappyBest">0</strong></p>
+        <p><small>These are your currently saved stats, not a complete dated history.</small></p>
+    </div>
+
+    <div class="recap-slide">
         <h1>2026</h1>
         <h2>WHAT A YEAR!</h2>
         <p>A year of learning, building and creating.</p>
@@ -20958,6 +20971,29 @@ function previousRecap() {
     }
 }
 
+function updatePersonalRecap() {
+    const savedName = localStorage.getItem("profileName") || "YOUR JOURNEY";
+    let savedHistory = [];
+    try {
+        savedHistory = JSON.parse(localStorage.getItem("history") || "[]");
+        if (!Array.isArray(savedHistory)) savedHistory = [];
+    } catch (error) {
+        savedHistory = [];
+    }
+
+    const setText = (id, value) => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = String(value);
+    };
+
+    setText("personalRecapName", savedName);
+    setText("personalCalcCount", savedHistory.length);
+    setText("personalQuizCount", Number(localStorage.getItem("quizCount")) || 0);
+    setText("personalXP", Number(localStorage.getItem("xp")) || 0);
+    setText("personalLevel", Number(localStorage.getItem("level")) || 1);
+    setText("personalFlappyBest", Number(localStorage.getItem("flappyBestScore")) || 0);
+}
+
 function openRecap() {
     if (!isRecapAvailable()) {
         alert("Year Recap is available until January 20, 2027.");
@@ -20973,6 +21009,7 @@ function openRecap() {
     const popup = document.getElementById("newYear2027Overlay");
     if (popup) popup.style.display = "none";
 
+    updatePersonalRecap();
     currentRecapSlide = 0;
     showRecapSlide(0);
     recap.style.display = "flex";
