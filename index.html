@@ -4632,6 +4632,65 @@ body.dark #quizBox:hover {
     display: block;
 }
 
+#souhardoYearRecap .recap-kicker {
+    color: #B9E8D2;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+#souhardoYearRecap .recap-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 22px auto;
+    max-width: 440px;
+}
+#souhardoYearRecap .recap-stat,
+#souhardoYearRecap .recap-highlight {
+    background: rgba(255,255,255,.10);
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 16px;
+    padding: 14px;
+    backdrop-filter: blur(8px);
+}
+#souhardoYearRecap .recap-stat strong,
+#souhardoYearRecap .recap-highlight strong {
+    display: block;
+    color: #FFD76A;
+    font-size: clamp(25px, 6vw, 38px);
+    line-height: 1.2;
+}
+#souhardoYearRecap .recap-stat span,
+#souhardoYearRecap .recap-highlight span {
+    display: block;
+    color: #DDF5E8;
+    font-size: 12px;
+    margin-top: 6px;
+}
+#souhardoYearRecap .recap-highlight {
+    max-width: 380px;
+    margin: 12px auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+}
+#souhardoYearRecap .recap-highlight strong {
+    font-size: 27px;
+    white-space: nowrap;
+}
+#souhardoYearRecap .recap-footnote {
+    font-size: 11px !important;
+    opacity: .72;
+}
+@media (max-width: 420px) {
+    #souhardoYearRecap { padding: 16px; }
+    #souhardoYearRecap .recap-stat { padding: 11px 7px; }
+    #souhardoYearRecap .recap-stat span { font-size: 10px; }
+}
+
 #souhardoYearRecap .recap-slide h1 {
     font-size: clamp(55px, 13vw, 95px);
     color: #FFD76A;
@@ -20864,17 +20923,46 @@ function closeNewYear2027() {
 
 <div id="souhardoYearRecap">
 
-    <!-- PERSONAL RECAP: ALWAYS SHOWN BEFORE SOUHARDO'S RECAP -->
+    <!-- PERSONAL RECAP: USER JOURNEY COMES FIRST -->
     <div class="recap-slide active" id="personalRecapSlide">
-        <h1>✨ YOUR 2026</h1>
+        <div class="recap-kicker">YOUR PERSONAL YEAR IN REVIEW</div>
+        <h1>✨ 2026</h1>
         <h2 id="personalRecapName">YOUR JOURNEY</h2>
-        <p>Here are the stats saved in this browser.</p>
-        <p>🧮 Saved calculations: <strong id="personalCalcCount">0</strong></p>
-        <p>📝 Quizzes completed: <strong id="personalQuizCount">0</strong></p>
-        <p>⚡ XP earned: <strong id="personalXP">0</strong></p>
-        <p>⭐ Current level: <strong id="personalLevel">1</strong></p>
-        <p>🐦 Flappy Bird best: <strong id="personalFlappyBest">0</strong></p>
-        <p><small>These are your currently saved stats, not a complete dated history.</small></p>
+        <p id="personalJourneyIntro">A year of curiosity, practice and play.</p>
+        <div class="recap-stat-grid">
+            <div class="recap-stat"><strong id="personalCalcCount">0</strong><span>Saved calculations</span></div>
+            <div class="recap-stat"><strong id="personalQuizCount">0</strong><span>Quizzes completed</span></div>
+            <div class="recap-stat"><strong id="personalXP">0</strong><span>XP earned</span></div>
+            <div class="recap-stat"><strong id="personalLevel">1</strong><span>Current level</span></div>
+        </div>
+        <p class="recap-footnote">Based on information currently saved in this browser.</p>
+    </div>
+
+    <div class="recap-slide" id="personalProgressSlide">
+        <div class="recap-kicker">YOUR JOURNEY · THE PROGRESS</div>
+        <h1>📈</h1>
+        <h2>YOU KEPT LEARNING</h2>
+        <p id="personalProgressMessage">Every practice session is a step forward.</p>
+        <div class="recap-highlight">
+            <span>🏆 Best quiz score</span>
+            <strong id="personalBestQuiz">0</strong>
+        </div>
+        <div class="recap-highlight">
+            <span>🎯 Latest saved accuracy</span>
+            <strong id="personalAccuracy">0%</strong>
+        </div>
+    </div>
+
+    <div class="recap-slide" id="personalPlaySlide">
+        <div class="recap-kicker">YOUR JOURNEY · THE FUN</div>
+        <h1>🎮</h1>
+        <h2>PLAY, TRY, IMPROVE</h2>
+        <div class="recap-highlight">
+            <span>🐦 Flappy Bird best score</span>
+            <strong id="personalFlappyBest">0</strong>
+        </div>
+        <p id="personalPlayMessage">Your games are part of the journey too.</p>
+        <p class="recap-footnote">Only saved records are shown. Missing records are not guessed.</p>
     </div>
 
     <div class="recap-slide">
@@ -20972,7 +21060,7 @@ function previousRecap() {
 }
 
 function updatePersonalRecap() {
-    const savedName = localStorage.getItem("profileName") || "YOUR JOURNEY";
+    const savedName = (localStorage.getItem("profileName") || "").trim();
     let savedHistory = [];
     try {
         savedHistory = JSON.parse(localStorage.getItem("history") || "[]");
@@ -20981,17 +21069,47 @@ function updatePersonalRecap() {
         savedHistory = [];
     }
 
+    const quizCount = Number(localStorage.getItem("quizCount")) || 0;
+    const xp = Number(localStorage.getItem("xp")) || 0;
+    const level = Number(localStorage.getItem("level")) || 1;
+    const bestScore = Number(localStorage.getItem("bestScore")) || 0;
+    const accuracy = localStorage.getItem("accuracy") || "0%";
+    const flappyBest = Number(localStorage.getItem("flappyBestScore")) || 0;
+
     const setText = (id, value) => {
         const element = document.getElementById(id);
         if (element) element.textContent = String(value);
     };
 
-    setText("personalRecapName", savedName);
+    setText("personalRecapName", savedName || "YOUR JOURNEY");
     setText("personalCalcCount", savedHistory.length);
-    setText("personalQuizCount", Number(localStorage.getItem("quizCount")) || 0);
-    setText("personalXP", Number(localStorage.getItem("xp")) || 0);
-    setText("personalLevel", Number(localStorage.getItem("level")) || 1);
-    setText("personalFlappyBest", Number(localStorage.getItem("flappyBestScore")) || 0);
+    setText("personalQuizCount", quizCount);
+    setText("personalXP", xp);
+    setText("personalLevel", level);
+    setText("personalBestQuiz", bestScore);
+    setText("personalAccuracy", accuracy);
+    setText("personalFlappyBest", flappyBest);
+
+    setText(
+        "personalJourneyIntro",
+        savedName
+            ? savedName + ", your year was filled with curiosity, practice and play."
+            : "A year of curiosity, practice and play."
+    );
+
+    setText(
+        "personalProgressMessage",
+        quizCount > 0 || xp > 0
+            ? "You completed " + quizCount + " quiz" + (quizCount === 1 ? "" : "zes") + " and collected " + xp + " XP. Every step counts!"
+            : "Your learning journey is ready for its next chapter. No quiz progress is saved in this browser yet."
+    );
+
+    setText(
+        "personalPlayMessage",
+        flappyBest > 0
+            ? "You reached a Flappy Bird best score of " + flappyBest + ". Nice effort!"
+            : "No Flappy Bird record is saved here yet. Your next high score could be part of a future recap."
+    );
 }
 
 function openRecap() {
