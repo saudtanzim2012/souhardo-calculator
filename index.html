@@ -4603,6 +4603,85 @@ body.dark #quizBox:hover {
     }
 }
 
+/* ===== SOUHARDO YEAR RECAP DESIGN ===== */
+
+#souhardoYearRecap {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999998;
+    background: linear-gradient(145deg, #062F29, #087B62);
+    color: white;
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 25px;
+    overflow: hidden;
+    font-family: inherit;
+}
+
+#souhardoYearRecap .recap-slide {
+    display: none;
+    width: 100%;
+    max-width: 550px;
+    animation: recapEnter .6s ease;
+}
+
+#souhardoYearRecap .recap-slide.active {
+    display: block;
+}
+
+#souhardoYearRecap .recap-slide h1 {
+    font-size: clamp(55px, 13vw, 95px);
+    color: #FFD76A;
+    margin: 15px 0;
+    text-shadow: 0 0 25px rgba(255,215,106,.35);
+}
+
+#souhardoYearRecap .recap-slide h2 {
+    font-size: clamp(23px, 5vw, 34px);
+    margin: 15px 0;
+}
+
+#souhardoYearRecap .recap-slide p {
+    font-size: 17px;
+    line-height: 1.7;
+    color: #DDF5E8;
+}
+
+#souhardoYearRecap .recap-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 35px;
+}
+
+#souhardoYearRecap .recap-controls button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 12px;
+    background: #FFD76A;
+    color: #073B32;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#souhardoYearRecap .recap-controls button:active {
+    transform: scale(.95);
+}
+
+@keyframes recapEnter {
+    from {
+        opacity: 0;
+        transform: translateY(25px) scale(.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
     
 </style>
 
@@ -20739,7 +20818,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const now = new Date();
 
     const startDate = new Date(2026, 11, 31);
-    const endDate = new Date(2027, 0, 16);
+const endDate = new Date(2027, 0, 21);
 
     const popup = document.getElementById("newYear2027Overlay");
 
@@ -20770,8 +20849,162 @@ document.addEventListener("DOMContentLoaded", function () {
 function closeNewYear2027() {
     document.getElementById("newYear2027Overlay").style.display = "none";
 }
+        
 </script>
 
+<!-- ===== SOUHARDO 2026 YEAR RECAP ===== -->
 
+<div id="souhardoYearRecap">
+
+    <div class="recap-slide active">
+        <h1>2026</h1>
+        <h2>WHAT A YEAR!</h2>
+        <p>A year of learning, building and creating.</p>
+    </div>
+
+    <div class="recap-slide">
+        <h1>🧮</h1>
+        <h2>SMART CALCULATOR</h2>
+        <p>Making calculations smarter and easier.</p>
+    </div>
+
+    <div class="recap-slide">
+        <h1>🧠</h1>
+        <h2>SOUHARDO ENGINE</h2>
+        <p>Smarter mathematical understanding.</p>
+    </div>
+
+    <div class="recap-slide">
+        <h1>🎮</h1>
+        <h2>GAMES & QUIZ</h2>
+        <p>Learning and entertainment together.</p>
+    </div>
+
+    <div class="recap-slide">
+        <h1>📸</h1>
+        <h2>PHOTO MATH</h2>
+        <p>Bringing mathematics from images to solutions.</p>
+    </div>
+
+    <div class="recap-slide">
+        <h1>💚</h1>
+        <h2>THANK YOU!</h2>
+        <p>Thank you for being part of Souhardo Calculator.</p>
+    </div>
+
+    <div class="recap-slide">
+        <h1>🎆 HELLO 2027!</h1>
+        <p>The journey continues...</p>
+        <h2>MADE WITH 💚 BY SOUHARDO</h2>
+    </div>
+
+    <div class="recap-controls">
+        <button onclick="previousRecap()">← Back</button>
+        <button onclick="nextRecap()">Next →</button>
+        <button onclick="closeRecap()">Skip</button>
+    </div>
+
+</div>
+
+
+    <script>
+/* ===== SOUHARDO YEAR RECAP ENGINE ===== */
+
+let currentRecapSlide = 0;
+
+function isRecapAvailable() {
+    const now = new Date();
+
+    const start = new Date(2026, 11, 31);
+    const end = new Date(2027, 0, 21);
+
+    return now >= start && now < end;
+}
+
+function showRecapSlide(index) {
+    const recap = document.getElementById("souhardoYearRecap");
+    if (!recap) return;
+
+    const slides = recap.querySelectorAll(".recap-slide");
+
+    if (index < 0 || index >= slides.length) return;
+
+    slides.forEach(slide => slide.classList.remove("active"));
+
+    currentRecapSlide = index;
+    slides[currentRecapSlide].classList.add("active");
+}
+
+function nextRecap() {
+    const slides = document.querySelectorAll(
+        "#souhardoYearRecap .recap-slide"
+    );
+
+    if (currentRecapSlide < slides.length - 1) {
+        showRecapSlide(currentRecapSlide + 1);
+    } else {
+        closeRecap();
+    }
+}
+
+function previousRecap() {
+    if (currentRecapSlide > 0) {
+        showRecapSlide(currentRecapSlide - 1);
+    }
+}
+
+function openRecap() {
+    if (!isRecapAvailable()) {
+        alert("Year Recap is available until January 20, 2027.");
+        return;
+    }
+
+    const recap = document.getElementById("souhardoYearRecap");
+    if (!recap) return;
+
+    currentRecapSlide = 0;
+    showRecapSlide(0);
+    recap.style.display = "flex";
+}
+
+function closeRecap() {
+    const recap = document.getElementById("souhardoYearRecap");
+    if (recap) recap.style.display = "none";
+}
+
+function replayRecap() {
+    openRecap();
+}
+        
+
+
+/* ===== YEAR RECAP AVAILABILITY ===== */
+
+function isRecapAvailable() {
+    const now = new Date();
+
+    const start = new Date(2026, 11, 31);
+    const end = new Date(2027, 0, 21);
+
+    return now >= start && now < end;
+}
+
+function openRecap() {
+    if (!isRecapAvailable()) {
+        alert("Year Recap is available until January 20, 2027.");
+        return;
+    }
+
+    const recap = document.getElementById("souhardoYearRecap");
+    if (!recap) return;
+
+    currentRecapSlide = 0;
+    showRecapSlide(0);
+    recap.style.display = "flex";
+}
+        
+</script>
+    
+    
 </body>
 </html>    
