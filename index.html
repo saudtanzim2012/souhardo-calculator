@@ -21219,7 +21219,7 @@ function replayRecap() {
  function scene(){
   road();traffic.forEach(v=>car(v.x,v.y,v.color));car(playerX,520,"#168F82",true);
   if(running&&speed>390){ctx.strokeStyle="rgba(180,235,255,.24)";ctx.lineWidth=2;for(let i=0;i<8;i++){let x=78+i*31,y=(frame*13+i*83)%H;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+24);ctx.stroke()}}
-  if(!running){ctx.fillStyle="rgba(4,17,23,.66)";ctx.fillRect(64,0,272,H);ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="bold 28px Arial";ctx.fillText(paused?"PAUSED":frame===0?"READY TO RACE":"RACE OVER",200,270);ctx.font="15px Arial";ctx.fillStyle="#D8F5E4";ctx.fillText(paused?"Press RESUME to continue":frame===0?"Press START to begin":"Press START to race again",200,302)}
+  if(!running){ctx.fillStyle="rgba(4,17,23,.66)";ctx.fillRect(64,0,272,H);ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="bold 28px Arial";ctx.fillText(paused?"PAUSED":frame===0?"READY TO RACE":"RACE OVER",200,270);ctx.font="bold 15px Arial";ctx.fillStyle="#D8F5E4";ctx.fillText(paused?"Press SPACE or RESUME":frame===0?"TAP SCREEN or press SPACE":"TAP SCREEN or press SPACE to restart",200,302)}
  }
  function hud(){document.getElementById("carRaceScore").textContent=Math.floor(score);document.getElementById("carRaceSpeed").textContent=Math.round(speed/2.2)+" km/h";document.getElementById("carRaceBest").textContent=best;document.getElementById("carRacePauseBtn").textContent=paused?"▶ RESUME":"Ⅱ PAUSE"}
  function end(){running=false;paused=false;stopRaceMusic();if(Math.floor(score)>best){best=Math.floor(score);localStorage.setItem("souhardoCarRaceBest",best)}hud();scene()}
@@ -21237,11 +21237,11 @@ function replayRecap() {
  // Drag/touch directly on the playfield to position the player's car.
  let dragging=false;
  function steerFromPointer(ev){const r=canvas.getBoundingClientRect();const px=(ev.clientX-r.left)/r.width*W;playerX=clamp(px,91,309);if(!running)scene()}
- canvas.addEventListener("pointerdown",ev=>{dragging=true;canvas.setPointerCapture?.(ev.pointerId);steerFromPointer(ev)});
+ canvas.addEventListener("pointerdown",ev=>{if(!running&&!paused){window.startCarRacing();dragging=false;return}dragging=true;canvas.setPointerCapture?.(ev.pointerId);steerFromPointer(ev)});
  canvas.addEventListener("pointermove",ev=>{if(dragging)steerFromPointer(ev)});
  ["pointerup","pointercancel","lostpointercapture"].forEach(type=>canvas.addEventListener(type,()=>dragging=false));
  [["left",document.getElementById("carRaceLeft")],["right",document.getElementById("carRaceRight")]].forEach(([d,e])=>{e.addEventListener("pointerdown",v=>{v.preventDefault();keys[d]=true});["pointerup","pointerleave","pointercancel"].forEach(n=>e.addEventListener(n,()=>keys[d]=false))});
- document.addEventListener("keydown",e=>{if(document.getElementById("carRacingGame").style.display==="none")return;if(["ArrowLeft","a","A"].includes(e.key)){keys.left=true;e.preventDefault()}if(["ArrowRight","d","D"].includes(e.key)){keys.right=true;e.preventDefault()}});
+ document.addEventListener("keydown",e=>{if(document.getElementById("carRacingGame").style.display==="none")return;if(e.code==="Space"){e.preventDefault();if(!running&&!paused)window.startCarRacing();else if(paused)window.toggleCarRacingPause();return}if(["ArrowLeft","a","A"].includes(e.key)){keys.left=true;e.preventDefault()}if(["ArrowRight","d","D"].includes(e.key)){keys.right=true;e.preventDefault()}});
  document.addEventListener("keyup",e=>{if(["ArrowLeft","a","A"].includes(e.key))keys.left=false;if(["ArrowRight","d","D"].includes(e.key))keys.right=false});
  window.addEventListener("blur",()=>{keys.left=keys.right=false});hud();scene();
 })();
