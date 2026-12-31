@@ -20837,7 +20837,7 @@ function backFromSouhardoChess() {
 
     <script>
 /* ===== SOUHARDO NEW YEAR 2027 SYSTEM ===== */
-(function () {
+document.addEventListener("DOMContentLoaded", function () {
     const now = new Date();
     const startDate = new Date(2026, 11, 31);
     const endDate = new Date(2027, 0, 21);
@@ -20851,7 +20851,7 @@ function backFromSouhardoChess() {
     } else if (launcher) {
         launcher.style.display = "none";
     }
-})();
+});
 
 function closeNewYear2027() {
     const popup = document.getElementById("newYear2027Overlay");
