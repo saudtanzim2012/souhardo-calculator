@@ -20693,88 +20693,47 @@ function backFromSouhardoChess() {
 </script>
 
 
-<!-- ===== NEW YEAR 2027 CELEBRATION ===== -->
-
-<div id="newYear2027Overlay">
-
-    <div id="newYear2027Popup">
-
-        <div class="ny-emoji">🎆 ✨ 🎇</div>
-
-        <h2>HAPPY NEW YEAR</h2>
-
-        <h1>2027</h1>
-
-        <p>
-            A new year, a new beginning!<br>
-            May your year be filled with
-            happiness, creativity and success.
-        </p>
-
-        <div style="font-size:30px;margin:15px 0;">
-            🎉 🥳 🎊
-        </div>
-
-        <button onclick="closeNewYear2027()">
-            Continue to Calculator →
-        </button>
-
-        <div class="ny-footer">
-            Made with 💚 by Souhardo Calculator
-        </div>
-
-    </div>
-
-</div>
-
 <script>
-/* ===== NEW YEAR 2027 FIRST VISIT SYSTEM ===== */
+/* ===== SOUHARDO NEW YEAR 2027 SYSTEM ===== */
 
-(function () {
+document.addEventListener("DOMContentLoaded", function () {
 
     const now = new Date();
 
     const startDate = new Date(2026, 11, 31);
-const endDate = new Date(2027, 0, 16);
+    const endDate = new Date(2027, 0, 16);
 
-    const alreadyShown =
-        localStorage.getItem("souhardoNewYear2027Shown");
+    const popup = document.getElementById("newYear2027Overlay");
 
-    if (
-        now >= startDate &&
-        now < endDate &&
-        !alreadyShown
-    ) {
+    if (!popup) {
+        console.error("New Year Popup HTML not found!");
+        return;
+    }
 
-        const popup =
-            document.getElementById("newYear2027Overlay");
+    const alreadyShown = localStorage.getItem(
+        "souhardoNewYear2027Shown"
+    );
 
-        if (popup) {
+    if (now >= startDate && now < endDate && !alreadyShown) {
 
-            popup.style.display = "flex";
+        popup.style.display = "flex";
 
-            localStorage.setItem(
-                "souhardoNewYear2027Shown",
-                "true"
-            );
+        localStorage.setItem(
+            "souhardoNewYear2027Shown",
+            "true"
+        );
 
-        }
+        console.log("New Year Popup activated!");
 
     }
 
-})();
+});
 
 function closeNewYear2027() {
-
-    const popup =
-        document.getElementById("newYear2027Overlay");
-
-    if (popup) {
-        popup.style.display = "none";
-    }
-
+    document.getElementById("newYear2027Overlay").style.display = "none";
 }
 </script>
 
+
 </body>
-</html>
+</html>    
