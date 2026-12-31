@@ -4521,6 +4521,88 @@ body.dark #quizBox:hover {
     background: #2FB7A3;
 }
     
+
+/* ===== SOUHARDO NEW YEAR 2027 POPUP ===== */
+
+#newYear2027Overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(5, 20, 16, 0.82);
+    backdrop-filter: blur(9px);
+}
+
+#newYear2027Popup {
+    width: 100%;
+    max-width: 420px;
+    position: relative;
+    overflow: hidden;
+    padding: 35px 22px;
+    text-align: center;
+    border-radius: 25px;
+    color: white;
+    background: linear-gradient(145deg, #073B32, #087B62);
+    border: 2px solid #D8B65B;
+    box-shadow: 0 0 45px rgba(218, 180, 75, .3);
+    animation: newYearEnter .65s ease;
+}
+
+#newYear2027Popup .ny-emoji {
+    font-size: 45px;
+    margin-bottom: 10px;
+}
+
+#newYear2027Popup h1 {
+    font-size: clamp(35px, 10vw, 55px);
+    margin: 10px 0;
+    color: #FFD76A;
+    text-shadow: 0 0 18px rgba(255,215,106,.4);
+}
+
+#newYear2027Popup h2 {
+    font-size: 25px;
+    margin: 8px 0;
+}
+
+#newYear2027Popup p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #E5F5EC;
+}
+
+#newYear2027Popup button {
+    width: 90%;
+    margin-top: 18px;
+    padding: 14px;
+    background: linear-gradient(135deg, #FFD76A, #D99B27);
+    color: #18352A;
+    font-weight: bold;
+    border: none;
+    border-radius: 13px;
+    font-size: 16px;
+}
+
+#newYear2027Popup .ny-footer {
+    margin-top: 18px;
+    font-size: 12px;
+    opacity: .8;
+}
+
+@keyframes newYearEnter {
+    from {
+        opacity: 0;
+        transform: scale(.75);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
     
 </style>
 
@@ -20610,6 +20692,89 @@ function backFromSouhardoChess() {
     
 </script>
 
-    
+
+<!-- ===== NEW YEAR 2027 CELEBRATION ===== -->
+
+<div id="newYear2027Overlay">
+
+    <div id="newYear2027Popup">
+
+        <div class="ny-emoji">🎆 ✨ 🎇</div>
+
+        <h2>HAPPY NEW YEAR</h2>
+
+        <h1>2027</h1>
+
+        <p>
+            A new year, a new beginning!<br>
+            May your year be filled with
+            happiness, creativity and success.
+        </p>
+
+        <div style="font-size:30px;margin:15px 0;">
+            🎉 🥳 🎊
+        </div>
+
+        <button onclick="closeNewYear2027()">
+            Continue to Calculator →
+        </button>
+
+        <div class="ny-footer">
+            Made with 💚 by Souhardo Calculator
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+/* ===== NEW YEAR 2027 FIRST VISIT SYSTEM ===== */
+
+(function () {
+
+    const now = new Date();
+
+    const startDate = new Date(2027, 0, 1);
+    const endDate = new Date(2027, 0, 16);
+
+    const alreadyShown =
+        localStorage.getItem("souhardoNewYear2027Shown");
+
+    if (
+        now >= startDate &&
+        now < endDate &&
+        !alreadyShown
+    ) {
+
+        const popup =
+            document.getElementById("newYear2027Overlay");
+
+        if (popup) {
+
+            popup.style.display = "flex";
+
+            localStorage.setItem(
+                "souhardoNewYear2027Shown",
+                "true"
+            );
+
+        }
+
+    }
+
+})();
+
+function closeNewYear2027() {
+
+    const popup =
+        document.getElementById("newYear2027Overlay");
+
+    if (popup) {
+        popup.style.display = "none";
+    }
+
+}
+</script>
+
 </body>
 </html>
